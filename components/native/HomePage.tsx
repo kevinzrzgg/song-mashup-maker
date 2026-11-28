@@ -6,14 +6,13 @@ import { RichText } from "./rich-text";
 
 export function HomePage({ route, content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
-  const lede = "Upload two songs you have the right to use and hear them together before you leave.";
   return (
     <>
       <SkipLink t={t} />
       <SiteHeader config={config} currentPath={route.path} />
-      <main id="content" className="wrap">
+      <main id="content" className="wrap hero">
         <h1>{content.h1}</h1>
-        <p className="lede">{lede}</p>
+        <RichText className="lede" text={content.heroText} />
         <PreviewMix t={t} paid={false} />
         <div className="below">
           {(content.sections ?? []).map((section) => (

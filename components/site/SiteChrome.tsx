@@ -40,8 +40,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           {open ? t.menuClose : t.menuOpen}
         </button>
       </div>
-      {open ? (
-        <div className="menu-panel">
+      <div className={open ? "menu-panel is-open" : "menu-panel"} hidden={!open}>
           {links.map((item) => (
             <a key={item.href} href={item.href} aria-current={item.href === currentPath ? "page" : undefined} onClick={() => setOpen(false)}>
               {item.label}
@@ -50,7 +49,6 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           <a href="/pricing/" onClick={() => setOpen(false)}>{t.saveExport}</a>
           <a href="/account/" data-shipsite-google-login onClick={() => setOpen(false)}>{t.signIn}</a>
         </div>
-      ) : null}
     </header>
   );
 }

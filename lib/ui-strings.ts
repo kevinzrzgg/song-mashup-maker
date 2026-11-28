@@ -77,6 +77,9 @@ const primary = {
   contactFailed: "Message was not sent. Write again.",
   contactNeedMessage: "Write what you expected the mix to do.",
   contactNeedEmail: "Add an email so we can reply.",
+  contactEmail: "Email",
+  contactMessage: "Message",
+  contactSend: "Send",
 
   billingMonthly: "Monthly",
   billingYearly: "Yearly",

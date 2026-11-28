@@ -5,7 +5,8 @@
 
 export const MAX_BYTES = 50 * 1024 * 1024;
 export const MAX_SECONDS = 10 * 60;
-export const SAMPLE_RATE = 44100;
+/** Preview rate. A full song at 44.1 kHz would stall a phone tab for minutes. */
+export const SAMPLE_RATE = 16000;
 
 export type MixMode = "overlay" | "sequence";
 export type LeadId = "f1" | "f2";
@@ -51,7 +52,7 @@ const AUDIO_TYPES = new Set([
 
 export function fileKind(file: File): "mp3" | "wav" | "other" {
   const name = file.name.toLowerCase();
-  if (name.endsWith(".mp3") || AUDIO_TYPES.has(file.type) && file.type.includes("mpeg")) return "mp3";
+  if (name.endsWith(".mp3") || (AUDIO_TYPES.has(file.type) && file.type.includes("mpeg"))) return "mp3";
   if (name.endsWith(".wav") || name.endsWith(".wave")) return "wav";
   if (file.type === "audio/wav" || file.type === "audio/wave" || file.type === "audio/x-wav") return "wav";
   if (file.type === "audio/mpeg" || file.type === "audio/mp3") return "mp3";
@@ -68,14 +69,13 @@ function gainsFor(level: number, lead: LeadId): { f1: number; f2: number } {
   const clamped = Math.min(100, Math.max(0, level));
   const leadGain = clamped / 100;
   const bedGain = (100 - clamped) / 100;
-  // Keep a quiet bed audible when the visitor parks the slider at an end.
   const floor = 0.08;
   const loud = Math.max(leadGain, floor);
   const quiet = Math.max(bedGain, floor * 0.5);
   return lead === "f1" ? { f1: loud, f2: quiet } : { f1: quiet, f2: loud };
 }
 
-export async function decodeSong(file: File, context: AudioContext | OfflineAudioContext): Promise<DecodedSong> {
+export async function decodeSong(file: File, context: BaseAudioContext): Promise<DecodedSong> {
   const problem = checkFile(file);
   if (problem === "size" || problem === "type") {
     throw Object.assign(new Error(problem), { problem });
@@ -107,7 +107,7 @@ function mono(buffer: AudioBuffer): Float32Array {
   return out;
 }
 
-/** Downsample a decoded buffer so a long song renders in a few seconds. */
+/** Average-downsample so a full song renders in seconds, not minutes. */
 function shrink(buffer: AudioBuffer, rate: number): AudioBuffer {
   if (buffer.sampleRate <= rate) return buffer;
   const ratio = buffer.sampleRate / rate;
@@ -133,8 +133,6 @@ export async function renderMix(
 ): Promise<MixResult> {
   const speed = Math.min(2, Math.max(0.5, settings.speed || 1));
   const pitch = Math.min(1200, Math.max(-1200, settings.pitch || 0));
-  // playbackRate already shortens the buffer. Detune shifts pitch further
-  // without changing the scheduled length, matching a live AudioContext.
   const rate = SAMPLE_RATE;
   const a = shrink(first.buffer, rate);
   const b = shrink(second.buffer, rate);

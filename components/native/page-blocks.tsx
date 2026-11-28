@@ -1,0 +1,109 @@
+import type { ReactNode } from "react";
+import type { PageContent, PageSection } from "../../lib/content";
+import { RichText } from "./rich-text";
+
+export function PageSections({ sections }: { sections: PageSection[] }) {
+  return (
+    <>
+      {sections.map((section) => (
+        <section key={section.id} id={section.id} className="page-section">
+          <h2>{section.title}</h2>
+          {section.body ? <RichText className="prose" text={section.body} /> : null}
+          {section.steps && section.steps.length > 0 ? (
+            <ol className="steps">
+              {section.steps.map((step) => (
+                <li key={step.title}>
+                  <strong>{step.title}</strong>
+                  <RichText text={step.body} />
+                </li>
+              ))}
+            </ol>
+          ) : null}
+          {section.items && section.items.length > 0 ? (
+            <ul className="facts">
+              {section.items.map((item) => (
+                <li key={item.title}>
+                  <strong>{item.title}</strong>
+                  <RichText text={item.body} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {section.table ? <DataTable table={section.table} /> : null}
+        </section>
+      ))}
+    </>
+  );
+}
+
+export function DataTable({ table }: { table: NonNullable<PageSection["table"]> }) {
+  return (
+    <div className="table-wrap">
+      <table>
+        {table.caption ? <caption>{table.caption}</caption> : null}
+        <thead>
+          <tr>
+            {table.columns.map((column) => (
+              <th key={column} scope="col">{column}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row) => (
+            <tr key={row.cells[0]}>
+              {row.cells.map((cell, index) => (
+                <td key={`${row.cells[0]}-${index}`}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {table.lastCheckedAt ? (
+        <p className="checked">
+          <time dateTime={table.lastCheckedAt}>{table.lastCheckedAt}</time>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function PageFaq({ faq }: { faq: PageContent["faq"] }) {
+  if (!faq || faq.length === 0) return null;
+  return (
+    <section className="page-section" id="questions">
+      {faq.map((item) => (
+        <details key={item.question}>
+          <summary>{item.question}</summary>
+          <RichText text={item.answer} />
+        </details>
+      ))}
+    </section>
+  );
+}
+
+export function PageShell({
+  content,
+  children,
+}: {
+  content: PageContent;
+  children?: ReactNode;
+}) {
+  return (
+    <article className="page">
+      <header className="page-head">
+        <h1>{content.h1}</h1>
+        {content.heroText ? <RichText className="lede" text={content.heroText} /> : null}
+        {content.ctas && content.ctas.length > 0 ? (
+          <p className="page-cta">
+            {content.ctas.map((cta) => (
+              <a key={cta.href} className="btn" href={cta.href}>{cta.label}</a>
+            ))}
+          </p>
+        ) : null}
+      </header>
+      {children}
+      <PageSections sections={content.sections} />
+      <PageFaq faq={content.faq} />
+    </article>
+  );
+}
