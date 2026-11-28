@@ -35,7 +35,9 @@ export function CheckoutPage({ route, content, config }: NativeRouteProps) {
           <section className="checkout-card">
             <h2>{chosen.name}</h2>
             <p className="price"><span className="price-figure">{chosen.price}</span> <span className="price-unit">{chosen.period}</span></p>
-            <a className="btn" href={`/api/pay/checkout?plan=${plan}`} data-shipsite-checkout data-product={plan}>{t.saveExport}</a>
+            <p className="soon">{t.comingSoon}</p>
+            <a className="btn btn-secondary" href="/pricing/">{t.seePlans}</a>
+            <p><a href="/refunds/">{t.refunds}</a></p>
           </section>
           <PageSections sections={content.sections} />
         </article>

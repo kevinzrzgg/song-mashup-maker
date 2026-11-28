@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
 import { uiStringsFor, type UiStrings } from "../../lib/ui-strings";
 
@@ -13,9 +14,10 @@ function Brand({ config }: { config: SiteConfig }) {
   );
 }
 
-export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath: string }) {
+export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath?: string }) {
   const t = uiStringsFor(config.language);
   const [open, setOpen] = useState(false);
+  const path = usePathname() || currentPath || "/";
   const links = config.nav ?? [];
   return (
     <header className="site-header">
@@ -23,13 +25,12 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
         <Brand config={config} />
         <nav className="links" aria-label={config.brandName}>
           {links.map((item) => (
-            <a key={item.href} href={item.href} aria-current={item.href === currentPath ? "page" : undefined}>
+            <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined}>
               {item.label}
             </a>
           ))}
         </nav>
         <a className="far" href="/pricing/">{t.saveExport}</a>
-        <a className="signin" href="/account/" data-shipsite-google-login>{t.signIn}</a>
         <button
           type="button"
           className="menu"
@@ -42,12 +43,11 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
       </div>
       <div className={open ? "menu-panel is-open" : "menu-panel"} hidden={!open}>
           {links.map((item) => (
-            <a key={item.href} href={item.href} aria-current={item.href === currentPath ? "page" : undefined} onClick={() => setOpen(false)}>
+            <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined} onClick={() => setOpen(false)}>
               {item.label}
             </a>
           ))}
           <a href="/pricing/" onClick={() => setOpen(false)}>{t.saveExport}</a>
-          <a href="/account/" data-shipsite-google-login onClick={() => setOpen(false)}>{t.signIn}</a>
         </div>
     </header>
   );

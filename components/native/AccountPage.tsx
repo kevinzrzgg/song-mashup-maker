@@ -42,19 +42,17 @@ export function AccountPage({ route, content, config }: NativeRouteProps) {
             <h1>{content.h1}</h1>
             {content.heroText ? <RichText className="lede" text={content.heroText} /> : null}
           </header>
-          {signedIn ? (
+          <p className="soon">{t.accountSoon}</p>
+          {signedIn && mashups && mashups.length > 0 ? (
             <ul className="mashup-list">
-              {(mashups ?? []).map((item) => (
+              {mashups.map((item) => (
                 <li key={item.id}>
                   <strong>{item.title}</strong>
                   <time dateTime={item.createdAt}>{item.createdAt.slice(0, 10)}</time>
                 </li>
               ))}
-              {mashups && mashups.length === 0 ? <li>{t.accountEmpty}</li> : null}
             </ul>
-          ) : (
-            <p><a className="btn" href="/api/auth/google" data-shipsite-google-login>{t.signIn}</a></p>
-          )}
+          ) : null}
           <PageSections sections={content.sections} />
         </article>
       </main>

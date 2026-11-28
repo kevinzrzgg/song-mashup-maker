@@ -1,45 +1,17 @@
 import type { NativeRouteProps } from "./registry";
-import { SiteFooter, SiteHeader } from "../site/SiteChrome";
-import { RichText } from "./rich-text";
+import { SiteFooter, SiteHeader, SkipLink } from "../site/SiteChrome";
+import { uiStringsFor } from "../../lib/ui-strings";
+import { PageShell } from "./page-blocks";
 
-/** Shared reader for legal and other pages that have no drawn composition.
- *  Pricing, about, contact, account and checkout get their own files later. */
+/** Legal pages share a reader. They still render copy through RichText, never as a bare string. */
 export function InnerPage({ route, content, config }: NativeRouteProps) {
+  const t = uiStringsFor(config.language);
   return (
     <>
+      <SkipLink t={t} />
       <SiteHeader config={config} currentPath={route.path} />
-      <main id="content" className="wrap prose">
-        <h1>{content.h1}</h1>
-        <p className="lede">{content.heroText}</p>
-        {content.sections.map((section) => (
-          <section key={section.id} id={section.id}>
-            <h2>{section.title}</h2>
-            <RichText text={section.body} />
-            {section.items?.map((item) => (
-              <div key={item.title}>
-                <h3>{item.title}</h3>
-                <RichText text={item.body} />
-              </div>
-            ))}
-            {section.steps?.map((step) => (
-              <div key={step.title}>
-                <h3>{step.title}</h3>
-                <RichText text={step.body} />
-              </div>
-            ))}
-          </section>
-        ))}
-        {content.faq?.length ? (
-          <section>
-            <h2>Questions</h2>
-            {content.faq.map((item) => (
-              <div key={item.question}>
-                <h3>{item.question}</h3>
-                <RichText text={item.answer} />
-              </div>
-            ))}
-          </section>
-        ) : null}
+      <main id="content">
+        <PageShell content={content} />
       </main>
       <SiteFooter config={config} />
     </>

@@ -75,7 +75,6 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
           <div className="tier-row">
             {TIERS.map((tier) => {
               const figure = yearly && tier.yearly > 0 ? tier.yearly / 12 : tier.monthly;
-              const planId = tier.paid ? (yearly ? `${tier.id}-yearly` : tier.id) : "";
               return (
                 <article key={tier.id} className={tier.popular ? "tier is-popular" : "tier"}>
                   <h2>{tier.name}</h2>
@@ -93,22 +92,16 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                     {tier.points.map((point) => <li key={point}>{point}</li>)}
                   </ul>
                   {tier.paid ? (
-                    <a className="btn" href={`/api/pay/checkout?plan=${planId}`} data-shipsite-checkout data-product={planId}>
-                      {tier.cta}
-                    </a>
+                    <p className="soon">{t.comingSoon}</p>
                   ) : (
                     <a className="btn btn-secondary" href={tier.href}>{tier.cta}</a>
                   )}
-                  {tier.paid ? (
-                    <a className="sr-link" href={`/api/pay/checkout?plan=${yearly ? tier.id : `${tier.id}-yearly`}`} data-shipsite-checkout data-product={yearly ? tier.id : `${tier.id}-yearly`}>
-                      {yearly ? `${tier.cta} monthly` : `${tier.cta} yearly`}
-                    </a>
-                  ) : null}
                 </article>
               );
             })}
           </div>
-          <p className="trust">Secure checkout. Cancel anytime. The <a href="/refunds/">refunds page</a> states what can be returned.</p>
+          <p className="trust">Secure checkout. Cancel anytime. What can be returned is stated on the refunds page.</p>
+          <p className="trust"><a href="/refunds/">Refunds</a></p>
           <PageSections sections={planSections} />
           <PageFaq faq={content.faq} />
         </article>

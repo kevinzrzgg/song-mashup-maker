@@ -70,7 +70,7 @@ export function DataTable({ table }: { table: NonNullable<PageSection["table"]> 
 export function PageFaq({ faq }: { faq: PageContent["faq"] }) {
   if (!faq || faq.length === 0) return null;
   return (
-    <section className="page-section" id="questions">
+    <section className="page-section" id="faq">
       {faq.map((item) => (
         <details key={item.question}>
           <summary>{item.question}</summary>
