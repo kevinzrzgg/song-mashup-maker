@@ -5,36 +5,9 @@
   "heroText": "Plans are for a beginner who has already heard two songs stacked and wants that mashup kept, then taken home as a file. Hearing the overlay stays free in the browser, with no account. Open the tool on the [home page](/).",
   "ctas": [
     {
-      "label": "Get Maker",
-      "href": "/checkout/",
-      "primary": true,
-      "action": "checkout",
-      "product": "maker",
-      "provider": "stripe"
-    },
-    {
-      "label": "Get Maker yearly",
-      "href": "/checkout/",
-      "primary": false,
-      "action": "checkout",
-      "product": "maker-annual",
-      "provider": "stripe"
-    },
-    {
-      "label": "Get Studio",
-      "href": "/checkout/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio",
-      "provider": "stripe"
-    },
-    {
-      "label": "Get Studio yearly",
-      "href": "/checkout/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio-annual",
-      "provider": "stripe"
+      "label": "Make a preview mix",
+      "href": "/",
+      "primary": true
     }
   ],
   "sections": [
@@ -45,11 +18,11 @@
       "items": [
         {
           "title": "Free",
-          "body": "Hear the overlay in your browser. No account. Nothing is saved, and nothing leaves as a file."
+          "body": "The free listen stays on this page. A file leaves only after a paid plan is open."
         },
         {
           "title": "Maker — $9/mo",
-          "body": "Most popular. For someone making a few mashups a month who wants them saved."
+          "body": "The middle plan, marked for a few saved mixes a month."
         },
         {
           "title": "Maker yearly — $7.50/mo",
@@ -72,6 +45,7 @@
       "table": {
         "caption": "Free, Maker, and Studio",
         "columns": [
+          "What",
           "Free",
           "Maker",
           "Studio"
@@ -81,7 +55,8 @@
             "cells": [
               "Saved mashups",
               "None",
-              "15"
+              "15",
+              "60"
             ],
             "status": "working",
             "recordKey": "saved-mashups",
@@ -92,7 +67,8 @@
             "cells": [
               "WAV exports per month",
               "None",
-              "30"
+              "30",
+              "120"
             ],
             "status": "working",
             "recordKey": "wav-exports",
@@ -103,7 +79,8 @@
             "cells": [
               "Files per batch",
               "2",
-              "6"
+              "6",
+              "20"
             ],
             "status": "working",
             "recordKey": "batch-files",
@@ -117,7 +94,7 @@
     {
       "id": "faq",
       "title": "Billing questions",
-      "body": "Secure checkout. Cancel anytime."
+      "body": "A paid plan is listed here. Buying opens when checkout is connected."
     }
   ],
   "faq": [

@@ -13,7 +13,7 @@ const TIERS = [
     name: "Free",
     monthly: 0,
     yearly: 0,
-    blurb: "Hear the overlay in your browser. No account. Nothing is saved, and nothing leaves as a file.",
+    blurb: "Preview the pair on this page. No account is needed for that listen.",
     points: ["Preview mix in the browser", "No saved mashups", "No WAV export"],
     cta: "Make a preview mix",
     href: "/",
@@ -25,10 +25,10 @@ const TIERS = [
     name: "Maker",
     monthly: 9,
     yearly: 90,
-    blurb: "Most popular. For someone making a few mashups a month who wants them saved.",
+    blurb: "A handful of saved mixes a month, plus a WAV you can take home.",
     points: ["15 saved mashups", "30 WAV exports a month", "6 files in a batch"],
-    cta: "Start Maker",
-    href: "/checkout/?plan=maker",
+    cta: "Coming soon",
+    href: "",
     paid: true,
     popular: true,
   },
@@ -39,8 +39,8 @@ const TIERS = [
     yearly: 190,
     blurb: "For someone who keeps several mashups in progress.",
     points: ["60 saved mashups", "120 WAV exports a month", "20 files in a batch"],
-    cta: "Start Studio",
-    href: "/checkout/?plan=studio",
+    cta: "Coming soon",
+    href: "",
     paid: true,
     popular: false,
   },
@@ -100,7 +100,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
               );
             })}
           </div>
-          <p className="trust">Secure checkout. Cancel anytime. What can be returned is stated on the refunds page.</p>
+          <p className="trust">Checkout is not open yet. What a later charge can return is on the refunds page.</p>
           <p className="trust"><a href="/refunds/">Refunds</a></p>
           <PageSections sections={planSections} />
           <PageFaq faq={content.faq} />

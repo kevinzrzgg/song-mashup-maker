@@ -17,7 +17,7 @@ export function ContactPage({ route, content, config }: NativeRouteProps) {
     const data = new FormData(form);
     setStatus(t.contactSending);
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch("/api/_site/contact", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email: String(data.get("email") || ""), message: String(data.get("message") || "") }),

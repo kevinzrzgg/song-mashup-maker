@@ -14,6 +14,7 @@ export function HomePage({ route, content, config }: NativeRouteProps) {
         <h1>{content.h1}</h1>
         <RichText className="lede" text={content.heroText} />
         <PreviewMix t={t} paid={false} />
+        <p className="fresh"><time dateTime="2026-11-28">Updated 28 November 2026</time></p>
         <div className="below">
           {(content.sections ?? []).map((section) => (
             <section key={section.id} id={section.id} className="block">

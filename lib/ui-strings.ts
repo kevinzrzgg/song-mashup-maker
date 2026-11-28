@@ -16,8 +16,8 @@ const primary = {
 
   well1Title: "First song",
   well2Title: "Second song",
-  well1Hint: "In front. MP3 or WAV, up to 50 MB and 10 minutes.",
-  well2Hint: "Under it. MP3 or WAV, up to 50 MB and 10 minutes.",
+  well1Hint: "In front. MP3 or WAV.",
+  well2Hint: "Under it. Same cap: 50 MB and 10 minutes.",
   chooseFile: "Choose file",
   replaceFile: "Replace file",
   dropHere: "Drop the file",

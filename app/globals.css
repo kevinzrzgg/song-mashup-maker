@@ -185,23 +185,9 @@ h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0;
   align-items: end;
 }
 .seed-values {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+  display: none;
 }
 .seed-values.open {
-  position: static;
-  width: auto;
-  height: auto;
-  overflow: visible;
-  clip-path: none;
-  white-space: normal;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -311,7 +297,10 @@ select:active { background-color: #0c1826; }
 .block figcaption { font-size: var(--small); margin-top: 6px; color: var(--wave); }
 
 .page { max-width: var(--max); margin-inline: auto; padding: 28px clamp(16px, 4vw, 32px) 8px; }
-.page-head { margin: 0 0 28px; max-width: 72ch; }
+.page-head { margin: 0 0 28px; padding: 0; }
+.page-section { margin: 28px 0 0; padding: 0; }
+.page-section h2 { margin: 0 0 10px; }
+.fresh { margin: 8px 0 0; font-size: var(--small); color: var(--ink-quiet); }
 .page-head h1 { font-size: 36px; }
 .page-head .lede { font-size: 18px; line-height: 1.5; margin: 10px 0 0; max-width: 68ch; }
 .page-head .cta-row { display: flex; gap: 16px; margin-top: 16px; }
@@ -330,7 +319,7 @@ select:active { background-color: #0c1826; }
 .bill-toggle button.is-on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .bill-toggle button:hover { border-color: var(--accent); }
 
-.tier-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+.tier-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; margin: 0; padding: 0; }
 .tier {
   background: var(--surface);
   border-radius: 12px;
@@ -378,7 +367,7 @@ select:active { background-color: #0c1826; }
 .account-list { list-style: none; margin: 0; padding: 0; }
 .account-list li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 8px 0; }
 .checkout-card h2 { margin: 0; }
-.soon { margin: 0; color: var(--ink-quiet); font-size: var(--small); max-width: 42ch; }
+.soon { margin: 0; color: var(--paper); font-size: 15px; max-width: 42ch; min-height: 44px; display: flex; align-items: center; }
 
 .site-footer { background: #0c1826; color: var(--paper); padding: 32px 0 24px; margin-top: 24px; }
 .site-footer a { color: var(--paper); }
@@ -434,7 +423,6 @@ select:active { background-color: #0c1826; }
   .page-head h1 { font-size: 28px; }
   .tier .price { font-size: 32px; }
   .below { margin-top: 36px; gap: 32px; }
-  .tier-row { padding-inline: 0; }
   .page-head { margin-bottom: 20px; }
   .bill-toggle { margin: 8px 0 16px; }
 }

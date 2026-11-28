@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
 import { uiStringsFor, type UiStrings } from "../../lib/ui-strings";
@@ -19,6 +19,11 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   const [open, setOpen] = useState(false);
   const path = usePathname() || currentPath || "/";
   const links = config.nav ?? [];
+  useEffect(() => {
+    const payload = JSON.stringify({ event: "page_view", props: { path } });
+    if (navigator.sendBeacon) navigator.sendBeacon("/api/_site/events", new Blob([payload], { type: "application/json" }));
+    else void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body: payload });
+  }, [path]);
   return (
     <header className="site-header">
       <div className="wrap bar-row">
@@ -30,7 +35,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             </a>
           ))}
         </nav>
-        <a className="far" href="/pricing/">{t.saveExport}</a>
+        <a className="far" href="/api/auth/google/start" data-shipsite-google-login>{t.signIn}</a>
         <button
           type="button"
           className="menu"

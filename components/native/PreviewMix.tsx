@@ -98,9 +98,11 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     const watch = (input: HTMLInputElement | null, which: 1 | 2) => {
       if (!input) return () => undefined;
       let last = input.files?.[0] ?? null;
+      const same = (a: File | null, b: File | null) =>
+        a === b || (a !== null && b !== null && a.name === b.name && a.size === b.size && a.lastModified === b.lastModified);
       const read = () => {
         const file = input.files?.[0] ?? null;
-        if (file === last) return;
+        if (same(file, last)) return;
         last = file;
         applyFile(which, file ?? undefined);
       };
@@ -136,10 +138,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       const slot = { file, song };
       if (which === 1) setSlot1(slot);
       else setSlot2(slot);
-      setPhase("idle");
+      setPhase((current) => (current === "ready" || current === "working" ? current : "idle"));
       setError("");
-      setResult(null);
-      setPlaying(false);
     } catch (err) {
       const problem = (err as { problem?: FileProblem }).problem ?? "corrupt";
       const other = which === 1 ? slot2Ref.current : slot1Ref.current;
@@ -191,6 +191,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     let songB = slot2Ref.current?.file === fileB ? slot2Ref.current.song : null;
     const job = jobRef.current + 1;
     jobRef.current = job;
+    const started = Date.now();
     const modeNow = (modeRef.current?.value as MixMode) || mode;
     const leadNow = (fwdRef.current?.value as LeadId) || lead;
     const levelNow = Number(levelRef.current?.value ?? level);
@@ -209,6 +210,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     setOffset2(offset2Now);
     setPhase("working");
     setStage(t.stageDecode);
+    void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "task_start", props: { source: "upload" } }) });
     setProgress(8);
     setError("");
     setPlaying(false);
@@ -240,6 +242,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setProgress(100);
       setStage(t.stageReady);
       setPhase("ready");
+      void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "task_complete", props: { duration_ms: Date.now() - started, input_seconds: Math.round(rendered.duration) } }) });
       if (audioRef.current) {
         audioRef.current.src = url;
         audioRef.current.muted = false;
@@ -426,29 +429,28 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         />
       </div>
 
-      <button type="button" className="more" aria-expanded={more} onClick={() => setMore((open) => !open)}>
+      <button type="button" className="more" data-more-toggle aria-expanded={more} onClick={() => setMore((open) => !open)}>
         {more ? t.hideOptions : t.moreOptions}
       </button>
       <input
         type="hidden"
         value={mode}
-        data-tool-input="mode"
         onChange={(event) => setMode(event.target.value as MixMode)}
       />
       <input
         type="hidden"
         value={lead}
-        data-tool-input="fwd"
         onChange={(event) => setLead(event.target.value as LeadId)}
       />
       {more ? (
-        <div className="options open">
+        <div className="options open" data-options>
           <label className="field" htmlFor={`${reactId}-mode`}>
             {t.howTheyPlay}
             <select
               id={`${reactId}-mode`}
               ref={modeRef}
               value={mode}
+              data-tool-input="mode"
               onChange={(event) => setMode(event.target.value as MixMode)}
             >
               <option value="overlay">{t.modeOverlay}</option>
@@ -461,13 +463,14 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
               id={`${reactId}-fwd`}
               ref={fwdRef}
               value={lead}
+              data-tool-input="fwd"
               onChange={(event) => setLead(event.target.value as LeadId)}
             >
               <option value="f1">{t.louderFirst}</option>
               <option value="f2">{t.louderSecond}</option>
             </select>
           </label>
-          <button type="button" className="btn btn-secondary" onClick={() => setLead((current) => (current === "f1" ? "f2" : "f1"))}>
+          <button type="button" className="btn btn-secondary" data-swap onClick={() => setLead((current) => (current === "f1" ? "f2" : "f1"))}>
             {t.swap}
           </button>
         </div>
@@ -488,10 +491,10 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
 
       {phase === "error" && error ? <p className="err" role="alert" data-tool-output data-state="error">{error}</p> : null}
 
-      <div className={phase === "ready" && result ? "seed-values" : "seed-values open"}>
+      <div className="seed-values" hidden>
         <label className="slider">
           {t.level}
-          <input ref={levelRef} type="range" min={0} max={100} defaultValue={DEFAULTS.level} data-tool-input="level" aria-label={t.level} />
+          <input ref={levelRef} type="range" min={0} max={100} defaultValue={DEFAULTS.level} aria-label={t.level} />
           <output>{DEFAULTS.level}</output>
         </label>
         <label className="slider">
@@ -504,7 +507,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             max={2}
             step={0.01}
             defaultValue={1}
-            data-tool-input="speed"
             aria-label={t.tempo}
             onChange={(event) => {
               const raw = Number(event.target.value);
@@ -515,16 +517,16 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         </label>
         <label className="slider">
           {t.pitch}
-          <input ref={pitchRef} type="range" min={-12} max={12} defaultValue={0} data-tool-input="pitch" aria-label={t.pitch} />
+          <input ref={pitchRef} type="range" min={-12} max={12} defaultValue={0} aria-label={t.pitch} />
           <output>0</output>
         </label>
         <label className="slider">
           {t.startFirst}
-          <input ref={offset1Ref} type="range" min={0} max={600} defaultValue={0} data-tool-input="offset1" aria-label={t.startFirst} />
+          <input ref={offset1Ref} type="range" min={0} max={600} defaultValue={0} aria-label={t.startFirst} />
         </label>
         <label className="slider">
           {t.startSecond}
-          <input ref={offset2Ref} type="range" min={0} max={600} defaultValue={0} data-tool-input="offset2" aria-label={t.startSecond} />
+          <input ref={offset2Ref} type="range" min={0} max={600} defaultValue={0} aria-label={t.startSecond} />
         </label>
       </div>
 
@@ -615,13 +617,13 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             </label>
           </div>
           <div className="row sliders">
-            <Slider label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} />
-            <Slider label={t.pitch} min={-12} max={12} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} />
-            <Slider label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} />
+            <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} />
+            <Slider inputId="pitch" label={t.pitch} min={-12} max={12} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} />
+            <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} />
           </div>
           <div className="row sliders">
-            <Slider label={t.startFirst} min={0} max={Math.max(1, Math.floor(slot1?.song?.seconds ?? 1))} value={offset1} display={`${offset1}`} unit={t.seconds} onChange={setOffset1} />
-            <Slider label={t.startSecond} min={0} max={Math.max(1, Math.floor(slot2?.song?.seconds ?? 1))} value={offset2} display={`${offset2}`} unit={t.seconds} onChange={setOffset2} />
+            <Slider inputId="offset1" label={t.startFirst} min={0} max={Math.max(1, Math.floor(slot1?.song?.seconds ?? 1))} value={offset1} display={`${offset1}`} unit={t.seconds} onChange={setOffset1} />
+            <Slider inputId="offset2" label={t.startSecond} min={0} max={Math.max(1, Math.floor(slot2?.song?.seconds ?? 1))} value={offset2} display={`${offset2}`} unit={t.seconds} onChange={setOffset2} />
           </div>
           <p className="hint">{t.tempoNote} {t.pitchNote}</p>
           <div className="row">
@@ -730,6 +732,7 @@ function Slider({
         max={max}
         step={step ?? 1}
         value={value}
+        data-tool-input={inputId}
         onChange={(event) => onChange(Number(event.target.value))}
       />
       <output>{display}{unit ? ` ${unit}` : ""}</output>

@@ -18,22 +18,8 @@
   "sections": [
     {
       "id": "tool",
-      "title": "What you give it and get back",
-      "body": "Give it two rights-cleared audio files. You set which file is louder, plus the tempo and the pitch, and both tracks still play in full.",
-      "items": [
-        {
-          "title": "Two files, both in full",
-          "body": "Overlay stacks the two files from the first beat. Sequence plays one file through, then starts the second."
-        },
-        {
-          "title": "Loudness, tempo, pitch",
-          "body": "The forward file, the speed, and the pitch are numbers you choose. Nothing here guesses a fit."
-        },
-        {
-          "title": "Replay the same overlay",
-          "body": "The preview mix you just heard is the one you can play again and redo. Saving that mix is a later step."
-        }
-      ]
+      "title": "Hear the overlay",
+      "body": "Two file wells and one Hear the preview mix. Mode and which song is louder stay under More options until you open them. Tempo, pitch, level, and start offsets appear beside the result, after you have heard the pair."
     },
     {
       "id": "what-it-does",
@@ -53,115 +39,103 @@
           "body": "A tempo match is the speed you settle on after hearing both files. The page does not score how close they already are."
         },
         {
-          "title": "A reason when it will not play",
-          "body": "A file that will not open is named on this screen. The other file is not played as if the pair had worked."
+          "title": "Pitch is cents, not a key",
+          "body": "A pitch slider moves the voice by ear, in cents. It does not print a key name or claim the two files share a key."
         }
       ]
     },
     {
       "id": "limits",
-      "title": "What this version leaves out",
-      "body": "This launch is a manual overlay. Automatic stem splitting and automatic key matching wait for a later version that can show a real sample.",
+      "title": "What the first screen will not do",
+      "body": "The first listen is a preview of two files you already have. It is not a stem split, a catalog search, or a finished master.",
       "items": [
         {
-          "title": "No cloud separation",
-          "body": "Cloud separation is not sold here. A paid plan does not run a stronger cloud model or split a full song for you."
+          "title": "Two files, not a search",
+          "body": "There is no YouTube or Spotify box. You bring an MP3 or WAV you have the rights to use, up to 50 MB and 10 minutes each."
         },
         {
-          "title": "Questions and billing",
-          "body": "A result that looks wrong goes to the [contact form](/contact/). Plan names are on [pricing](/pricing/). Who runs it is on [about](/about/)."
+          "title": "No stem split",
+          "body": "The tool does not pull a vocal out of a full mix. If you want a vocal in front, that file has to be a vocal already."
+        },
+        {
+          "title": "No automatic line-up",
+          "body": "Tempo and pitch are hand controls. Playback speed changes pitch with it. The page never writes a BPM match or a key match on the result."
+        },
+        {
+          "title": "A file that will not open stops",
+          "body": "An unsupported type, corrupt data, or a file over the cap is named, and the player does not pretend the pair played."
         }
       ]
     },
     {
       "id": "how-you-hear-it",
-      "title": "Four moves, no timeline",
-      "body": "You do not learn a mixing desk. Four moves get you from two files to a preview mix you can judge by ear.",
+      "title": "From two files to one listen",
+      "body": "The path is the same on a phone as on a desk: two wells, then Hear the preview mix.",
       "steps": [
         {
-          "title": "Open the files",
-          "body": "MP3 and WAV are the only formats this screen can open. Other types, including M4A, stop with the reason."
+          "title": "Add song 1 and song 2",
+          "body": "Each well takes an MP3 or WAV, 50 MB and 10 minutes. A file that fails to decode is named in that well."
         },
         {
-          "title": "Pick overlay when both should sound together",
-          "body": "Overlay keeps both files sounding at once, each still playing in full. Choose it when you want the two recordings in the same stretch of time, then set which file is louder."
+          "title": "Open More options if you need them",
+          "body": "Overlay plays both at once, with one louder. Sequential plays song 1, then song 2. Swap exchanges which file is in front. Both files still play in full."
         },
         {
-          "title": "Set tempo, pitch, and level by ear",
-          "body": "Tempo match, pitch, and loudness are manual. There is no automatic beat alignment and no automatic key match. If the stack still clashes, stop. A bad fit is not a finished mashup."
+          "title": "Hear the preview mix",
+          "body": "Decoding both files, then overlaying or sequencing, shows as one progress line. No speed is promised. The page stays usable."
         },
         {
-          "title": "Replay the preview mix",
-          "body": "The preview mix plays back on this page so you can redo the same pair. Saving it, and a WAV export, are what the [pricing page](/pricing/) sells."
+          "title": "Nudge, then replay",
+          "body": "Tempo, Pitch, Level, and each start offset sit beside the player. Change one and hear the same pair again, without a new upload."
         }
       ]
     },
     {
       "id": "what-a-mashup-needs",
-      "title": "What decides if it holds",
-      "body": "A mashup here is two recordings played together, not a new song written from them. A speed or pitch change does not move the copyright. Only the copyright owner can license someone else's recording, and there is no fixed note count that makes a blend safe. [U.S. Copyright Office FAQ](https://www.copyright.gov/help/faq/faq-fairuse.html) [17 U.S.C. §106](https://www.copyright.gov/title17/92chap1.html)",
+      "title": "What a mashup needs, in this version",
+      "body": "A mashup here is two files you already have the rights to use, heard together. The page does not finish the musical work for you.",
       "items": [
         {
-          "title": "Rights stay with the owner",
-          "body": "Permission is a license from the copyright owner, not a guess about how short a clip is. Changing speed or pitch does not make the recording yours."
+          "title": "Rights stay with you",
+          "body": "Opening a file does not clear it. Song Mashup Maker does not check licenses and does not host a catalog."
         },
         {
-          "title": "A preview mix is a listen",
-          "body": "The preview mix is the overlay you hear on this page. It is not a cleared release, and it is not a statement that the blend is lawful."
+          "title": "A vocal in front needs a vocal file",
+          "body": "Lead and bed is a loudness choice, not an extraction. The louder file sits in front. The other sits under it."
         },
         {
-          "title": "This page does not check licenses",
-          "body": "Bring only files you have the rights to use. The page does not inspect a file for a license, a catalog mark, or a famous title, and it will not certify the blend."
+          "title": "A bad section can be nudged",
+          "body": "Start offset, tempo, pitch, and level stay editable after the first play. If the pair will not sit, stop. The page says why and does not mark the job complete."
         }
       ]
     },
     {
       "id": "worked-pair",
-      "title": "One pair, judged by ear",
-      "body": "A vocal recording plus a beat you may use is enough to judge the page. The notes under each step are an example, not a routine the page runs for you.",
+      "title": "A pair that can be heard",
+      "body": "The listen below is two CC BY files, credited with title, creator, source, and license. It is a real pair, not a tone. Pressing it fills the wells so you can hear the same controls a visitor uses.",
       "items": [
         {
-          "title": "A spoken intro",
-          "body": "A spoken intro over a quiet beat is a fair first test. You can tell in a few seconds whether the words stay intelligible."
+          "title": "Come Up For Air",
+          "body": "Jahzzar, CC BY 4.0, from Free Music Archive. A dance-pop song with a lead vocal, used here as song 1."
         },
         {
-          "title": "Two sets of words",
-          "body": "A chorus against a verse from the other recording is harder, because two sets of words compete for attention."
-        },
-        {
-          "title": "No speed readout",
-          "body": "This page does not measure either song's speed, and it shows no beats-per-minute readout. A rushed file stays rushed until you choose otherwise."
-        },
-        {
-          "title": "Pitch, in plain words",
-          "body": "Pitch is how high or low the notes sit. A small shift tells you whether the two recordings can share a listen."
-        },
-        {
-          "title": "No bar lines",
-          "body": "This page does not draw bar lines or count measures. There is no grid, so the listen itself is the test."
+          "title": "Love Will Open Your Heart",
+          "body": "Jahzzar, CC BY 4.0, from Free Music Archive. A four-on-the-floor mix, used here as song 2."
         }
       ]
     },
     {
       "id": "after-the-listen",
       "title": "After the listen",
-      "body": "Hearing a pair and keeping a file are separate steps. This page will not stand in for a live set.",
+      "body": "The result is one card: a player, the duration, replay, and Make another mix. Copy credit names Song Mashup Maker and the two file names. It does not open a public audio URL and does not burn a logo into the sound.",
       "items": [
         {
-          "title": "A download mix",
-          "body": "A download mix is the only form that can travel to someone else. The listen on this page has no filename a friend can open."
+          "title": "WAV is the paid take-away",
+          "body": "The preview plays before any payment. WAV export is checked after a plan is confirmed. Paid plans are not on sale yet, so export stays closed until they are."
         },
         {
-          "title": "A desktop browser",
-          "body": "Use a recent desktop browser such as Chrome or Edge. A phone can open the page, but this version is not built around a phone screen."
-        },
-        {
-          "title": "Not a live deck",
-          "body": "Someone who plays records live can test a pair here before a gig. There is no cue, no crossfader, and no set list."
-        },
-        {
-          "title": "Not every file",
-          "body": "A video file, a MIDI file, and a saved project from another app stay out. This page opens audio, not a timeline from somewhere else."
+          "title": "A saved mashup is settings, not audio",
+          "body": "When plans are on sale, a saved mashup stores the mode, levels, tempo, pitch, offsets, and the two file names. The original files stay on your computer."
         }
       ]
     }
@@ -173,15 +147,15 @@
     },
     {
       "question": "Does the preview mix leave my computer?",
-      "answer": "No. Decoding, overlay, tempo, pitch, and level all run on your device. Song Mashup Maker does not keep the original files or the preview mix."
+      "answer": "No. Decoding, overlay, tempo, pitch, and level all run in your browser. Song Mashup Maker does not keep the original files or the preview mix. A saved mashup, when plans are on sale, stores the settings and the file names, not the audio."
     },
     {
       "question": "What if the two songs do not fit?",
-      "answer": "You change tempo, pitch, and loudness until they do, or you stop. The tool will not claim the stack is aligned. A file that will not open is named, and the other file is not played as if the pair had worked."
+      "answer": "Change Tempo, Pitch, Level, which file is louder, or each start offset, and hear the same pair again. Or stop. The tool will not claim the stack is aligned. A file that will not open is named, and the other file is not played as if the pair had worked."
     },
     {
       "question": "Do I need an account to hear a result?",
-      "answer": "No. The first-screen overlay needs no sign-in. An account exists only after you choose a paid plan."
+      "answer": "No. Hear the preview mix needs no sign-in and no card. Sign-in starts only when you save a mashup or export a WAV, and those paid plans are not on sale yet."
     }
   ],
   "schema": {
