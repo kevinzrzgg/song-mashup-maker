@@ -1,0 +1,16 @@
+{
+  "name": "Song Mashup Maker",
+  "short_name": "Song Mashup Maker",
+  "description": "Overlay two audio files you have the right to use. Set tempo, pitch, and level by hand, then listen in your browser.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#102033",
+  "theme_color": "#102033",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

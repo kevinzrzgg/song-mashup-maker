@@ -1,0 +1,125 @@
+// The words the site's own code writes. Page copy lives in content/*.json.
+// A page passes uiStringsFor(language) into client tools as props.
+
+const primary = {
+  skipToContent: "Skip to content",
+  menuOpen: "Menu",
+  menuClose: "Close menu",
+  signIn: "Sign in",
+  signOut: "Sign out",
+  account: "Account",
+  saveExport: "Save and export",
+
+  well1Title: "First song",
+  well2Title: "Second song",
+  well1Hint: "In front. MP3 or WAV, up to 50 MB and 10 minutes.",
+  well2Hint: "Under it. MP3 or WAV, up to 50 MB and 10 minutes.",
+  chooseFile: "Choose file",
+  replaceFile: "Replace file",
+  dropHere: "Drop the file",
+  fileReady: "Ready",
+
+  moreOptions: "More options",
+  hideOptions: "Hide options",
+  howTheyPlay: "How they play",
+  modeOverlay: "Play both at once",
+  modeSequence: "One after the other",
+  louderSong: "Louder song",
+  louderFirst: "First song",
+  louderSecond: "Second song",
+  swap: "Swap",
+
+  addBoth: "Add both songs",
+  hearMix: "Hear the preview mix",
+  workingLabel: "Mixing",
+
+  stageDecode: "Decoding both files",
+  stageMix: "Building the overlay",
+  stageReady: "Preview mix ready",
+
+  resultLead: "Preview mix.",
+  resultInFront: "in front.",
+  levelWord: "Level",
+  duration: "Duration",
+  play: "Play",
+  pause: "Pause",
+  replay: "Replay",
+  createAnother: "Create another",
+
+  tempo: "Tempo",
+  pitch: "Pitch",
+  level: "Level",
+  startFirst: "Start of first song",
+  startSecond: "Start of second song",
+  seconds: "s",
+  cents: "cents",
+  tempoNote: "Tempo changes the playback speed. Pitch moves with speed.",
+  pitchNote: "Pitch is a separate shift in cents, not a key match.",
+  offsetNote: "Start offset skips into that file. Both files still play through.",
+
+  wavPaid: "WAV export is a paid take-away, after the plan is confirmed.",
+  saveNeedsAccount: "Saving a mix starts sign-in.",
+  copyCredit: "Copy credit",
+  creditCopied: "Credit copied",
+  downloadWav: "Download WAV",
+  downloadNeedsPlan: "WAV needs a paid plan",
+
+  errType: "This file will not decode. Choose an MP3 or WAV you can play.",
+  errCorrupt: "This file will not decode. The audio data is corrupt.",
+  errSize: "This file is over 50 MB. Choose a shorter MP3 or WAV.",
+  errLength: "This file is over 10 minutes. Choose a shorter MP3 or WAV.",
+  errStopped: "Stopped. The pair was not marked complete.",
+  errGeneric: "The mix did not finish. Try the pair again.",
+
+  notConnected: "Saving is not connected yet. The preview mix still plays on this page.",
+  contactSending: "Sending.",
+  contactSent: "Message sent. We will reply by email.",
+  contactFailed: "Message was not sent. Write again.",
+  contactNeedMessage: "Write what you expected the mix to do.",
+  contactNeedEmail: "Add an email so we can reply.",
+
+  billingMonthly: "Monthly",
+  billingYearly: "Yearly",
+  perMonth: "/mo",
+  thenPrice: "then {price}/mo",
+  billedYearly: "billed {price} yearly",
+  savePercent: "save {n}%",
+  mostPopular: "Most popular",
+  currentPlan: "Current plan",
+  freeListen: "Hear free",
+  checkoutUnavailable: "Checkout is not connected yet.",
+  salesPaused: "New plans are paused. A plan you already have stays active until you cancel it.",
+
+  accountSignedOut: "Sign in to see the mixes you saved.",
+  accountEmpty: "No saved mixes yet. Hear a pair on the maker, then save it.",
+  accountLoading: "Loading your mixes.",
+  deleteMix: "Delete",
+  planLine: "Plan",
+  manageBilling: "Manage billing",
+
+  checkoutReturn: "Back from checkout.",
+  checkoutWaiting: "Waiting for the plan to confirm.",
+} satisfies Record<string, string>;
+
+export type UiStringKey = keyof typeof primary;
+export type UiStrings = Record<UiStringKey, string>;
+
+const translations: Record<string, Partial<UiStrings>> = {};
+
+export function uiStringsFor(language: string): UiStrings {
+  const code = (language || "").trim().toLowerCase();
+  const own = translations[code] ?? translations[code.split("-")[0]] ?? {};
+  return { ...primary, ...own } as UiStrings;
+}
+
+export function formatMessage(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (slot, name: string) => (name in values ? String(values[name]) : slot));
+}
+
+export function formatNumber(value: number, language: string, options?: Intl.NumberFormatOptions): string {
+  return new Intl.NumberFormat(language || "en", options).format(value);
+}
+
+export function formatPrice(amount: number, currency: string, language: string): string {
+  return new Intl.NumberFormat(language || "en", { style: "currency", currency }).format(amount);
+}

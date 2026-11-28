@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-28T16:37:54.400Z",
+  "assets": {
+    "/images/audio-cables.png": {
+      "path": "/images/audio-cables.png",
+      "width": 867,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [
+        "#0a0704",
+        "#1a130d",
+        "#120e0b",
+        "#392a19",
+        "#493a24"
+      ],
+      "contentDescription": "Coiled black audio cables hanging from metal hooks on a textured wall, casting curved shadows.",
+      "subjectTags": [
+        "cables",
+        "audio",
+        "xlr",
+        "hooks",
+        "shadows"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 78,
+      "suitableRoles": [
+        "atmospheric-background",
+        "section-media",
+        "gallery-media",
+        "decorative-texture"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-28T16:37:54.400Z",
+      "sourceEtag": "3ad43ce8385cc92f76a55df6d2ed948f"
+    },
+    "/images/bedroom-speakers.png": {
+      "path": "/images/bedroom-speakers.png",
+      "width": 1880,
+      "height": 1059,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#040503",
+        "#79877c",
+        "#26170b",
+        "#1a2119",
+        "#6c7b74"
+      ],
+      "contentDescription": "Wooden desk with a silver Pioneer receiver, a bookshelf speaker, a green stand, and a monitor of webpage thumbnails.",
+      "subjectTags": [
+        "speaker",
+        "receiver",
+        "desk",
+        "monitor",
+        "audio"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-28T16:37:54.400Z",
+      "sourceEtag": "a3f073ba8143d7a6ae6bc2e55bf74875"
+    },
+    "/images/hands-faders.png": {
+      "path": "/images/hands-faders.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#670775",
+        "#903154",
+        "#76077d",
+        "#3a1232",
+        "#560435"
+      ],
+      "contentDescription": "Hands adjusting a DJ controller under purple light, with orange and white light trails from a long exposure.",
+      "subjectTags": [
+        "dj",
+        "mixer",
+        "hands",
+        "lighting",
+        "nightclub"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 68,
+      "suitableRoles": [
+        "atmospheric-background",
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-28T16:37:54.400Z",
+      "sourceEtag": "80cdae1b960d40e7fe0036f3e4063879"
+    },
+    "/images/headphones-listen.png": {
+      "path": "/images/headphones-listen.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#c9c6c4",
+        "#b8b7b7",
+        "#dad7d4",
+        "#d4d1ce",
+        "#c7c2bd"
+      ],
+      "contentDescription": "Rear view of a person with short hair wearing black over-ear headphones against a pale tiled wall.",
+      "subjectTags": [
+        "headphones",
+        "listening",
+        "person",
+        "portrait"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 88,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-28T16:37:54.400Z",
+      "sourceEtag": "f60e278ba9f53ea7df72ce24f898d34a"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-11-28T16:37:54.400Z"
+  }
+}

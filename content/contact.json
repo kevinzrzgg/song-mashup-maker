@@ -1,0 +1,74 @@
+{
+  "title": "Contact Song Mashup Maker",
+  "description": "Write to Song Mashup Maker through the form on this page. Include the inputs and the result you expected so a wrong mix can be checked.",
+  "h1": "Contact",
+  "heroText": "Write through the form on this page. The site keeps that message for the owner.",
+  "ctas": [
+    {
+      "label": "See plan limits",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-to-write",
+      "title": "What to include",
+      "body": "One message, one problem. The owner reads the form; this page does not name a reply hour.",
+      "items": [
+        {
+          "title": "A mix that sounds wrong",
+          "body": "Name both files' lengths, the tempo, pitch and level you set, and the result you expected. Do not attach copyrighted audio you cannot share."
+        },
+        {
+          "title": "A plan or a charge",
+          "body": "Include the plan name, the date of the charge, and the last four digits only if your bank shows them. Plan limits live on [pricing](/pricing/)."
+        },
+        {
+          "title": "A privacy or deletion request",
+          "body": "Say which account email to look up, and whether you want a copy or deletion. The [privacy](/privacy/) page says what a plan stores."
+        },
+        {
+          "title": "A missing feature",
+          "body": "Say the job you wanted done and the two files you already have. The owner notes it. A new control is not added from one note."
+        }
+      ]
+    },
+    {
+      "id": "what-we-cannot-help",
+      "title": "What this page cannot do",
+      "body": "The form is not a rights desk and not a repair service for files the browser cannot decode.",
+      "items": [
+        {
+          "title": "Rights you do not hold",
+          "body": "The site cannot clear, license, or bless a song you do not have the right to use. Bring files you already may use, then mix them on the [home page](/)."
+        },
+        {
+          "title": "A live mix on a phone call",
+          "body": "There is no phone number. A call cannot be booked from this page."
+        },
+        {
+          "title": "Another product's account",
+          "body": "A login, a charge, or a file on another site has to go to that site. This form only reaches Song Mashup Maker."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "name": "Contact Song Mashup Maker",
+    "url": "https://site.example/contact/",
+    "description": "Message form for wrong mixes, missing features, billing and deletion requests.",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Song Mashup Maker",
+      "url": "https://site.example/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker",
+      "url": "https://site.example/"
+    }
+  }
+}

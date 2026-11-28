@@ -1,0 +1,135 @@
+{
+  "title": "Checkout — Song Mashup Maker",
+  "description": "Pay for Maker or Studio on Song Mashup Maker. The figure you confirm is the price for this period. Cancel later from your account.",
+  "h1": "Checkout",
+  "heroText": "You are paying for the plan you already picked. The figure on this screen is what is charged today. Card details go to the checkout provider, not to a form on this site.",
+  "ctas": [
+    {
+      "label": "Back to pricing",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-you-are-buying",
+      "title": "What you are buying",
+      "body": "Confirm the plan name beside the figure. A different plan is chosen on [pricing](/pricing/), not on this screen.",
+      "table": {
+        "caption": "Plans you can check out",
+        "columns": [
+          "Plan",
+          "Charged today",
+          "Saved mashups",
+          "Wav exports / month",
+          "Batch files"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Maker, monthly",
+              "$9",
+              "15",
+              "30",
+              "6"
+            ],
+            "status": "working",
+            "recordKey": "maker-monthly",
+            "observedAt": "2026-11-28",
+            "sourceUrl": "https://site.example/pricing/"
+          },
+          {
+            "cells": [
+              "Maker, yearly",
+              "$90",
+              "15",
+              "30",
+              "6"
+            ],
+            "status": "working",
+            "recordKey": "maker-yearly",
+            "observedAt": "2026-11-28",
+            "sourceUrl": "https://site.example/pricing/"
+          },
+          {
+            "cells": [
+              "Studio, monthly",
+              "$19",
+              "60",
+              "120",
+              "20"
+            ],
+            "status": "working",
+            "recordKey": "studio-monthly",
+            "observedAt": "2026-11-28",
+            "sourceUrl": "https://site.example/pricing/"
+          },
+          {
+            "cells": [
+              "Studio, yearly",
+              "$190",
+              "60",
+              "120",
+              "20"
+            ],
+            "status": "working",
+            "recordKey": "studio-yearly",
+            "observedAt": "2026-11-28",
+            "sourceUrl": "https://site.example/pricing/"
+          }
+        ],
+        "lastCheckedAt": "2026-11-28"
+      }
+    },
+    {
+      "id": "before-you-pay",
+      "title": "Before you pay",
+      "body": "Cancel anytime from [your account](/account/). That stops the next charge.",
+      "items": [
+        {
+          "title": "Cancel path",
+          "body": "A charge already made is not returned by cancel alone. The [refunds page](/refunds/) says how to ask."
+        },
+        {
+          "title": "Receipt",
+          "body": "The provider emails the receipt. Keep it if you later ask about that charge."
+        },
+        {
+          "title": "A mix problem is not a charge",
+          "body": "Paying does not repair a mix. Start again on the [home page](/)."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "What if the charge fails?",
+      "answer": "The provider shows the failure on its own screen. Nothing is marked paid until that provider confirms the charge."
+    },
+    {
+      "question": "Is today's charge repeated today?",
+      "answer": "No. The next charge is at the renewal date the provider confirms. It is not a second charge today."
+    },
+    {
+      "question": "Where do I ask about a charge after I pay?",
+      "answer": "Use the [contact form](/contact/). Include the plan name, the date, and the account email. Do not send the card number."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Checkout — Song Mashup Maker",
+    "url": "https://site.example/checkout/",
+    "description": "Confirm the Song Mashup Maker plan and the charge for this period before paying.",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Song Mashup Maker",
+      "url": "https://site.example/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker",
+      "url": "https://site.example/"
+    }
+  }
+}

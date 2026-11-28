@@ -1,0 +1,1033 @@
+{
+  "title": "Song Mashup Maker",
+  "description": "Overlay two audio files you have the right to use. Set tempo, pitch, and level by hand, then listen in your browser.",
+  "brandName": "Song Mashup Maker",
+  "domain": "song-mashup-maker.shipsite-preview.dev",
+  "language": "en",
+  "locales": [],
+  "routes": [
+  {
+    "path": "/",
+    "contentKey": "home",
+    "title": "Song Mashup Maker: overlay two songs free",
+    "description": "Song Mashup Maker overlays two rights-cleared audio files in your browser. Set tempo, pitch, and loudness, then hear a preview mix. No account.",
+    "index": true,
+    "canonical": "/",
+    "navLabel": "Maker",
+    "role": "home",
+    "routeArchetype": "home_tool",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "empty",
+      "selected_or_uploaded",
+      "processing",
+      "success",
+      "validation_error",
+      "runtime_error",
+      "reset"
+    ],
+    "requiredActions": [
+      "select_or_upload",
+      "preview_source",
+      "start_or_confirm_processing",
+      "preview_result",
+      "download",
+      "replace_or_reset"
+    ],
+    "copyContractRef": "copy:1a624b1611a5fd0c24a6d1ac3a67fca4fdbe9f2350b087a3cce88ac6ad186643",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-28"
+  },
+  {
+    "path": "/pricing/",
+    "contentKey": "pricing",
+    "title": "Song Mashup Maker pricing",
+    "description": "Song Mashup Maker pricing for saving a mashup and exporting WAV. Hear the overlay free in your browser. Maker and Studio plans bill monthly or yearly.",
+    "index": true,
+    "canonical": "/pricing/",
+    "navLabel": "Pricing",
+    "role": "pricing",
+    "routeArchetype": "pricing",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/pricing/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "5c329f85107f5e74372c071e22cfee49142042c0cad376f68072364a3bb253ed",
+    "requiredStates": [
+      "plans_ready",
+      "checkout_unavailable_or_removed"
+    ],
+    "requiredActions": [
+      "inspect_plan_limits",
+      "select_plan_or_contact"
+    ],
+    "copyContractRef": "copy:54365b6df902adc0f65195987d53b7ea036af7ff7036fc52d8c618a0d625a620",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-28"
+  },
+  {
+    "path": "/about/",
+    "contentKey": "about",
+    "title": "About Song Mashup Maker",
+    "description": "Song Mashup Maker overlays two rights-cleared songs in your browser. Manual tempo, pitch and level. No stem split. Independent, not affiliated with any label.",
+    "index": false,
+    "canonical": "/about/",
+    "navLabel": "About",
+    "role": "about",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/about/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "cefb5bd039d63428601edd6791c4c3cd66a99632c70762abc7f34caba212e3aa",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:d8569de4b15dac49655d62c0b2dfe972e9acd78be037f421f2b934e1dc62cf5f",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-28"
+  },
+  {
+    "path": "/contact/",
+    "contentKey": "contact",
+    "title": "Contact Song Mashup Maker",
+    "description": "Write to Song Mashup Maker through the form on this page. Include the inputs and the result you expected so a wrong mix can be checked.",
+    "index": false,
+    "canonical": "/contact/",
+    "navLabel": "Contact",
+    "role": "contact",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/contact/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "be6a143b65dd9590360180d0e45a1fa439990089ead2d9a82cdc47a58982ef66",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:996ea648de840f4d3e0dddf0f8f5107df5e329e8357c3dbcc2aa4ec8ed116147",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-28"
+  },
+  {
+    "path": "/privacy/",
+    "contentKey": "privacy",
+    "title": "Privacy — Song Mashup Maker",
+    "description": "Song Mashup Maker decodes your two audio files in the browser. Mix audio is not uploaded. Saved mixes and account email are what a paid plan stores.",
+    "index": false,
+    "canonical": "/privacy/",
+    "navLabel": "Privacy",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:b052495b8595bf1c50f29c7a678426dc89a005892c1678c8a4423b7a767533eb",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-28"
+  },
+  {
+    "path": "/terms/",
+    "contentKey": "terms",
+    "title": "Terms — Song Mashup Maker",
+    "description": "Terms for Song Mashup Maker: you supply rights-cleared audio, the mix runs in your browser, and paid plans bill monthly or yearly until you cancel.",
+    "index": false,
+    "canonical": "/terms/",
+    "navLabel": "Terms",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:acf20065fb1a4599b411f26a25df51c383416493a6294fe5b2db16c132a65601",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-28"
+  },
+  {
+    "path": "/refunds/",
+    "contentKey": "refunds",
+    "title": "Refunds — Song Mashup Maker",
+    "description": "Cancel a Song Mashup Maker plan anytime from your account. A refund is not automatic. Write with the plan name, charge date and account email.",
+    "index": false,
+    "canonical": "/refunds/",
+    "navLabel": "Refunds",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:afc5b6fcc46799ebf9b532e5f871c37ab46dac439d090274c9f1f968eb8f67bf",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-28"
+  },
+  {
+    "path": "/account/",
+    "contentKey": "account",
+    "title": "Your mashups — Song Mashup Maker",
+    "description": "Sign in to open mashups you saved on Song Mashup Maker, see remaining wav exports, and cancel a plan before it renews.",
+    "index": false,
+    "canonical": "/account/",
+    "navLabel": "Account",
+    "role": "legal",
+    "routeArchetype": "account",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/account/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "683dd1c0a1e0d0af6a2bb3fafaae7b144eabace09795c23ad189c8e4a4029a75",
+    "requiredStates": [
+      "unauthenticated_redirect",
+      "loading",
+      "ready",
+      "error",
+      "session_expired"
+    ],
+    "requiredActions": [
+      "load_session_identity",
+      "navigate_account_sections",
+      "logout"
+    ],
+    "copyContractRef": "copy:0ca9e4a40eb4d0fcbf152e3ebd9bc19f811b3ad5932e78c0f2f1ab1c2d7f40a0",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-28"
+  },
+  {
+    "path": "/checkout/",
+    "contentKey": "checkout",
+    "title": "Checkout — Song Mashup Maker",
+    "description": "Pay for Maker or Studio on Song Mashup Maker. The figure you confirm is the price for this period. Cancel later from your account.",
+    "index": false,
+    "canonical": "/checkout/",
+    "navLabel": "Checkout",
+    "role": "legal",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/checkout/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "25cb162f8d9004371e197b6eee2abb64d6a6b5b095e6afcb57c4322a53586c4a",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:236c8a2b7d7ff051de445578fe11d756e9b86f60f54341c704e946320d9d2503",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-28"
+  }
+],
+  "nav": [
+  {
+    "label": "Maker",
+    "href": "/"
+  },
+  {
+    "label": "Pricing",
+    "href": "/pricing/"
+  }
+],
+  "navGroups": [],
+  "navMore": [],
+  "design": {
+  "background": "#102033",
+  "surface": "#1a3148",
+  "text": "#f3efe6",
+  "accent": "#e2a322",
+  "font": "Figtree, Segoe UI, sans-serif"
+},
+  "visual": {
+  "layoutArchetype": "One 1200px container. The tool card uses the full width on t",
+  "navigationModel": "Header links grouped at the left after the mark. Save and ex",
+  "heroComposition": "Headline and one sentence, then the tool card. No picture co",
+  "radiusFamily": "10px on buttons, 12px on the tool card and wells",
+  "buttonGeometry": "48px tall, 10px radius, one flat fill",
+  "surfaceTreatment": "The tool card is one tone lighter than the navy ground. No s",
+  "backgroundTexture": "None. The ground is a flat navy field.",
+  "dataDisplay": "The result is a two-colour stacked wave with duration. Plan",
+  "iconLanguage": "Two simple wave strokes in the mark. No icon tiles.",
+  "sectionSequence": [
+    "tool",
+    "what-it-does",
+    "limits",
+    "how-you-hear-it",
+    "what-a-mashup-needs",
+    "worked-pair",
+    "after-the-listen"
+  ],
+  "density": "comfortable",
+  "motion": "subtle",
+  "motionMotifs": [
+    "The progress fill grows across the bar while decoding",
+    "The stacked wave fades in when the mix is ready"
+  ],
+  "typeScale": 1.25,
+  "headingWeight": 560,
+  "headingCase": "none",
+  "contentMeasure": 72,
+  "maxWidth": 1200,
+  "colors": {
+    "background": "#102033",
+    "surface": "#1a3148",
+    "text": "#f3efe6",
+    "accent": "#e2a322",
+    "secondary": "#8eb4c9",
+    "gradient": {
+      "angle": 195,
+      "from": "#293031",
+      "to": "#4f472e"
+    },
+    "font": "Figtree, Segoe UI, sans-serif",
+    "headingFont": "Fraunces, Georgia, serif"
+  },
+  "variantDefaults": {
+    "tool": "one bounded card",
+    "hero": "headline and one sentence only"
+  },
+  "aestheticDirection": "two-colour stacked wave",
+  "customDialect": {
+    "space": {
+      "related": 0.9,
+      "group": 1,
+      "section": 1.1
+    },
+    "displayFloorBoost": 1.05,
+    "textureOpacity": 0,
+    "motion": {
+      "duration": 0.6,
+      "distance": 0.8,
+      "ease": "cubic-bezier(0.2,0,0.2,1)"
+    }
+  },
+  "firstScreenBrief": "",
+  "brandVoice": {
+    "headline": "Song Mashup Maker",
+    "lede": "Upload two songs you have the right to use and hear them together before you leave."
+  },
+  "signatureObject": "",
+  "subjectInventory": []
+},
+  "composition": {
+  "root": {
+    "type": "shell",
+    "children": [
+      {
+        "type": "nav"
+      },
+      {
+        "type": "hero",
+        "variant": "headline and one sentence above a single tool card",
+        "source": "tool",
+        "emphasis": "lead"
+      },
+      {
+        "type": "tool",
+        "variant": "one bounded card: two wells, one primary, result under the b",
+        "source": "tool",
+        "capability": "preview-mix"
+      },
+      {
+        "type": "prose",
+        "source": "what-it-does"
+      },
+      {
+        "type": "prose",
+        "source": "limits"
+      },
+      {
+        "type": "steps",
+        "source": "how-you-hear-it"
+      },
+      {
+        "type": "prose",
+        "source": "what-a-mashup-needs"
+      },
+      {
+        "type": "media",
+        "source": "worked-pair"
+      },
+      {
+        "type": "prose",
+        "source": "after-the-listen"
+      },
+      {
+        "type": "faq",
+        "source": "tool"
+      },
+      {
+        "type": "footer"
+      }
+    ]
+  }
+},
+  "routeCompositions": {
+  "/pricing/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "source": "plans"
+        },
+        {
+          "type": "cards",
+          "source": "plans"
+        },
+        {
+          "type": "table",
+          "source": "comparison"
+        },
+        {
+          "type": "faq",
+          "source": "faq"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/about/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "prose",
+          "source": "how-a-result-is-made"
+        },
+        {
+          "type": "prose",
+          "source": "what-it-does-not-do"
+        },
+        {
+          "type": "prose",
+          "source": "who-runs-it"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/contact/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "prose",
+          "source": "what-we-cannot-help"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/account/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "table",
+          "source": "saved-list"
+        },
+        {
+          "type": "statusStrip",
+          "source": "plan-on-this-page"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/checkout/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "table",
+          "source": "what-you-are-buying"
+        },
+        {
+          "type": "prose",
+          "source": "before-you-pay"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  }
+},
+  "capabilities": [
+  {
+    "id": "contact-note",
+    "title": "Contact note",
+    "summary": "Sends the visitor's message through the site contact form.",
+    "operation": "text-transform",
+    "params": {
+      "pipeline": [
+        "trim",
+        "collapse-whitespace"
+      ],
+      "sourceInput": "message"
+    },
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "The message goes to the site owner. Audio files are not attached.",
+    "inputs": [
+      {
+        "id": "message",
+        "kind": "text",
+        "label": "Message",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "text",
+        "label": "Message status"
+      }
+    ],
+    "states": {
+      "idle": "The form is empty.",
+      "working": "Sending.",
+      "success": "Message sent.",
+      "error": "Message was not sent. Write again.",
+      "empty": "Write what you expected the mix to do."
+    },
+    "validation": [
+      {
+        "id": "need-message",
+        "rule": "message is not empty",
+        "message": "Write what you expected the mix to do."
+      }
+    ],
+    "limits": {
+      "maxInputBytes": 8000,
+      "notes": "One message per send."
+    },
+    "telemetry": [
+      "task-complete"
+    ]
+  }
+],
+  "toolSpecs": [
+  {
+    "id": "preview-mix",
+    "title": "Preview mix",
+    "jtbd": "Decode two rights-cleared audio files in the browser, overlay or sequence them so both still play in full, let the visitor set which file is louder, and apply manual tempo, pitch, and level without uploading the files.",
+    "inputs": [
+      {
+        "id": "f1",
+        "kind": "file",
+        "label": "First song",
+        "required": true,
+        "typical": {
+          "kind": "song",
+          "profile": "a complete 3-5 min MP3 or WAV the visitor may use, 4-10 MB"
+        }
+      },
+      {
+        "id": "f2",
+        "kind": "file",
+        "label": "Second song",
+        "required": true,
+        "typical": {
+          "kind": "song",
+          "profile": "a complete 3-5 min MP3 or WAV the visitor may use, 4-10 MB"
+        }
+      },
+      {
+        "id": "mode",
+        "kind": "select",
+        "label": "How they play",
+        "required": true,
+        "options": [
+          {
+            "value": "overlay",
+            "label": "Play both at once"
+          },
+          {
+            "value": "sequence",
+            "label": "One after the other"
+          }
+        ]
+      },
+      {
+        "id": "fwd",
+        "kind": "select",
+        "label": "Louder song",
+        "required": true,
+        "options": [
+          {
+            "value": "f1",
+            "label": "First song"
+          },
+          {
+            "value": "f2",
+            "label": "Second song"
+          }
+        ]
+      },
+      {
+        "id": "level",
+        "kind": "number",
+        "label": "Level",
+        "required": true
+      },
+      {
+        "id": "speed",
+        "kind": "number",
+        "label": "Tempo",
+        "required": true
+      },
+      {
+        "id": "pitch",
+        "kind": "number",
+        "label": "Pitch",
+        "required": true
+      }
+    ],
+    "output": {
+      "label": "Preview mix",
+      "description": "A playable buffer of both files in full. The result line prints the level number the visitor set, as Level 80, so the hand control can be checked. A two-colour stacked wave and Play that toggles to Pa"
+    },
+    "acceptance": [
+      {
+        "id": "overlay-both",
+        "given": {
+          "mode": "overlay",
+          "fwd": "f1",
+          "level": "80",
+          "speed": "1",
+          "pitch": "0"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Level 80"
+          }
+        ],
+        "actions": [
+          {
+            "do": "click",
+            "target": "@primary"
+          },
+          {
+            "do": "wait-for",
+            "target": "[data-tool-output]",
+            "attr": "data-state",
+            "value": "ready",
+            "timeoutMs": 8000
+          },
+          {
+            "do": "assert-text",
+            "target": "[data-tool-output]",
+            "contains": "Level 80"
+          },
+          {
+            "do": "expect-audio"
+          }
+        ],
+        "files": {
+          "f1": {
+            "name": "shipsite-test-music.wav",
+            "mimeType": "audio/wav",
+            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+          },
+          "f2": {
+            "name": "shipsite-test-music.wav",
+            "mimeType": "audio/wav",
+            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+          }
+        }
+      },
+      {
+        "id": "bad-file",
+        "given": {
+          "mode": "overlay",
+          "fwd": "f1",
+          "level": "80",
+          "speed": "1",
+          "pitch": "0"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Choose an MP3 or WAV"
+          }
+        ],
+        "files": {
+          "f1": {
+            "name": "notes.txt",
+            "mimeType": "text/plain",
+            "base64": "bm90IGF1ZGlv"
+          },
+          "f2": {
+            "name": "shipsite-test-music.wav",
+            "mimeType": "audio/wav",
+            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+          }
+        },
+        "expectedState": "error"
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "Both files are decoded with decodeAudioData in the visitor's browser and mixed in an OfflineAudioContext. Nothing is uploaded."
+  }
+],
+  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Decode two rights-cleared audio files in the browser, overlay or sequence them so both still play in full, let the visitor set which file is louder, and apply manual tempo, pitch, and level without uploading the files."],"requiresAuth":true,"requiresBilling":false},
+  "publicSalesAllowed": false,
+  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in","payment_platform"]},
+  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "demandSelectionHash": null,
+  "assetPlan": [
+  {
+    "path": "/images/bedroom-speakers.png",
+    "subject": "A wooden desk with a receiver and a bookshelf speaker",
+    "purpose": "",
+    "alt": "A wooden desk with a silver receiver and a bookshelf speaker",
+    "source": "https://images.pexels.com/photos/37698748/pexels-photo-37698748.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/modern-home-office-setup-with-audio-system-37698748/",
+    "license": "pexels-license",
+    "attribution": "Pew Nguyen via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "worked-pair",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Set at the end of the worked-pair section, full container width, no frame, caption underneath.",
+    "caption": "A home desk is enough to judge whether two files can share a listen."
+  },
+  {
+    "path": "/images/hands-faders.png",
+    "subject": "Hands on a mixer",
+    "purpose": "",
+    "alt": "Hands adjusting faders on a mixer",
+    "source": "https://images.pexels.com/photos/18628886/pexels-photo-18628886.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/dj-mixer-control-panel-18628886/",
+    "license": "pexels-license",
+    "attribution": "João Godoy via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "what-it-does",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Figure beside the loudness paragraph, not on the first screen."
+  },
+  {
+    "path": "/images/headphones-listen.png",
+    "subject": "A person wearing headphones",
+    "purpose": "",
+    "alt": "A person from behind wearing black over-ear headphones",
+    "source": "https://images.pexels.com/photos/374832/pexels-photo-374832.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/man-wearing-black-headphones-374832/",
+    "license": "pexels-license",
+    "attribution": "Burst via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "how-you-hear-it",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Beside the four moves, cropped close, caption under it."
+  },
+  {
+    "path": "/images/audio-cables.png",
+    "subject": "Coiled black audio cables",
+    "purpose": "",
+    "alt": "Black audio cables hanging in coils",
+    "source": "https://images.pexels.com/photos/5658530/pexels-photo-5658530.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/black-coated-wires-hanging-on-the-wall-5658530/",
+    "license": "pexels-license",
+    "attribution": "cottonbro studio via Pexels",
+    "kind": "decorative",
+    "role": "hero-subject",
+    "route": "/",
+    "sectionId": null,
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "A narrow strip under the headline, never over the wells, darkened so the tool card stays the subject."
+  },
+  {
+    "path": "/images/entities/saved-mashups.svg",
+    "subject": "Saved mashups",
+    "purpose": "",
+    "alt": "Saved mashups",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "saved-mashups",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/wav-exports.svg",
+    "subject": "WAV exports per month",
+    "purpose": "",
+    "alt": "WAV exports per month",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "wav-exports",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/batch-files.svg",
+    "subject": "Files per batch",
+    "purpose": "",
+    "alt": "Files per batch",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "batch-files",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/maker-monthly.svg",
+    "subject": "Maker, monthly",
+    "purpose": "",
+    "alt": "Maker, monthly",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "maker-monthly",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/maker-yearly.svg",
+    "subject": "Maker, yearly",
+    "purpose": "",
+    "alt": "Maker, yearly",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "maker-yearly",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/studio-monthly.svg",
+    "subject": "Studio, monthly",
+    "purpose": "",
+    "alt": "Studio, monthly",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "studio-monthly",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/studio-yearly.svg",
+    "subject": "Studio, yearly",
+    "purpose": "",
+    "alt": "Studio, yearly",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "studio-yearly",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  }
+],
+  "recipeCss": ":root{--background:#102033;--surface:#1a3148;--text:#f3efe6;--accent:#e2a322;--secondary:#8eb4c9;--ink:#1a1408;--line:#3c5c78;--space-related:8px;--space-group:16px;--space-section:48px}html,body{margin:0;background:var(--background);color:var(--text);font-family:Figtree,Segoe UI,sans-serif;font-size:18px;line-height:1.55}h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:560;text-wrap:balance}p,li{text-wrap:pretty}.wrap{max-width:1200px;margin-inline:auto;padding-inline:clamp(16px,4vw,32px)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+  "executableCapabilityIds": [
+    "contact-note",
+    "preview-mix"
+  ],
+  "authE2E": false,
+  "billingE2E": false,
+  "backendMode": "WORKER_REQUIRED"
+},
+  "fontLinks": ["https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Fraunces:wght@400;700&display=swap"],
+  "ogImage": "/images/audio-cables.png",
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+  {
+    "title": "Product",
+    "links": [
+      {
+        "label": "Maker",
+        "href": "/"
+      },
+      {
+        "label": "Pricing",
+        "href": "/pricing/"
+      },
+      {
+        "label": "Account",
+        "href": "/account/"
+      }
+    ]
+  },
+  {
+    "title": "Trust",
+    "links": [
+      {
+        "label": "About",
+        "href": "/about/"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact/"
+      }
+    ]
+  },
+  {
+    "title": "Legal",
+    "links": [
+      {
+        "label": "Privacy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Terms",
+        "href": "/terms/"
+      },
+      {
+        "label": "Refunds",
+        "href": "/refunds/"
+      },
+      {
+        "label": "Checkout",
+        "href": "/checkout/"
+      }
+    ]
+  }
+],
+  "footerNote": "Song Mashup Maker is an independent site. It is not affiliated with any label, RaveDJ, Musci, or Lacuna. A preview mix is a listen on your device, not a cleared release."
+}

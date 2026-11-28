@@ -1,0 +1,17 @@
+{
+  "available": [
+    "/images/audio-cables.png",
+    "/images/bedroom-speakers.png",
+    "/images/hands-faders.png",
+    "/images/headphones-listen.png",
+    "/images/vision-manifest.json",
+    "/images/entities/saved-mashups.svg",
+    "/images/entities/wav-exports.svg",
+    "/images/entities/batch-files.svg",
+    "/images/entities/maker-monthly.svg",
+    "/images/entities/maker-yearly.svg",
+    "/images/entities/studio-monthly.svg",
+    "/images/entities/studio-yearly.svg"
+  ],
+  "missing": []
+}

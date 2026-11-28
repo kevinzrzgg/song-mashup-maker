@@ -1,0 +1,130 @@
+{
+  "title": "Refunds — Song Mashup Maker",
+  "description": "Cancel a Song Mashup Maker plan anytime from your account. A refund is not automatic. Write with the plan name, charge date and account email.",
+  "h1": "Refunds and cancellation",
+  "heroText": "Cancel anytime from your account. A refund is a separate written request, not a button on the plan.",
+  "ctas": [
+    {
+      "label": "Open your account",
+      "href": "/account/",
+      "primary": true
+    },
+    {
+      "label": "Ask about a charge",
+      "href": "/contact/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-to-cancel",
+      "title": "How to cancel",
+      "body": "Cancel in [your account](/account/) before the renewal date.",
+      "steps": [
+        {
+          "title": "Open the plan",
+          "body": "Sign in and open the plan section. Maker and Studio both cancel the same way."
+        },
+        {
+          "title": "Confirm cancel",
+          "body": "Confirm once. You get a note in the account that the next charge will not run."
+        },
+        {
+          "title": "What you keep until then",
+          "body": "Saves and wav exports for the period already paid stay available until that period ends. They are not cut off on the day you cancel."
+        }
+      ]
+    },
+    {
+      "id": "when-a-refund-is-due",
+      "title": "Asking about a charge",
+      "body": "A return starts only if you write and the owner agrees that charge should come back.",
+      "items": [
+        {
+          "title": "What to include",
+          "body": "Plan name, date of the charge, and the account email. Do not send a card number. Use the [contact form](/contact/)."
+        },
+        {
+          "title": "Figures on a statement",
+          "body": "The four figures a statement can show are $9 a month, $90 a year, $19 a month and $190 a year. Names and limits are on [pricing](/pricing/)."
+        }
+      ]
+    },
+    {
+      "id": "what-is-not-refunded",
+      "title": "What is not refunded",
+      "body": "Not every disappointing result is a charge the owner must return.",
+      "items": [
+        {
+          "title": "A free listen",
+          "body": "Playing a mix in the browser has no charge, so there is nothing to return."
+        },
+        {
+          "title": "A file that will not decode",
+          "body": "A file the browser cannot play is a file problem, not a charge. Try a shorter file or another browser."
+        },
+        {
+          "title": "No extra promise",
+          "body": "This page adds no day count, no partial-month credit, and no guarantee the pricing page does not state."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "What name appears on the bank line?",
+      "answer": "Song Mashup Maker. Quote that name and the date of the charge when you write."
+    },
+    {
+      "question": "I already cancelled. Can I still ask about that charge?",
+      "answer": "Yes. Cancel and a question about a charge already made are separate. Include the date and the plan name."
+    },
+    {
+      "question": "Which figure do I quote after I switched plans?",
+      "answer": "Quote the figure on the statement, not a plan name from memory. Plan names are on the pricing page."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "name": "Refunds and cancellation — Song Mashup Maker",
+    "url": "https://site.example/refunds/",
+    "description": "How to cancel a Song Mashup Maker plan and how to ask about a charge.",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Song Mashup Maker",
+      "url": "https://site.example/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker",
+      "url": "https://site.example/"
+    },
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What name appears on the bank line?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Song Mashup Maker. Quote that name and the date of the charge when you write."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "I already cancelled. Can I still ask about that charge?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Cancel and a question about a charge already made are separate. Include the date and the plan name."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which figure do I quote after I switched plans?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Quote the figure on the statement, not a plan name from memory. Plan names are on the pricing page."
+        }
+      }
+    ]
+  }
+}

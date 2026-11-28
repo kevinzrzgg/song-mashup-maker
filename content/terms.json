@@ -1,0 +1,89 @@
+{
+  "title": "Terms — Song Mashup Maker",
+  "description": "Terms for Song Mashup Maker: you supply rights-cleared audio, the mix runs in your browser, and paid plans bill monthly or yearly until you cancel.",
+  "h1": "Terms",
+  "heroText": "These terms cover use of Song Mashup Maker. You bring audio you already have the right to use. The site supplies the overlay, not a licence.",
+  "ctas": [
+    {
+      "label": "Read refunds",
+      "href": "/refunds/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "your-audio",
+      "title": "Your audio",
+      "body": "You confirm each file is rights-cleared for the use you make of the mix. The site does not review, clear or insure that use.",
+      "items": [
+        {
+          "title": "Files you may bring",
+          "body": "Files you recorded, files you licensed, or files whose licence already allows this mix. A stream you do not control is not a source file."
+        },
+        {
+          "title": "Uses that break these terms",
+          "body": "Do not use the tool to strip, copy or redistribute a song you do not have rights to. A downloaded mix is still your responsibility."
+        },
+        {
+          "title": "Credits stay yours",
+          "body": "The site does not write credits, clear samples or contact rightsholders. Put any credit your own licence requires on the mix yourself."
+        }
+      ]
+    },
+    {
+      "id": "the-service",
+      "title": "The service",
+      "body": "The tool overlays or sequences two files so both still play in full, and applies the tempo, pitch and level you set. It does not split an instrumental stem.",
+      "items": [
+        {
+          "title": "One-off and saved",
+          "body": "A one-off mix is made in the browser. Saved mixes under a plan are stored so you can open them again from [your account](/account/)."
+        },
+        {
+          "title": "Independent site",
+          "body": "Song Mashup Maker is independent. It is not affiliated with, endorsed by, or sponsored by any label, distributor, or other music product."
+        },
+        {
+          "title": "Files the browser cannot play",
+          "body": "The site is not obliged to mix a file the browser cannot decode. That failure is not a charge and not a plan error."
+        }
+      ]
+    },
+    {
+      "id": "plans-and-law",
+      "title": "Plans and law",
+      "body": "Paid use follows the plan you pick on [pricing](/pricing/). Cancel stops the next charge. It does not erase a charge already made.",
+      "items": [
+        {
+          "title": "Caps",
+          "body": "Each plan names a saved-mix cap, a monthly wav-export cap and a batch size. Those numbers live on the pricing page, not here."
+        },
+        {
+          "title": "Price figures",
+          "body": "The charge you confirm is the figure on checkout for that billing period. This page does not restate it."
+        },
+        {
+          "title": "Ending an account",
+          "body": "Closing the account deletes saved mixes. Refund timing is on the [refunds page](/refunds/). These terms follow the law of the owner's operating country."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Terms — Song Mashup Maker",
+    "url": "https://site.example/terms/",
+    "description": "Terms for using Song Mashup Maker, including rights-cleared audio and paid plans.",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Song Mashup Maker",
+      "url": "https://site.example/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker",
+      "url": "https://site.example/"
+    }
+  }
+}

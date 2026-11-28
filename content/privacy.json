@@ -1,0 +1,89 @@
+{
+  "title": "Privacy — Song Mashup Maker",
+  "description": "Song Mashup Maker decodes your two audio files in the browser. Mix audio is not uploaded. Saved mixes and account email are what a paid plan stores.",
+  "h1": "Privacy",
+  "heroText": "This page splits what a one-off listen never sends from what a paid plan holds, and who else can see that second set.",
+  "ctas": [
+    {
+      "label": "Ask for deletion",
+      "href": "/contact/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-stays-on-device",
+      "title": "What never leaves the device",
+      "body": "The two source files stay in the tab for a one-off listen. Closing the tab drops them.",
+      "items": [
+        {
+          "title": "Source files",
+          "body": "The tool reads them in the tab and drops them when you close it, unless you choose to save a finished mix under a plan."
+        },
+        {
+          "title": "Manual settings",
+          "body": "Tempo, pitch and level for that listen stay with the tab. They are not stored as a profile."
+        }
+      ]
+    },
+    {
+      "id": "what-a-plan-stores",
+      "title": "What a plan stores",
+      "body": "Saving a mix, or paying, is the point at which the site holds data. Hearing a mix on the [home page](/) does not create an account.",
+      "items": [
+        {
+          "title": "Account email",
+          "body": "Sign-in stores the email address you use to open saved mixes. It is not used to build an ad profile."
+        },
+        {
+          "title": "Saved mixes",
+          "body": "A saved mix is the finished file plus the settings stored with it. Maker keeps 15. Studio keeps 60."
+        },
+        {
+          "title": "Payment record",
+          "body": "Card numbers are taken by the checkout provider, not by this site. The site keeps the plan name, the charge date and whether the plan is active."
+        },
+        {
+          "title": "Messages",
+          "body": "A note you send on the [contact page](/contact/) is kept so the owner can answer it. Include only what that reply needs."
+        }
+      ]
+    },
+    {
+      "id": "how-long-and-who-else",
+      "title": "How long, and who else sees it",
+      "body": "Delete a saved mix from your account, or ask on the [contact page](/contact/) to delete the account email and the mixes stored with it.",
+      "items": [
+        {
+          "title": "Processors",
+          "body": "The payment provider processes the charge. The host serves the pages. Neither is sold your mixes."
+        },
+        {
+          "title": "No sale of audio",
+          "body": "Source files are not in the site's hands. Saved mixes are not licensed, trained on, or given to a label."
+        },
+        {
+          "title": "Your request",
+          "body": "Say whether you want a copy or deletion, and which account email to look up. The owner answers through the same form."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Privacy — Song Mashup Maker",
+    "url": "https://site.example/privacy/",
+    "description": "What Song Mashup Maker stores when you save a mix or pay, and what stays on the device.",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Song Mashup Maker",
+      "url": "https://site.example/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker",
+      "url": "https://site.example/"
+    }
+  }
+}
