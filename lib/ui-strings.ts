@@ -6,7 +6,7 @@ const primary = {
   menuOpen: "Menu",
   menuClose: "Close menu",
   signIn: "Sign in",
-  comingSoon: "Coming soon. Hearing the overlay stays free. Saving and WAV export are not for sale yet.",
+  comingSoon: "Checkout opens when payments are connected. Hearing the overlay stays free.",
   seePlans: "See the plans",
   refunds: "Refunds",
   accountSoon: "Saving a mashup is not open yet. Hear the overlay on the maker page. Nothing is stored until accounts open.",
@@ -34,6 +34,7 @@ const primary = {
   swap: "Swap",
 
   addBoth: "Add both songs",
+  loadExample: "Load the Jahzzar pair",
   hearMix: "Hear the preview mix",
   workingLabel: "Mixing",
 

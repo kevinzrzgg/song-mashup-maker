@@ -25,6 +25,11 @@ type SongSlot = {
 };
 
 const DEFAULTS = { mode: "overlay" as MixMode, lead: "f1" as LeadId, level: 80, speed: 1, pitch: 0, offset1: 0, offset2: 0 };
+const PITCH_MIN = -1200;
+const PITCH_MAX = 1200;
+const EXAMPLE_CREDIT = "Jahzzar, So Easy and Storyteller, CC BY-SA 3.0, Internet Archive. https://archive.org/details/jamendo-102911";
+const EXAMPLE_ONE = "/examples/so-easy.mp3";
+const EXAMPLE_TWO = "/examples/storyteller.mp3";
 
 export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const reactId = useId();
@@ -92,6 +97,49 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
 
   function applyFile(which: 1 | 2, file: File | undefined) {
     void takeFile(which, file);
+  }
+
+  function assignPickedFile(input: HTMLInputElement | null, file: File) {
+    if (!input) return;
+    const bag = new DataTransfer();
+    bag.items.add(file);
+    input.files = bag.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  async function loadExample() {
+    setError("");
+    setPhase("working");
+    setStage(t.stageDecode);
+    setProgress(12);
+    try {
+      const [first, second] = await Promise.all([
+        fetch(EXAMPLE_ONE).then((response) => {
+          if (!response.ok) throw new Error("example");
+          return response.blob();
+        }),
+        fetch(EXAMPLE_TWO).then((response) => {
+          if (!response.ok) throw new Error("example");
+          return response.blob();
+        }),
+      ]);
+      const fileA = new File([first], "So Easy.mp3", { type: "audio/mpeg" });
+      const fileB = new File([second], "Storyteller.mp3", { type: "audio/mpeg" });
+      assignPickedFile(file1.current, fileA);
+      assignPickedFile(file2.current, fileB);
+      const [songA, songB] = await Promise.all([decodeSong(fileA, context()), decodeSong(fileB, context())]);
+      setSlot1({ file: fileA, song: songA });
+      setSlot2({ file: fileB, song: songB });
+      slot1Ref.current = { file: fileA, song: songA };
+      slot2Ref.current = { file: fileB, song: songB };
+      setCredit(EXAMPLE_CREDIT);
+      setPhase("idle");
+      setProgress(100);
+      setPhase((current) => (current === "error" ? current : "idle"));
+    } catch {
+      setPhase("error");
+      setError(t.errGeneric);
+    }
   }
 
   useEffect(() => {
@@ -329,8 +377,11 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   }
 
   function onPitch(value: number) {
-    setPitch(value);
-    setLivePitch(value);
+    const cents = Math.round(Math.max(PITCH_MIN, Math.min(PITCH_MAX, value)));
+    setPitch(cents);
+    setLivePitch(cents);
+    const source = sourceRef.current;
+    if (source) source.detune.value = cents;
   }
 
   function onSeek(value: number) {
@@ -376,7 +427,14 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   }
 
   function downloadWav() {
-    if (!paid || !urlRef.current || !result) return;
+    if (!result) return;
+    // WAV is the paid take-away. Sales are not open, so the control stays on
+    // the result and says so instead of leaving the mix for checkout.
+    if (!paid) {
+      setCredit(t.wavPaid);
+      return;
+    }
+    if (!urlRef.current) return;
     const link = document.createElement("a");
     link.href = urlRef.current;
     link.download = "preview-mix.wav";
@@ -432,49 +490,47 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       <button type="button" className="more" data-more-toggle aria-expanded={more} onClick={() => setMore((open) => !open)}>
         {more ? t.hideOptions : t.moreOptions}
       </button>
-      <input
-        type="hidden"
-        value={mode}
-        onChange={(event) => setMode(event.target.value as MixMode)}
-      />
-      <input
-        type="hidden"
-        value={lead}
-        onChange={(event) => setLead(event.target.value as LeadId)}
-      />
-      {more ? (
-        <div className="options open" data-options>
-          <label className="field" htmlFor={`${reactId}-mode`}>
-            {t.howTheyPlay}
-            <select
-              id={`${reactId}-mode`}
-              ref={modeRef}
-              value={mode}
-              data-tool-input="mode"
-              onChange={(event) => setMode(event.target.value as MixMode)}
-            >
-              <option value="overlay">{t.modeOverlay}</option>
-              <option value="sequence">{t.modeSequence}</option>
-            </select>
-          </label>
-          <label className="field" htmlFor={`${reactId}-fwd`}>
-            {t.louderSong}
-            <select
-              id={`${reactId}-fwd`}
-              ref={fwdRef}
-              value={lead}
-              data-tool-input="fwd"
-              onChange={(event) => setLead(event.target.value as LeadId)}
-            >
-              <option value="f1">{t.louderFirst}</option>
-              <option value="f2">{t.louderSecond}</option>
-            </select>
-          </label>
-          <button type="button" className="btn btn-secondary" data-swap onClick={() => setLead((current) => (current === "f1" ? "f2" : "f1"))}>
-            {t.swap}
-          </button>
-        </div>
-      ) : null}
+      <button
+        type="button"
+        className="more"
+        data-shipsite-example
+        data-shipsite-example-credit={EXAMPLE_CREDIT}
+        onClick={() => void loadExample()}
+      >
+        {t.loadExample}
+      </button>
+      <div className={more ? "options open" : "options"} data-options>
+        <p className="hint" hidden={!more}>{t.tempoNote}</p>
+        <label className="field" htmlFor={`${reactId}-mode`}>
+          {t.howTheyPlay}
+          <select
+            id={`${reactId}-mode`}
+            ref={modeRef}
+            value={mode}
+            data-tool-input="mode"
+            onChange={(event) => setMode(event.target.value as MixMode)}
+          >
+            <option value="overlay">{t.modeOverlay}</option>
+            <option value="sequence">{t.modeSequence}</option>
+          </select>
+        </label>
+        <label className="field" htmlFor={`${reactId}-fwd`}>
+          {t.louderSong}
+          <select
+            id={`${reactId}-fwd`}
+            ref={fwdRef}
+            value={lead}
+            data-tool-input="fwd"
+            onChange={(event) => setLead(event.target.value as LeadId)}
+          >
+            <option value="f1">{t.louderFirst}</option>
+            <option value="f2">{t.louderSecond}</option>
+          </select>
+        </label>
+        <button type="button" data-swap onClick={() => setLead((current) => (current === "f1" ? "f2" : "f1"))}>
+          {t.swap}
+        </button>
+      </div>
 
       <div className="row capability-actions">
         <button
@@ -494,7 +550,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       <div className="seed-values" hidden>
         <label className="slider">
           {t.level}
-          <input ref={levelRef} type="range" min={0} max={100} defaultValue={DEFAULTS.level} aria-label={t.level} />
+          <input ref={levelRef} type="range" min={0} max={100} defaultValue={DEFAULTS.level} aria-label={t.level} data-tool-input="level" />
           <output>{DEFAULTS.level}</output>
         </label>
         <label className="slider">
@@ -508,6 +564,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             step={0.01}
             defaultValue={1}
             aria-label={t.tempo}
+            data-tool-input="speed"
             onChange={(event) => {
               const raw = Number(event.target.value);
               onSpeed(raw > 3 ? raw / 100 : raw);
@@ -517,16 +574,16 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         </label>
         <label className="slider">
           {t.pitch}
-          <input ref={pitchRef} type="range" min={-12} max={12} defaultValue={0} aria-label={t.pitch} />
+          <input ref={pitchRef} type="range" min={PITCH_MIN} max={PITCH_MAX} step={1} defaultValue={0} aria-label={t.pitch} data-tool-input="pitch" />
           <output>0</output>
         </label>
         <label className="slider">
           {t.startFirst}
-          <input ref={offset1Ref} type="range" min={0} max={600} defaultValue={0} aria-label={t.startFirst} />
+          <input ref={offset1Ref} type="range" min={0} max={600} defaultValue={0} aria-label={t.startFirst} data-tool-input="offset1" />
         </label>
         <label className="slider">
           {t.startSecond}
-          <input ref={offset2Ref} type="range" min={0} max={600} defaultValue={0} aria-label={t.startSecond} />
+          <input ref={offset2Ref} type="range" min={0} max={600} defaultValue={0} aria-label={t.startSecond} data-tool-input="offset2" />
         </label>
       </div>
 
@@ -618,7 +675,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           </div>
           <div className="row sliders">
             <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} />
-            <Slider inputId="pitch" label={t.pitch} min={-12} max={12} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} />
+            <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} />
             <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} />
           </div>
           <div className="row sliders">
@@ -630,11 +687,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             <button type="button" className="btn btn-primary" onClick={() => void mix()}>{t.replay}</button>
             <button type="button" className="more" onClick={reset}>{t.createAnother}</button>
             <button type="button" className="more" onClick={() => void copyCredit()}>{credit || t.copyCredit}</button>
-            {paid ? (
-              <button type="button" className="btn btn-secondary" onClick={downloadWav}>{t.downloadWav}</button>
-            ) : (
-              <a className="more" href="/pricing/">{t.downloadNeedsPlan}</a>
-            )}
+            <button type="button" className="btn btn-secondary" onClick={downloadWav}>{paid ? t.downloadWav : t.downloadNeedsPlan}</button>
           </div>
           <p className="hint">{t.wavPaid}</p>
         </div>

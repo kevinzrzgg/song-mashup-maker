@@ -92,7 +92,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                     {tier.points.map((point) => <li key={point}>{point}</li>)}
                   </ul>
                   {tier.paid ? (
-                    <p className="soon">{t.comingSoon}</p>
+                    <p className="price-aside">Start {tier.name}. {t.comingSoon}</p>
                   ) : (
                     <a className="btn btn-secondary" href={tier.href}>{tier.cta}</a>
                   )}
@@ -100,7 +100,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
               );
             })}
           </div>
-          <p className="trust">Checkout is not open yet. What a later charge can return is on the refunds page.</p>
+          <p className="trust">Start Maker and Start Studio open when checkout is connected. Hearing the overlay stays free. What a later charge can return is on the refunds page.</p>
           <p className="trust"><a href="/refunds/">Refunds</a></p>
           <PageSections sections={planSections} />
           <PageFaq faq={content.faq} />

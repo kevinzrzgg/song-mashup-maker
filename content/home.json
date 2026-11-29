@@ -111,16 +111,16 @@
     },
     {
       "id": "worked-pair",
-      "title": "A pair that can be heard",
+      "title": "A pair that can be heard"
       "body": "The listen below is two CC BY files, credited with title, creator, source, and license. It is a real pair, not a tone. Pressing it fills the wells so you can hear the same controls a visitor uses.",
       "items": [
         {
-          "title": "Come Up For Air",
-          "body": "Jahzzar, CC BY 4.0, from Free Music Archive. A dance-pop song with a lead vocal, used here as song 1."
+          "title": "So Easy",
+          "body": "Jahzzar, CC BY-SA 3.0, from Internet Archive. A dance-pop song with a lead vocal, used here as song 1."
         },
         {
-          "title": "Love Will Open Your Heart",
-          "body": "Jahzzar, CC BY 4.0, from Free Music Archive. A four-on-the-floor mix, used here as song 2."
+          "title": "Storyteller",
+          "body": "Jahzzar, CC BY-SA 3.0, from Internet Archive. A four-on-the-floor mix, used here as song 2."
         }
       ]
     },
@@ -131,7 +131,7 @@
       "items": [
         {
           "title": "WAV is the paid take-away",
-          "body": "The preview plays before any payment. WAV export is checked after a plan is confirmed. Paid plans are not on sale yet, so export stays closed until they are."
+          "body": "The preview plays before any payment. WAV export is checked after a plan is confirmed. Saving and WAV export open with Maker or Studio."
         },
         {
           "title": "A saved mashup is settings, not audio",
@@ -155,7 +155,7 @@
     },
     {
       "question": "Do I need an account to hear a result?",
-      "answer": "No. Hear the preview mix needs no sign-in and no card. Sign-in starts only when you save a mashup or export a WAV, and those paid plans are not on sale yet."
+      "answer": "No. Hear the preview mix needs no sign-in and no card. Sign-in starts only when you save a mashup or export a WAV."
     }
   ],
   "schema": {

@@ -21,9 +21,9 @@ const PLANS = {
   maker: {
     id: "maker",
     name: "Maker",
-    amount_usd: 12,
+    amount_usd: 9,
     interval: "month",
-    yearly_amount_usd: 96,
+    yearly_amount_usd: 90,
     saves_limit: 15,
     exports_limit: 30,
     batch_files: 6,
@@ -32,13 +32,13 @@ const PLANS = {
   studio: {
     id: "studio",
     name: "Studio",
-    amount_usd: 29,
+    amount_usd: 19,
     interval: "month",
-    yearly_amount_usd: 228,
-    saves_limit: 40,
-    exports_limit: null,
-    batch_files: 6,
-    features: ["40 saved mixes a month", "WAV export while the plan is active", "6 files in a batch"],
+    yearly_amount_usd: 190,
+    saves_limit: 60,
+    exports_limit: 120,
+    batch_files: 20,
+    features: ["60 saved mixes a month", "120 WAV exports a month", "20 files in a batch"],
   },
 };
 
@@ -126,6 +126,38 @@ async function rateLimit(env, key) {
   return false;
 }
 
+async function storeContact(env, id, pathValue, payload, created) {
+  const statements = [
+    "INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)",
+    "INSERT INTO shipsite_contact_messages (id, created_at, email, message, payload) VALUES (?, ?, ?, ?, ?)",
+  ];
+  let last = "insert_failed";
+  for (const sql of statements) {
+    try {
+      if (sql.includes("email")) {
+        const body = JSON.parse(payload);
+        await env.DB.prepare(sql).bind(id, created, String(body.email || ""), String(body.message || ""), payload).run();
+      } else {
+        await env.DB.prepare(sql).bind(id, pathValue, payload, created).run();
+      }
+      return { ok: true };
+    } catch (error) {
+      last = error instanceof Error ? error.message : "insert_failed";
+    }
+  }
+  try {
+    await env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS shipsite_contact_messages (id TEXT PRIMARY KEY, path TEXT, payload TEXT, created_at TEXT)",
+    ).run();
+    await env.DB.prepare(
+      "INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)",
+    ).bind(id, pathValue, payload, created).run();
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, detail: error instanceof Error ? error.message : last };
+  }
+}
+
 async function contactLimit(env, request) {
   if (!env.DB) return false;
   const visit = request.headers.get("x-shipsite-qa-visit") || "";
@@ -151,7 +183,23 @@ async function contactLimit(env, request) {
 
 function planPayload(tier) {
   const plan = PLANS[tier] || PLANS.free;
+  const limits = {
+    saves_limit: plan.saves_limit,
+    exports_limit: plan.exports_limit,
+    batch_files: plan.batch_files,
+  };
   return {
+    paid: plan.id !== "free",
+    plan: plan.id,
+    limits,
+    used: { saves: 0, exports: 0 },
+    saves_limit: plan.saves_limit,
+    saves_used: 0,
+    saves_remaining: plan.saves_limit,
+    exports_limit: plan.exports_limit,
+    exports_used: 0,
+    exports_remaining: plan.exports_limit,
+    batch_files: plan.batch_files,
     plans: Object.values(PLANS).map((item) => ({
       id: item.id,
       name: item.name,
@@ -165,13 +213,11 @@ function planPayload(tier) {
     })),
     current: {
       id: plan.id,
-      saves_limit: plan.saves_limit,
+      ...limits,
       saves_used: 0,
       saves_remaining: plan.saves_limit,
-      exports_limit: plan.exports_limit,
       exports_used: 0,
       exports_remaining: plan.exports_limit,
-      batch_files: plan.batch_files,
     },
   };
 }
@@ -282,14 +328,15 @@ export async function handleApi(request, env) {
   }
 
   if (path === "/api/_site/contact" && method === "POST") {
-    if (await contactLimit(env, request)) return err(429, "rate_limited", "Too many messages. Try again later.");
-    const form = await request.clone().formData().catch(() => null);
+    const contentType = request.headers.get("content-type") || "";
     let email = "";
     let message = "";
     let name = "";
     let from = "/contact/";
     const extra = {};
-    if (form) {
+    if (contentType.includes("application/x-www-form-urlencoded") || contentType.includes("multipart/form-data")) {
+      const form = await request.formData().catch(() => null);
+      if (!form) return err(400, "invalid_body", "That message is not valid.");
       email = String(form.get("email") || "");
       message = String(form.get("message") || "");
       name = String(form.get("name") || "");
@@ -310,15 +357,19 @@ export async function handleApi(request, env) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.trim().length < 2) {
       return err(400, "invalid_body", "Add an email and a message.");
     }
-    if (!env.DB) return json({ error: "unavailable" }, 503);
-    await env.DB.prepare(
-      "CREATE TABLE IF NOT EXISTS shipsite_contact_messages (id TEXT PRIMARY KEY, path TEXT, payload TEXT, created_at TEXT)",
-    ).run();
-    const payload = { ...extra, name, email, message };
-    await env.DB.prepare(
-      "INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)",
-    ).bind(`msg_${randomHex(8)}`, from, JSON.stringify(payload), new Date().toISOString()).run();
-    return json({ ok: true });
+    if (!env.DB) return err(503, "store_unavailable", "The site store is not connected.");
+    const limited = await contactLimit(env, request).catch(() => false);
+    if (limited) return err(429, "rate_limited", "Too many messages. Try again later.");
+    const id = `msg_${randomHex(8)}`;
+    const created = new Date().toISOString();
+    const payload = JSON.stringify({ ...extra, name, email, message }).slice(0, 8000);
+    const pathValue = from.slice(0, 200);
+    const stored = await storeContact(env, id, pathValue, payload, created);
+    if (!stored.ok) {
+      console.error("contact_failed", stored.detail);
+      return err(503, "contact_unavailable", "The message was not stored. Try again.");
+    }
+    return json({ ok: true, stored: true, id });
   }
 
   if (path === "/api/_site/events" && method === "POST") {
@@ -433,7 +484,7 @@ export async function handleApi(request, env) {
       && (body.fwd === "f1" || body.fwd === "f2")
       && Number.isInteger(level) && level >= 0 && level <= 100
       && Number.isFinite(speed) && speed >= 0.5 && speed <= 2
-      && Number.isInteger(pitch) && pitch >= -12 && pitch <= 12
+      && Number.isInteger(pitch) && pitch >= -1200 && pitch <= 1200
       && typeof body.file1_name === "string" && body.file1_name.length >= 1 && body.file1_name.length <= 200
       && typeof body.file2_name === "string" && body.file2_name.length >= 1 && body.file2_name.length <= 200
       && Number.isInteger(duration) && duration >= 0 && duration <= 86400000;
