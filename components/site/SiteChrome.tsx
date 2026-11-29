@@ -35,7 +35,6 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             </a>
           ))}
         </nav>
-        <a className="far" href="/api/auth/google/start" data-shipsite-google-login>{t.signIn}</a>
         <button
           type="button"
           className="menu"
