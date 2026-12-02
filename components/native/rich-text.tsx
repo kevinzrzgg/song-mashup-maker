@@ -37,19 +37,14 @@ export function RichText({ text, className }: { text: string; className?: string
     );
   }
   const pieces = text.split(/(\[[^\]]+\]\([^)]+\))/g).filter((piece) => piece.length > 0);
-  const hasLink = pieces.some((piece) => piece.startsWith("[") && LINK.test(piece));
-  LINK.lastIndex = 0;
+  const hasLink = pieces.some((piece) => /^\[[^\]]+\]\([^)]+\)$/.test(piece));
   if (!hasLink) return <p className={className}>{text}</p>;
   return (
-    <div className={className ? `${className} copy` : "copy"}>
+    <p className={className}>
       {pieces.map((piece, index) => {
-        if (piece.startsWith("[") && /^\[[^\]]+\]\([^)]+\)$/.test(piece)) {
-          return <p key={index} className="copy-link">{nodes(piece)}</p>;
-        }
-        const bit = piece.trim();
-        if (!bit) return null;
-        return <p key={index}>{piece}</p>;
+        if (/^\[[^\]]+\]\([^)]+\)$/.test(piece)) return <Fragment key={index}>{nodes(piece)}</Fragment>;
+        return <Fragment key={index}>{piece}</Fragment>;
       })}
-    </div>
+    </p>
   );
 }
