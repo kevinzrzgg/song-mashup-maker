@@ -8,7 +8,7 @@ import { PageSections } from "./page-blocks";
 import { RichText } from "./rich-text";
 
 const PLANS: Record<string, { name: string; price: string; period: string }> = {
-  maker: { name: "Maker", price: "$9", period: "a month" },
+  maker: { name: "Maker", price: "$1", period: "first month" },
   "maker-yearly": { name: "Maker", price: "$90", period: "a year" },
   studio: { name: "Studio", price: "$19", period: "a month" },
   "studio-yearly": { name: "Studio", price: "$190", period: "a year" },
@@ -35,6 +35,7 @@ export function CheckoutPage({ route, content, config }: NativeRouteProps) {
           <section className="checkout-card">
             <h2>{chosen.name}</h2>
             <p className="price"><span className="price-figure">{chosen.price}</span> <span className="price-unit">{chosen.period}</span></p>
+            {plan === "maker" ? <p>Then $9/month, automatically renewing until canceled. First-time customers only. Pending billing approval and configuration; checkout is closed.</p> : null}
             <p className="soon">{t.comingSoon}</p>
             <a className="btn btn-secondary" href="/pricing/">{t.seePlans}</a>
             <p><a href="/refunds/">{t.refunds}</a></p>

@@ -14,14 +14,14 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Monthly is the view that opens. Switch the billing period to see the yearly price.",
+      "body": "Free use needs no account. Paid plans are coming soon; checkout is closed. The planned Maker monthly offer is $1 for the first month, then $9/month, automatically renewing until canceled, for first-time customers only. This offer is pending billing approval and configuration. Annual prices and Studio are unchanged.",
       "items": [
         {
           "title": "Free",
           "body": "The free listen stays on this page. A file leaves only after a paid plan is open."
         },
         {
-          "title": "Maker — $9/mo",
+          "title": "Maker — $1 first month, then $9/mo (coming soon)",
           "body": "The middle plan, marked for a few saved mixes a month."
         },
         {
@@ -100,7 +100,7 @@
   "faq": [
     {
       "question": "When does a paid plan start?",
-      "answer": "A paid plan starts when checkout succeeds. A monthly plan bills that day and again each month. A yearly plan bills once that day and again each year. There is no intro price."
+      "answer": "The planned Maker monthly offer is $1 for the first month for first-time customers, then $9/month, automatically renewing until canceled. It is pending billing approval and configuration; checkout remains closed. Maker yearly is $90/year; Studio is $19/month or $190/year. The Maker monthly offer does not apply to annual plans or Studio."
     },
     {
       "question": "How do I cancel?",

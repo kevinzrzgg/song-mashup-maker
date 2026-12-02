@@ -16,10 +16,10 @@
       "title": "What you are buying",
       "body": "Confirm the plan name beside the figure. A different plan is chosen on [pricing](/pricing/), not on this screen.",
       "table": {
-        "caption": "Plans you can check out",
+        "caption": "Planned plans — checkout closed",
         "columns": [
           "Plan",
-          "Charged today",
+          "Planned charge",
           "Saved mashups",
           "Wav exports / month",
           "Batch files"
@@ -28,7 +28,7 @@
           {
             "cells": [
               "Maker, monthly",
-              "$9",
+              "$1 first month, then $9/month automatically until canceled; first-time customers only; pending billing approval and configuration",
               "15",
               "30",
               "6"

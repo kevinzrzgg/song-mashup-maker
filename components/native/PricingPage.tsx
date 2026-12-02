@@ -74,15 +74,18 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
           </div>
           <div className="tier-row">
             {TIERS.map((tier) => {
-              const figure = yearly && tier.yearly > 0 ? tier.yearly / 12 : tier.monthly;
+              const introductory = tier.id === "maker" && !yearly;
+              const figure = yearly && tier.yearly > 0 ? tier.yearly / 12 : introductory ? 1 : tier.monthly;
               return (
-                <article key={tier.id} className={tier.popular ? "tier is-popular" : "tier"}>
+                <article key={tier.id} data-tier={tier.id} className={tier.popular ? "tier is-popular" : "tier"}>
                   <h2>{tier.name}</h2>
                   <p className="price">
                     <span className="price-figure">{money(figure)}</span>
-                    <span className="price-unit">{tier.monthly === 0 ? "" : "/mo"}</span>
+                    <span className="price-unit">{tier.monthly === 0 ? "" : introductory ? " first month" : "/mo"}</span>
                   </p>
-                  {yearly && tier.yearly > 0 ? (
+                  {introductory ? (
+                    <p className="price-aside">Then $9/month, automatically renewing until canceled. First-time customers only. Coming soon — pending billing approval and configuration.</p>
+                  ) : yearly && tier.yearly > 0 ? (
                     <p className="price-aside">Save 17%. Billed {money(tier.yearly)} yearly.</p>
                   ) : (
                     <p className="price-aside">{tier.monthly === 0 ? "No charge." : "Billed monthly."}</p>
