@@ -39,7 +39,7 @@ export function PageSections({ sections }: { sections: PageSection[] }) {
 export function DataTable({ table }: { table: NonNullable<PageSection["table"]> }) {
   return (
     <div className="table-wrap">
-      <table className="compare">
+      <table>
         {table.caption ? <caption>{table.caption}</caption> : null}
         <thead>
           <tr>
@@ -70,7 +70,7 @@ export function DataTable({ table }: { table: NonNullable<PageSection["table"]> 
 export function PageFaq({ faq }: { faq: PageContent["faq"] }) {
   if (!faq || faq.length === 0) return null;
   return (
-    <section className="page-section faq" id="faq">
+    <section className="page-section" id="faq">
       {faq.map((item) => (
         <details key={item.question}>
           <summary>{item.question}</summary>

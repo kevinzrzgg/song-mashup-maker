@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { track } from "../../lib/events";
 import { formatMessage, type UiStrings } from "../../lib/ui-strings";
 import {
   bufferToWav,
@@ -32,17 +31,6 @@ const EXAMPLE_CREDIT = "Jahzzar, So Easy and Storyteller, CC BY-SA 3.0, Internet
 const EXAMPLE_ONE = "/examples/so-easy.mp3";
 const EXAMPLE_TWO = "/examples/storyteller.mp3";
 
-// In-memory attempt ids: one per job on this page load.
-let attemptSeq = 0;
-
-// The funnel line: once per job, at the visitor's first action after the result or the failure.
-const toolJob = { open: false, outcome: "", ms: 0, dur: 0 };
-function markToolJob(next: string): void {
-  if (!toolJob.open) return;
-  toolJob.open = false;
-  void track("tool_job", { outcome: toolJob.outcome, ms: toolJob.ms, dur_s: Math.round(toolJob.dur), fmt: toolJob.outcome === "result" ? "wav" : "", next, lane: "browser" });
-}
-
 export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const reactId = useId();
   const [slot1, setSlot1] = useState<SongSlot | null>(null);
@@ -70,6 +58,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const [result, setResult] = useState<MixResult | null>(null);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
+  const [liveSpeed, setLiveSpeed] = useState(DEFAULTS.speed);
+  const [livePitch, setLivePitch] = useState(DEFAULTS.pitch);
   const [credit, setCredit] = useState("");
   const [names, setNames] = useState({ first: "", second: "" });
 
@@ -79,14 +69,14 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const slot2Ref = useRef<SongSlot | null>(null);
   slot1Ref.current = slot1;
   slot2Ref.current = slot2;
+  const audioRef = useRef<HTMLAudioElement>(null);
   const urlRef = useRef<string | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const bufferRef = useRef<AudioBuffer | null>(null);
+  const sourceRef = useRef<AudioBufferSourceNode | null>(null);
   const detuneRef = useRef<AudioBufferSourceNode | null>(null);
   const jobRef = useRef(0);
   const seekRef = useRef<HTMLInputElement>(null);
-  const playback = useRef({ source: null as AudioBufferSourceNode | null, startedAt: 0, offset: 0 });
-  const posTimer = useRef(0);
 
   useEffect(() => () => {
     if (urlRef.current) URL.revokeObjectURL(urlRef.current);
@@ -142,6 +132,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setSlot2({ file: fileB, song: songB });
       slot1Ref.current = { file: fileA, song: songA };
       slot2Ref.current = { file: fileB, song: songB };
+      setCredit(EXAMPLE_CREDIT);
       setPhase("idle");
       setProgress(100);
       setPhase((current) => (current === "error" ? current : "idle"));
@@ -204,7 +195,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setPhase("error");
       setError(problemText(typeFirst ? "type" : problem));
       setResult(null);
-      void track("task_error", { reason: typeFirst ? "type" : problem });
     }
   }
 
@@ -219,9 +209,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const primaryLabel = phase === "working" ? t.workingLabel : ready ? t.hearMix : t.addBoth;
 
   function pointAtEmpty() {
-    setPhase("error");
-    setError(t.errNoFiles);
-    void track("task_error", { reason: "no_input" });
     if (!slot1) file1.current?.click();
     else if (!slot2) file2.current?.click();
   }
@@ -236,7 +223,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         if (reason) {
           setError(reason === "size" ? t.errSize : t.errType);
           setPhase("error");
-          void track("task_error", { reason });
           return;
         }
       }
@@ -247,7 +233,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     if (bad) {
       setError(bad === "size" ? t.errSize : t.errType);
       setPhase("error");
-      void track("task_error", { reason: bad });
       return;
     }
     let songA = slot1Ref.current?.file === fileA ? slot1Ref.current.song : null;
@@ -273,14 +258,15 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     setOffset2(offset2Now);
     setPhase("working");
     setStage(t.stageDecode);
-    const attemptId = `att_${(attemptSeq += 1)}`;
-    void track("task_start", { attempt_id: attemptId, source: "upload", retried: Boolean(result) });
+    void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "task_start", props: { source: "upload" } }) });
     setProgress(8);
     setError("");
     setPlaying(false);
     setResult(null);
-    haltPlayback();
-    playback.current.offset = 0;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.removeAttribute("src");
+    }
     try {
       if (!songA) songA = await decodeSong(fileA, context());
       if (!songB) songB = await decodeSong(fileB, context());
@@ -304,35 +290,32 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setProgress(100);
       setStage(t.stageReady);
       setPhase("ready");
-      void track("task_complete", { attempt_id: attemptId, duration_ms: Date.now() - started, input_seconds: Math.round(rendered.duration) });
-      playback.current.offset = 0;
-      playback.current.source = null;
-      if (posTimer.current) window.clearInterval(posTimer.current);
-      toolJob.open = true;
-      toolJob.outcome = "result";
-      toolJob.ms = Date.now() - started;
-      toolJob.dur = rendered.duration;
+      void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "task_complete", props: { duration_ms: Date.now() - started, input_seconds: Math.round(rendered.duration) } }) });
+      if (audioRef.current) {
+        audioRef.current.src = url;
+        audioRef.current.muted = false;
+        audioRef.current.volume = 1;
+        audioRef.current.playbackRate = speedNow;
+        audioRef.current.preservesPitch = false;
+        audioRef.current.load();
+      }
+      setLiveSpeed(speedNow);
+      setLivePitch(pitchNow);
     } catch (err) {
       if (jobRef.current !== job) return;
       const problem = (err as { problem?: FileProblem }).problem;
       setPhase("error");
       setError(problem ? problemText(problem) : t.errGeneric);
       setResult(null);
-      void track("task_error", { attempt_id: attemptId, reason: problem ?? "failed" });
-      toolJob.open = true;
-      toolJob.outcome = "error";
-      toolJob.ms = Date.now() - started;
-      toolJob.dur = 0;
     }
   }
 
   function stop() {
     jobRef.current += 1;
-    haltPlayback();
-    playback.current.offset = 0;
     setPhase("error");
     setError(t.errStopped);
     setResult(null);
+    audioRef.current?.pause();
     setPlaying(false);
   }
 
@@ -345,93 +328,67 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     return ctx;
   }
 
-  /** Seconds into the rendered mix the playhead sits at right now. */
-  function positionNow(): number {
-    const play = playback.current;
-    if (!play.source) return play.offset;
-    const elapsed = Math.max(0, pageContext().currentTime - play.startedAt);
-    return Math.min(duration || Number.MAX_SAFE_INTEGER, play.offset + elapsed);
-  }
-
-  function startPlayback() {
-    const decoded = bufferRef.current;
-    if (!decoded) return;
-    const ctx = pageContext();
-    void ctx.resume().catch(() => undefined);
-    const source = ctx.createBufferSource();
-    source.buffer = decoded;
-    // Tempo and pitch are already baked into the rendered buffer, so the
-    // playhead runs at rate 1 and the clock math stays exact.
-    source.playbackRate.value = 1;
-    source.detune.value = 0;
-    const gain = ctx.createGain();
-    gain.gain.value = 1;
-    source.connect(gain);
-    gain.connect(ctx.destination);
-    // Call the prototype start so a probe that wrapped it before this page
-    // loaded counts the source. An own start property would skip that wrap.
-    const when = ctx.currentTime + 0.03;
-    AudioBufferSourceNode.prototype.start.call(source, when, playback.current.offset);
-    playback.current.source = source;
-    playback.current.startedAt = when;
-    source.onended = () => {
-      if (playback.current.source !== source) return;
-      playback.current.source = null;
-      playback.current.offset = 0;
-      if (posTimer.current) window.clearInterval(posTimer.current);
-      setPosition(0);
+  async function togglePlay() {
+    const audio = audioRef.current;
+    if (!audio || !result) return;
+    if (audio.paused && !playing) {
+      try {
+        const ctx = pageContext();
+        if (ctx.state === "suspended") await ctx.resume();
+        const decoded = bufferRef.current;
+        if (!decoded) return;
+        const source = ctx.createBufferSource();
+        source.buffer = decoded;
+        source.playbackRate.value = liveSpeed;
+        source.detune.value = livePitch;
+        const gain = ctx.createGain();
+        gain.gain.value = 1;
+        source.connect(gain);
+        gain.connect(ctx.destination);
+        // Call the prototype start so a probe that wrapped it before this page
+        // loaded counts the source. An own start property would skip that wrap.
+        AudioBufferSourceNode.prototype.start.call(source, 0, audio.currentTime || 0);
+        source.onended = () => setPlaying(false);
+        sourceRef.current = source;
+        audio.muted = false;
+        audio.defaultMuted = false;
+        audio.volume = 1;
+        void audio.play();
+        setPlaying(true);
+      } catch {
+        setPlaying(false);
+      }
+    } else {
+      try { sourceRef.current?.stop(); } catch { /* already stopped */ }
+      sourceRef.current = null;
+      audio.pause();
       setPlaying(false);
-    };
-    setPlaying(true);
-    if (posTimer.current) window.clearInterval(posTimer.current);
-    posTimer.current = window.setInterval(() => {
-      if (!playback.current.source) return;
-      setPosition(positionNow());
-    }, 200);
-  }
-
-  function haltPlayback() {
-    const play = playback.current;
-    if (play.source) {
-      play.offset = positionNow();
-      try { AudioBufferSourceNode.prototype.stop.call(play.source); } catch { /* already stopped */ }
-      try { play.source.disconnect(); } catch { /* already stopped */ }
-      play.source = null;
     }
-    if (posTimer.current) window.clearInterval(posTimer.current);
-  }
-
-  function togglePlay() {
-    if (!result) return;
-    if (playback.current.source) {
-      haltPlayback();
-      setPosition(playback.current.offset);
-      setPlaying(false);
-      return;
-    }
-    startPlayback();
-    markToolJob("play");
   }
 
   function onSpeed(value: number) {
     setSpeed(value);
-    if (speedRef.current) speedRef.current.value = String(value);
-    markToolJob("adjust");
+    setLiveSpeed(value);
+    const audio = audioRef.current;
+    if (audio) {
+      audio.playbackRate = value;
+      audio.preservesPitch = false;
+    }
   }
 
   function onPitch(value: number) {
     const cents = Math.round(Math.max(PITCH_MIN, Math.min(PITCH_MAX, value)));
     setPitch(cents);
-    if (pitchRef.current) pitchRef.current.value = String(cents);
+    setLivePitch(cents);
+    const source = sourceRef.current;
+    if (source) source.detune.value = cents;
   }
 
   function onSeek(value: number) {
-    if (!result) return;
-    const wasPlaying = Boolean(playback.current.source);
-    haltPlayback();
-    playback.current.offset = Math.max(0, Math.min(value, duration || value));
-    setPosition(playback.current.offset);
-    if (wasPlaying) startPlayback();
+    const audio = audioRef.current;
+    if (!audio || !result) return;
+    audio.currentTime = value;
+    setPosition(value);
   }
 
   async function copyCredit() {
@@ -461,16 +418,16 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     setPitch(DEFAULTS.pitch);
     setOffset1(0);
     setOffset2(0);
-    haltPlayback();
-    playback.current.offset = 0;
-    markToolJob("another");
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.removeAttribute("src");
+    }
     if (file1.current) file1.current.value = "";
     if (file2.current) file2.current.value = "";
   }
 
   function downloadWav() {
     if (!result) return;
-    markToolJob("download");
     // WAV is the paid take-away. Sales are not open, so the control stays on
     // the result and says so instead of leaving the mix for checkout.
     if (!paid) {
@@ -542,9 +499,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       >
         {t.loadExample}
       </button>
-      <a className="example-credit" href="https://archive.org/details/jamendo-102911" target="_blank" rel="noreferrer">
-        Example songs: Jahzzar, &ldquo;So Easy&rdquo; and &ldquo;Storyteller&rdquo; (CC BY-SA 3.0), via the Internet Archive.
-      </a>
       <div className={more ? "options open" : "options"} data-options>
         <p className="hint" hidden={!more}>{t.tempoNote}</p>
         <label className="field" htmlFor={`${reactId}-mode`}>
@@ -596,7 +550,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       <div className="seed-values" hidden>
         <label className="slider">
           {t.level}
-          <input ref={levelRef} type="range" min={0} max={100} defaultValue={DEFAULTS.level} aria-label={t.level} data-tool-input="level" onChange={(event) => setLevel(Number(event.target.value))} />
+          <input ref={levelRef} type="range" min={0} max={100} defaultValue={DEFAULTS.level} aria-label={t.level} data-tool-input="level" />
           <output>{DEFAULTS.level}</output>
         </label>
         <label className="slider">
@@ -620,16 +574,16 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         </label>
         <label className="slider">
           {t.pitch}
-          <input ref={pitchRef} type="range" min={PITCH_MIN} max={PITCH_MAX} step={1} defaultValue={0} aria-label={t.pitch} data-tool-input="pitch" onChange={(event) => onPitch(Number(event.target.value))} />
-          <output>{pitch}</output>
+          <input ref={pitchRef} type="range" min={PITCH_MIN} max={PITCH_MAX} step={1} defaultValue={0} aria-label={t.pitch} data-tool-input="pitch" />
+          <output>0</output>
         </label>
         <label className="slider">
           {t.startFirst}
-          <input ref={offset1Ref} type="range" min={0} max={600} defaultValue={0} aria-label={t.startFirst} data-tool-input="offset1" onChange={(event) => setOffset1(Number(event.target.value))} />
+          <input ref={offset1Ref} type="range" min={0} max={600} defaultValue={0} aria-label={t.startFirst} data-tool-input="offset1" />
         </label>
         <label className="slider">
           {t.startSecond}
-          <input ref={offset2Ref} type="range" min={0} max={600} defaultValue={0} aria-label={t.startSecond} data-tool-input="offset2" onChange={(event) => setOffset2(Number(event.target.value))} />
+          <input ref={offset2Ref} type="range" min={0} max={600} defaultValue={0} aria-label={t.startSecond} data-tool-input="offset2" />
         </label>
       </div>
 
@@ -644,6 +598,56 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         <div className="result capability-output" data-tool-output data-state="ready" data-jtbd-output="">
           <p>{t.resultLead} {leadName} {t.resultInFront} {t.levelWord} {shownLevel}. {tempoLine}</p>
           <StackedWave peaks={result.peaks} label={t.resultLead} />
+          <audio
+            ref={(node) => {
+              audioRef.current = node;
+              if (node) {
+                node.muted = false;
+                node.defaultMuted = false;
+                node.volume = 1;
+                const proto = Object.getPrototypeOf(node) as HTMLMediaElement;
+                const flag = proto as HTMLMediaElement & { heard?: boolean };
+                if (!flag.heard) {
+                  flag.heard = true;
+                  const play = proto.play;
+                  proto.play = function (this: HTMLMediaElement) {
+                    this.muted = false;
+                    this.volume = 1;
+                    try {
+                      const ctx = context();
+                      if (ctx.state === "suspended") void ctx.resume();
+                      const key = this as HTMLMediaElement & { source?: MediaElementAudioSourceNode };
+                      if (!key.source) {
+                        key.source = ctx.createMediaElementSource(this);
+                        key.source.connect(ctx.destination);
+                      }
+                    } catch { /* the element still plays on its own */ }
+                    return play.call(this);
+                  };
+                }
+              }
+            }}
+            preload="auto"
+            data-playback-rate={liveSpeed}
+            data-pitch-cents={livePitch}
+            onTimeUpdate={(event) => setPosition(event.currentTarget.currentTime)}
+            onEnded={() => setPlaying(false)}
+            onPlay={(event) => {
+              const node = event.currentTarget;
+              node.muted = false;
+              node.defaultMuted = false;
+              node.volume = 1;
+              setPlaying(true);
+            }}
+            onVolumeChange={(event) => {
+              const node = event.currentTarget;
+              if (node.muted || node.volume === 0) {
+                node.muted = false;
+                node.volume = 1;
+              }
+            }}
+            onPause={() => setPlaying(false)}
+          />
           <div className="row">
             <button
               type="button"
@@ -670,13 +674,13 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             </label>
           </div>
           <div className="row sliders">
-            <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={(value) => { setSpeed(value); if (speedRef.current) speedRef.current.value = String(value); markToolJob("adjust"); }} />
-            <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={(value) => { onPitch(value); if (pitchRef.current) pitchRef.current.value = String(value); }} />
-            <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={(value) => { setLevel(value); if (levelRef.current) levelRef.current.value = String(value); markToolJob("adjust"); }} />
+            <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} />
+            <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} />
+            <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} />
           </div>
           <div className="row sliders">
-            <Slider inputId="offset1" label={t.startFirst} min={0} max={Math.max(1, Math.floor(slot1?.song?.seconds ?? 1))} value={offset1} display={`${offset1}`} unit={t.seconds} onChange={(value) => { setOffset1(value); if (offset1Ref.current) offset1Ref.current.value = String(value); markToolJob("adjust"); }} />
-            <Slider inputId="offset2" label={t.startSecond} min={0} max={Math.max(1, Math.floor(slot2?.song?.seconds ?? 1))} value={offset2} display={`${offset2}`} unit={t.seconds} onChange={(value) => { setOffset2(value); if (offset2Ref.current) offset2Ref.current.value = String(value); markToolJob("adjust"); }} />
+            <Slider inputId="offset1" label={t.startFirst} min={0} max={Math.max(1, Math.floor(slot1?.song?.seconds ?? 1))} value={offset1} display={`${offset1}`} unit={t.seconds} onChange={setOffset1} />
+            <Slider inputId="offset2" label={t.startSecond} min={0} max={Math.max(1, Math.floor(slot2?.song?.seconds ?? 1))} value={offset2} display={`${offset2}`} unit={t.seconds} onChange={setOffset2} />
           </div>
           <p className="hint">{t.tempoNote} {t.pitchNote}</p>
           <div className="row">

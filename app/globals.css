@@ -130,12 +130,6 @@ h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0;
   font-weight: 700;
   cursor: pointer;
 }
-.btn, .btn-secondary, .btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-}
 .btn, .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
@@ -169,26 +163,10 @@ h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0;
 .more-panel { display: grid; gap: 8px; }
 .more-panel label, .field { display: grid; gap: 4px; font-size: var(--small); }
 .options {
-  display: none;
-}
-.options.open {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 12px;
   align-items: end;
-}
-.example-credit {
-  display: block;
-  margin: 2px 0 0;
-  font-size: 12.5px;
-  opacity: 0.9;
-}
-main p a:not([class]),
-main li a:not([class]),
-.prose a,
-.lede a {
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 .options .hint,
 .options [data-swap] {
@@ -321,8 +299,6 @@ select:active { background-color: #0c1826; }
   border-radius: 10px;
   padding: 16px;
 }
-.faq details { padding: 4px 0 10px; }
-.faq summary { padding: 10px 0 0; }
 .faq summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; }
 .block figure { margin: 16px 0 0; }
 .block figcaption { font-size: var(--small); margin-top: 6px; color: var(--wave); }
@@ -354,7 +330,7 @@ select:active { background-color: #0c1826; }
 .tier {
   background: var(--surface);
   border-radius: 12px;
-  padding: 16px;
+  padding: 20px;
   display: grid;
   align-content: start;
   gap: 8px;

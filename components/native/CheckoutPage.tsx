@@ -8,8 +8,8 @@ import { PageSections } from "./page-blocks";
 import { RichText } from "./rich-text";
 
 const PLANS: Record<string, { name: string; price: string; period: string }> = {
-  maker: { name: "Maker", price: "$1", period: "first month, then $9 a month" },
-  "maker-yearly": { name: "Maker", price: "$1", period: "first month, then $90 a year" },
+  maker: { name: "Maker", price: "$9", period: "a month" },
+  "maker-yearly": { name: "Maker", price: "$90", period: "a year" },
   studio: { name: "Studio", price: "$19", period: "a month" },
   "studio-yearly": { name: "Studio", price: "$190", period: "a year" },
 };

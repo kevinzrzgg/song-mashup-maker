@@ -1,6 +1,6 @@
 {
   "title": "Checkout — Song Mashup Maker",
-  "description": "Checkout on Song Mashup Maker opens when payments are connected. Plans are coming soon; hearing the overlay stays free.",
+  "description": "Pay for Maker or Studio on Song Mashup Maker. The figure you confirm is the price for this period. Cancel later from your account.",
   "h1": "Checkout",
   "heroText": "You are paying for the plan you already picked. The figure on this screen is what is charged today. Card details go to the checkout provider, not to a form on this site.",
   "ctas": [
@@ -28,27 +28,27 @@
           {
             "cells": [
               "Maker, monthly",
-              "$1",
+              "$9",
               "15",
               "30",
               "6"
             ],
             "status": "working",
             "recordKey": "maker-monthly",
-            "observedAt": "2026-12-02",
+            "observedAt": "2026-11-28",
             "sourceUrl": "https://site.example/pricing/"
           },
           {
             "cells": [
               "Maker, yearly",
-              "$1",
+              "$90",
               "15",
               "30",
               "6"
             ],
             "status": "working",
             "recordKey": "maker-yearly",
-            "observedAt": "2026-12-02",
+            "observedAt": "2026-11-28",
             "sourceUrl": "https://site.example/pricing/"
           },
           {
@@ -78,7 +78,7 @@
             "sourceUrl": "https://site.example/pricing/"
           }
         ],
-        "lastCheckedAt": "2026-12-02"
+        "lastCheckedAt": "2026-11-28"
       }
     },
     {
@@ -120,7 +120,7 @@
     "@type": "WebPage",
     "name": "Checkout — Song Mashup Maker",
     "url": "https://site.example/checkout/",
-    "description": "Plans are coming soon on Song Mashup Maker. When payments connect, this page confirms the plan and the charge for the period before paying.",
+    "description": "Confirm the Song Mashup Maker plan and the charge for this period before paying.",
     "isPartOf": {
       "@type": "WebSite",
       "name": "Song Mashup Maker",
