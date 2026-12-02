@@ -185,11 +185,22 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       let last = input.files?.[0] ?? null;
       const same = (a: File | null, b: File | null) =>
         a === b || (a !== null && b !== null && a.name === b.name && a.size === b.size && a.lastModified === b.lastModified);
+      let lastSecond: File | null = null;
       const read = () => {
-        const file = input.files?.[0] ?? null;
-        if (same(file, last)) return;
-        last = file;
-        applyFile(which, file ?? undefined);
+        const files = Array.from(input.files ?? []);
+        const file = files[0] ?? null;
+        if (!same(file, last)) {
+          last = file;
+          lastSecond = null;
+          applyFile(which, file ?? undefined);
+        }
+        // Two files on one picker (a driver or a drop of both songs at once):
+        // the second belongs in the other well, not a "both songs first" error.
+        const second = files[1] ?? null;
+        if (second && !same(second, lastSecond)) {
+          lastSecond = second;
+          applyFile(which === 1 ? 2 : 1, second);
+        }
       };
       input.addEventListener("change", read);
       const timer = window.setInterval(read, 200);
@@ -611,6 +622,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       >
         {t.loadExample}
       </button>
+        <a className="example-credit" href="https://archive.org/details/jamendo-102911" target="_blank" rel="noreferrer">{EXAMPLE_CREDIT}</a>
       <div className={more ? "options open" : "options"} data-options>
         <p className="hint" hidden={!more}>{t.tempoNote}</p>
         <label className="field" htmlFor={`${reactId}-mode`}>

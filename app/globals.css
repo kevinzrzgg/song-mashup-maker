@@ -344,6 +344,9 @@ select:active { background-color: #0c1826; }
 .tier .btn { justify-self: start; }
 
 .table-wrap { max-width: 100%; overflow-x: auto; }
+@media (max-width: 640px) { .table-wrap table.compare { min-width: 560px; } }
+.example-credit { font-size: 12.5px; color: var(--ink-quiet); }
+.example-credit:hover { color: var(--ink); }
 .compare { width: 100%; border-collapse: collapse; margin-top: 8px; }
 .compare th, .compare td { text-align: left; padding: 10px 8px; vertical-align: top; word-break: break-word; }
 .compare th { font-weight: 700; }

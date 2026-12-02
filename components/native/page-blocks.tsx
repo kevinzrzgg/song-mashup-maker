@@ -39,7 +39,7 @@ export function PageSections({ sections }: { sections: PageSection[] }) {
 export function DataTable({ table }: { table: NonNullable<PageSection["table"]> }) {
   return (
     <div className="table-wrap">
-      <table>
+      <table className="compare">
         {table.caption ? <caption>{table.caption}</caption> : null}
         <thead>
           <tr>

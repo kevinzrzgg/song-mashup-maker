@@ -37,7 +37,7 @@ const TIERS = [
     name: "Studio",
     monthly: 19,
     yearly: 190,
-    blurb: "For someone who keeps several mashups in progress.",
+    blurb: "Keeps several mashups in progress, with the widest batch of files.",
     points: ["60 saved mashups", "120 WAV exports a month", "20 files in a batch"],
     cta: "Coming soon",
     href: "",
@@ -92,7 +92,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                     {tier.points.map((point) => <li key={point}>{point}</li>)}
                   </ul>
                   {tier.paid ? (
-                    <p className="price-aside">Start {tier.name}. {t.comingSoon}</p>
+                    <p className="price-aside">Start {tier.name} — coming soon.</p>
                   ) : (
                     <a className="btn btn-secondary" href={tier.href}>{tier.cta}</a>
                   )}
