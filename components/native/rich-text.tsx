@@ -23,7 +23,10 @@ function nodes(text: string): ReactNode[] {
   return parts;
 }
 
-/** Approved copy. A paragraph that is only a link becomes a link, not a link inside a p. */
+/**
+ * Approved copy, rendered as one paragraph with its links inline, so the
+ * sentence reads as written (a period after a link stays beside the link).
+ */
 export function RichText({ text, className }: { text: string; className?: string }) {
   const trimmed = text.trim();
   const only = trimmed.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
@@ -31,25 +34,9 @@ export function RichText({ text, className }: { text: string; className?: string
     const external = only[2].startsWith("http");
     return (
       <p className={className}>
-        <span>{only[1]} </span>
         <a href={only[2]} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>{only[1]}</a>
       </p>
     );
   }
-  const pieces = text.split(/(\[[^\]]+\]\([^)]+\))/g).filter((piece) => piece.length > 0);
-  const hasLink = pieces.some((piece) => piece.startsWith("[") && LINK.test(piece));
-  LINK.lastIndex = 0;
-  if (!hasLink) return <p className={className}>{text}</p>;
-  return (
-    <div className={className ? `${className} copy` : "copy"}>
-      {pieces.map((piece, index) => {
-        if (piece.startsWith("[") && /^\[[^\]]+\]\([^)]+\)$/.test(piece)) {
-          return <p key={index} className="copy-link">{nodes(piece)}</p>;
-        }
-        const bit = piece.trim();
-        if (!bit) return null;
-        return <p key={index}>{piece}</p>;
-      })}
-    </div>
-  );
+  return <p className={className}>{nodes(text)}</p>;
 }
