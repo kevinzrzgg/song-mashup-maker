@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
 import { uiStringsFor, type UiStrings } from "../../lib/ui-strings";
+import { track } from "../../lib/measure";
 
 function Brand({ config }: { config: SiteConfig }) {
   return (
@@ -20,9 +21,26 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   const path = usePathname() || currentPath || "/";
   const links = config.nav ?? [];
   useEffect(() => {
-    const payload = JSON.stringify({ event: "page_view", props: { path } });
-    if (navigator.sendBeacon) navigator.sendBeacon("/api/_site/events", new Blob([payload], { type: "application/json" }));
-    else void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body: payload });
+    // A visit opens here when the referrer is empty or another host and the
+    // page was not reloaded; a same-host referrer is the site's own navigation.
+    const ref = document.referrer;
+    let refHost = "";
+    if (ref) {
+      try {
+        refHost = new URL(ref).host;
+      } catch {
+        refHost = "";
+      }
+    }
+    let cameBack = false;
+    try {
+      const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+      cameBack = nav?.type === "reload" || nav?.type === "back_forward";
+    } catch {
+      cameBack = false;
+    }
+    const entrance = (!refHost || refHost !== window.location.host) && !cameBack;
+    track("page_view", { path, entrance: entrance || undefined });
   }, [path]);
   return (
     <header className="site-header">

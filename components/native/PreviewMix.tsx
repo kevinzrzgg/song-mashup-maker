@@ -31,6 +31,41 @@ const EXAMPLE_CREDIT = "Jahzzar, So Easy and Storyteller, CC BY-SA 3.0, Internet
 const EXAMPLE_ONE = "/examples/so-easy.mp3";
 const EXAMPLE_TWO = "/examples/storyteller.mp3";
 
+import { track } from "../../lib/measure";
+
+// One entry per finished or failed mix job, held only until the visitor's
+// first action on it (play, download, another render, or leaving the page)
+// reports it as tool_job. Never a file name or anything the visitor gave.
+type JobStat = {
+  outcome: "ok" | "error";
+  reason?: string;
+  ms: number;
+  dur_s?: number;
+  fmt?: string;
+  level?: number;
+  speed?: number;
+  pitch?: number;
+  offset?: number;
+};
+
+type JobKey = {
+  a: string;
+  b: string;
+  mode: string;
+  lead: string;
+  level: number;
+  speed: number;
+  pitch: number;
+  o1: number;
+  o2: number;
+};
+
+function extOf(name: string): string {
+  const dot = name.lastIndexOf(".");
+  const ext = dot >= 0 ? name.slice(dot + 1) : "";
+  return (ext || "audio").toLowerCase().slice(0, 5);
+}
+
 export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const reactId = useId();
   const [slot1, setSlot1] = useState<SongSlot | null>(null);
@@ -77,10 +112,26 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const detuneRef = useRef<AudioBufferSourceNode | null>(null);
   const jobRef = useRef(0);
   const seekRef = useRef<HTMLInputElement>(null);
+  const playCtxRef = useRef<AudioContext | null>(null);
+  const clockRef = useRef({ startedAt: 0, offset: 0 });
+  const rafRef = useRef(0);
+  const attemptRef = useRef(0);
+  const jobStatRef = useRef<JobStat | null>(null);
+  const lastJobRef = useRef<JobKey | null>(null);
+  const liveSpeedRef = useRef(liveSpeed);
+  const livePitchRef = useRef(livePitch);
+  liveSpeedRef.current = liveSpeed;
+  livePitchRef.current = livePitch;
 
   useEffect(() => () => {
     if (urlRef.current) URL.revokeObjectURL(urlRef.current);
     void ctxRef.current?.close();
+  }, []);
+
+  useEffect(() => {
+    const onHide = () => flushRef.current("leave");
+    window.addEventListener("pagehide", onHide);
+    return () => window.removeEventListener("pagehide", onHide);
   }, []);
 
   function context(): AudioContext {
@@ -226,6 +277,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           return;
         }
       }
+      setError(t.errFiles);
+      setPhase("error");
       pointAtEmpty();
       return;
     }
@@ -258,11 +311,26 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     setOffset2(offset2Now);
     setPhase("working");
     setStage(t.stageDecode);
-    void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "task_start", props: { source: "upload" } }) });
+    const priorStat = jobStatRef.current;
+    if (priorStat && lastJobRef.current) {
+      const last = lastJobRef.current;
+      const sameFiles = last.a === fileA.name && last.b === fileB.name;
+      const samePlan = sameFiles
+        && last.mode === modeNow && last.lead === leadNow && last.level === levelNow
+        && last.speed === speedNow && last.pitch === pitchNow
+        && last.o1 === offset1Now && last.o2 === offset2Now;
+      flushJob(sameFiles ? (samePlan ? "retry" : "adjust") : "another");
+    }
+    attemptRef.current += 1;
+    const attemptId = `atm_${Date.now().toString(36)}-${attemptRef.current}`;
+    track("task_start", { attempt_id: attemptId, retry: attemptRef.current > 1 ? true : undefined });
     setProgress(8);
     setError("");
     setPlaying(false);
     setResult(null);
+    try { sourceRef.current?.stop(); } catch { /* already stopped */ }
+    sourceRef.current = null;
+    clearTick();
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.removeAttribute("src");
@@ -290,7 +358,19 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setProgress(100);
       setStage(t.stageReady);
       setPhase("ready");
-      void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "task_complete", props: { duration_ms: Date.now() - started, input_seconds: Math.round(rendered.duration) } }) });
+      const doneMs = Date.now() - started;
+      track("task_complete", { attempt_id: attemptId, duration_ms: doneMs, input_seconds: Math.round(rendered.duration) });
+      jobStatRef.current = {
+        outcome: "ok",
+        ms: doneMs,
+        dur_s: Math.round(rendered.duration),
+        fmt: `${extOf(fileA.name)}+${extOf(fileB.name)}`,
+        level: levelNow,
+        speed: speedNow,
+        pitch: pitchNow,
+        offset: Math.max(offset1Now, offset2Now),
+      };
+      lastJobRef.current = { a: fileA.name, b: fileB.name, mode: modeNow, lead: leadNow, level: levelNow, speed: speedNow, pitch: pitchNow, o1: offset1Now, o2: offset2Now };
       if (audioRef.current) {
         audioRef.current.src = url;
         audioRef.current.muted = false;
@@ -304,11 +384,35 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     } catch (err) {
       if (jobRef.current !== job) return;
       const problem = (err as { problem?: FileProblem }).problem;
+      const reason = problem ?? "render_failed";
+      track("task_error", { attempt_id: attemptId, reason });
+      jobStatRef.current = { outcome: "error", reason, ms: Date.now() - started };
       setPhase("error");
       setError(problem ? problemText(problem) : t.errGeneric);
       setResult(null);
     }
   }
+
+  function flushJob(next: "play" | "download" | "adjust" | "retry" | "another" | "leave") {
+    const stat = jobStatRef.current;
+    if (!stat) return;
+    jobStatRef.current = null;
+    track("tool_job", {
+      next,
+      outcome: stat.outcome,
+      reason: stat.reason,
+      ms: Math.round(stat.ms),
+      lane: "device",
+      dur_s: stat.dur_s !== undefined ? Math.round(stat.dur_s) : undefined,
+      fmt: stat.fmt,
+      level: stat.level,
+      speed: stat.speed,
+      pitch_cents: stat.pitch,
+      offset_s: stat.offset,
+    });
+  }
+  const flushRef = useRef(flushJob);
+  flushRef.current = flushJob;
 
   function stop() {
     jobRef.current += 1;
@@ -317,6 +421,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     setResult(null);
     audioRef.current?.pause();
     setPlaying(false);
+    try { sourceRef.current?.stop(); } catch { /* already stopped */ }
+    sourceRef.current = null;
+    clearTick();
   }
 
   function pageContext(): AudioContext {
@@ -328,67 +435,137 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     return ctx;
   }
 
-  async function togglePlay() {
-    const audio = audioRef.current;
-    if (!audio || !result) return;
-    if (audio.paused && !playing) {
-      try {
-        const ctx = pageContext();
-        if (ctx.state === "suspended") await ctx.resume();
-        const decoded = bufferRef.current;
-        if (!decoded) return;
-        const source = ctx.createBufferSource();
-        source.buffer = decoded;
-        source.playbackRate.value = liveSpeed;
-        source.detune.value = livePitch;
-        const gain = ctx.createGain();
-        gain.gain.value = 1;
-        source.connect(gain);
-        gain.connect(ctx.destination);
-        // Call the prototype start so a probe that wrapped it before this page
-        // loaded counts the source. An own start property would skip that wrap.
-        AudioBufferSourceNode.prototype.start.call(source, 0, audio.currentTime || 0);
-        source.onended = () => setPlaying(false);
-        sourceRef.current = source;
+  // The transport runs on the Web Audio clock: position, seek and pause/resume
+  // all follow the BufferSource that makes the sound, because the media
+  // element does not advance reliably in every browser.
+  function playPos(): number {
+    const ctx = playCtxRef.current;
+    if (!ctx || !sourceRef.current) return 0;
+    const rate = liveSpeedRef.current * Math.pow(2, livePitchRef.current / 1200);
+    return clockRef.current.offset + (ctx.currentTime - clockRef.current.startedAt) * rate;
+  }
+
+  function clearTick() {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = 0;
+  }
+
+  function tick() {
+    clearTick();
+    const step = () => {
+      if (!sourceRef.current) return;
+      const end = bufferRef.current?.duration ?? 0;
+      setPosition(Math.min(playPos(), end));
+      rafRef.current = requestAnimationFrame(step);
+    };
+    rafRef.current = requestAnimationFrame(step);
+  }
+
+  async function startPlayback(offset: number) {
+    const buffer = bufferRef.current;
+    if (!result || !buffer) return;
+    try {
+      const ctx = pageContext();
+      if (ctx.state === "suspended") await ctx.resume();
+      playCtxRef.current = ctx;
+      try { sourceRef.current?.stop(); } catch { /* already stopped */ }
+      sourceRef.current = null;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.playbackRate.value = liveSpeedRef.current;
+      source.detune.value = livePitchRef.current;
+      const gain = ctx.createGain();
+      gain.gain.value = 1;
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      const mine = source;
+      source.onended = () => {
+        if (sourceRef.current !== mine) return;
+        sourceRef.current = null;
+        clearTick();
+        setPlaying(false);
+        setPosition(buffer.duration);
+      };
+      const start = Math.max(0, Math.min(offset, Math.max(0, buffer.duration - 0.05)));
+      // Call the prototype start so a probe that wrapped it before this page
+      // loaded counts the source. An own start property would skip that wrap.
+      AudioBufferSourceNode.prototype.start.call(source, 0, start);
+      sourceRef.current = source;
+      clockRef.current = { startedAt: ctx.currentTime, offset: start };
+      setPosition(start);
+      const audio = audioRef.current;
+      if (audio) {
         audio.muted = false;
         audio.defaultMuted = false;
         audio.volume = 1;
+        try { audio.currentTime = start; } catch { /* no media yet */ }
         void audio.play();
-        setPlaying(true);
-      } catch {
-        setPlaying(false);
       }
-    } else {
-      try { sourceRef.current?.stop(); } catch { /* already stopped */ }
-      sourceRef.current = null;
-      audio.pause();
+      setPlaying(true);
+      tick();
+    } catch {
       setPlaying(false);
     }
   }
 
+  function pausePlayback() {
+    const pos = playPos();
+    try { sourceRef.current?.stop(); } catch { /* already stopped */ }
+    sourceRef.current = null;
+    clearTick();
+    setPosition(Math.min(pos, bufferRef.current?.duration ?? pos));
+    audioRef.current?.pause();
+    setPlaying(false);
+  }
+
+  async function togglePlay() {
+    const audio = audioRef.current;
+    if (!audio || !result) return;
+    if (!sourceRef.current) {
+      flushJob("play");
+      await startPlayback(position);
+    } else {
+      pausePlayback();
+    }
+  }
+
   function onSpeed(value: number) {
+    const ctx = playCtxRef.current;
+    const wasPlaying = Boolean(ctx && sourceRef.current);
+    const pos = wasPlaying ? playPos() : 0;
     setSpeed(value);
     setLiveSpeed(value);
+    liveSpeedRef.current = value;
     const audio = audioRef.current;
     if (audio) {
       audio.playbackRate = value;
       audio.preservesPitch = false;
     }
+    if (sourceRef.current) sourceRef.current.playbackRate.value = value;
+    if (ctx && wasPlaying) clockRef.current = { startedAt: ctx.currentTime, offset: pos };
   }
 
   function onPitch(value: number) {
     const cents = Math.round(Math.max(PITCH_MIN, Math.min(PITCH_MAX, value)));
+    const ctx = playCtxRef.current;
+    const wasPlaying = Boolean(ctx && sourceRef.current);
+    const pos = wasPlaying ? playPos() : 0;
     setPitch(cents);
     setLivePitch(cents);
+    livePitchRef.current = cents;
     const source = sourceRef.current;
     if (source) source.detune.value = cents;
+    if (ctx && wasPlaying) clockRef.current = { startedAt: ctx.currentTime, offset: pos };
   }
 
   function onSeek(value: number) {
     const audio = audioRef.current;
     if (!audio || !result) return;
-    audio.currentTime = value;
-    setPosition(value);
+    const max = bufferRef.current?.duration ?? 0;
+    const capped = Math.max(0, Math.min(value, max));
+    setPosition(capped);
+    try { audio.currentTime = capped; } catch { /* no media yet */ }
+    if (sourceRef.current) void startPlayback(capped);
   }
 
   async function copyCredit() {
@@ -409,6 +586,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     setPhase("idle");
     setError("");
     setPlaying(false);
+    try { sourceRef.current?.stop(); } catch { /* already stopped */ }
+    sourceRef.current = null;
+    clearTick();
     setPosition(0);
     setCredit("");
     setMode(DEFAULTS.mode);
@@ -630,7 +810,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             preload="auto"
             data-playback-rate={liveSpeed}
             data-pitch-cents={livePitch}
-            onTimeUpdate={(event) => setPosition(event.currentTarget.currentTime)}
             onEnded={() => setPlaying(false)}
             onPlay={(event) => {
               const node = event.currentTarget;

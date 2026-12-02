@@ -6,7 +6,7 @@
   --ink: #f3efe6;
   --ink-quiet: #c9d5df;
   --accent: #e2a322;
-  --accent-ink: #1a1408;
+  --on-accent: #1a1408;
   --wave: #8eb4c9;
   --line: #3c5c78;
   --paper: #f3efe6;
@@ -41,7 +41,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   left: 12px;
   top: -40px;
   background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--on-accent);
   padding: 8px 12px;
   z-index: 5;
 }
@@ -132,12 +132,12 @@ h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0;
 }
 .btn, .btn-primary {
   background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--on-accent);
   border: 0;
 }
-.btn:hover { background: #f0b43a; color: var(--accent-ink); }
-.btn:active { background: #b87a12; color: var(--accent-ink); }
-.btn[aria-disabled="true"] { background: #c4891a; color: var(--accent-ink); }
+.btn:hover { background: #f0b43a; color: var(--on-accent); }
+.btn:active { background: #b87a12; color: var(--on-accent); }
+.btn[aria-disabled="true"] { background: #c4891a; color: var(--on-accent); }
 .go { width: 100%; }
 .btn-secondary {
   background: transparent;
@@ -253,13 +253,13 @@ select:active { background-color: #0c1826; }
   border-radius: 999px;
   border: 0;
   background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--on-accent);
   font-weight: 700;
   cursor: pointer;
 }
 .play:hover { background: #f0b43a; }
 .play:active { background: #b87a12; }
-.play.is-playing { background: var(--paper); color: var(--accent-ink); }
+.play.is-playing { background: var(--paper); color: var(--on-accent); }
 .seek { flex: 1; display: grid; gap: 4px; }
 .seek input[type="range"] {
   width: 100%;
@@ -323,9 +323,15 @@ select:active { background-color: #0c1826; }
   color: var(--paper);
   font-weight: 650;
 }
-.bill-toggle button.is-on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.bill-toggle button.is-on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .bill-toggle button:hover { border-color: var(--accent); }
 
+.table-wrap { overflow-x: auto; }
+.table-wrap table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 15px; }
+.table-wrap caption { text-align: left; font-weight: 700; padding-bottom: 8px; color: var(--paper); }
+.table-wrap th, .table-wrap td { text-align: left; padding: 10px 12px; vertical-align: top; border-bottom: 1px solid var(--line); }
+.table-wrap thead th { white-space: nowrap; background: var(--surface); border-bottom: 2px solid var(--line); }
+.table-wrap tbody tr:nth-child(even) { background: var(--surface); }
 .tier-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; margin: 0; padding: 0; }
 .tier {
   background: var(--surface);
