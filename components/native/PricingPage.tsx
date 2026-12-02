@@ -29,6 +29,7 @@ const TIERS = [
     points: ["15 saved mashups", "30 WAV exports a month", "6 files in a batch"],
     cta: "Coming soon",
     href: "",
+    note: "Maker's checkout opens when payments are connected.",
     paid: true,
     popular: true,
   },
@@ -41,6 +42,7 @@ const TIERS = [
     points: ["60 saved mashups", "120 WAV exports a month", "20 files in a batch"],
     cta: "Coming soon",
     href: "",
+    note: "Studio's checkout opens when payments are connected.",
     paid: true,
     popular: false,
   },
@@ -106,7 +108,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                     {tier.paid ? (
                       <>
                         <button type="button" className="btn" aria-disabled="true">Start {tier.name}</button>
-                        <p className="soon-note">{t.comingSoon}</p>
+                        <p className="soon-note">{tier.note}</p>
                       </>
                     ) : (
                       <a className="btn" href={tier.href}>{tier.cta}</a>
@@ -116,7 +118,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
               );
             })}
           </div>
-          <p className="trust">Start Maker and Start Studio open when checkout is connected. Hearing the overlay stays free. What a later charge can return is on the refunds page.</p>
+          <p className="trust">Hearing the overlay stays free with or without a plan. What a later charge can return is on the refunds page.</p>
           <p className="trust"><a href="/refunds/">Refunds</a></p>
           <PageSections sections={planSections} />
           <PageFaq faq={content.faq} />
