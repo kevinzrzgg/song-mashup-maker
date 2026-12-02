@@ -19,6 +19,7 @@ const TIERS = [
     href: "/",
     paid: false,
     popular: false,
+    intro: "",
   },
   {
     id: "maker",
@@ -31,6 +32,7 @@ const TIERS = [
     href: "",
     paid: true,
     popular: true,
+    intro: "First month $1, then $9/mo",
   },
   {
     id: "studio",
@@ -43,6 +45,7 @@ const TIERS = [
     href: "",
     paid: true,
     popular: false,
+    intro: "",
   },
 ] as const;
 
@@ -77,6 +80,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
               const figure = yearly && tier.yearly > 0 ? tier.yearly / 12 : tier.monthly;
               return (
                 <article key={tier.id} className={tier.popular ? "tier is-popular" : "tier"}>
+                  {tier.popular ? <p className="popular-pill">Most popular</p> : null}
                   <h2>{tier.name}</h2>
                   <p className="price">
                     <span className="price-figure">{money(figure)}</span>
@@ -84,6 +88,8 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                   </p>
                   {yearly && tier.yearly > 0 ? (
                     <p className="price-aside">Save 17%. Billed {money(tier.yearly)} yearly.</p>
+                  ) : tier.intro ? (
+                    <p className="offer-badge">{tier.intro}</p>
                   ) : (
                     <p className="price-aside">{tier.monthly === 0 ? "No charge." : "Billed monthly."}</p>
                   )}

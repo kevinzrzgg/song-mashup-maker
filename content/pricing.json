@@ -22,7 +22,7 @@
         },
         {
           "title": "Maker — $9/mo",
-          "body": "The middle plan, marked for a few saved mixes a month."
+          "body": "The middle plan, marked for a few saved mixes a month. First month $1, then $9/mo."
         },
         {
           "title": "Maker yearly — $7.50/mo",
@@ -100,7 +100,7 @@
   "faq": [
     {
       "question": "When does a paid plan start?",
-      "answer": "A paid plan starts when checkout succeeds. A monthly plan bills that day and again each month. A yearly plan bills once that day and again each year. There is no intro price."
+      "answer": "A paid plan starts when checkout succeeds. A monthly plan bills that day and again each month. A yearly plan bills once that day and again each year. Maker's first month is $1, then $9 a month after."
     },
     {
       "question": "How do I cancel?",
@@ -136,7 +136,7 @@
             "name": "When does a paid plan start?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A paid plan starts when checkout succeeds. Monthly plans bill that day and again each month. Yearly plans bill once that day and again each year. There is no intro price."
+              "text": "A paid plan starts when checkout succeeds. Monthly plans bill that day and again each month. Yearly plans bill once that day and again each year. Maker's first month is $1, then $9 a month after."
             }
           },
           {
