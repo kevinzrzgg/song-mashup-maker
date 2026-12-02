@@ -16,8 +16,29 @@ import {
   type MixMode,
   type MixResult,
 } from "./mix-engine";
+import { attemptId, trackEvent, type EventProps } from "../../lib/telemetry";
 
 type Phase = "idle" | "working" | "ready" | "error";
+
+type JobNext = "play" | "download" | "adjust" | "retry" | "another" | "leave";
+
+type PendingJob = {
+  outcome: "ok" | "error" | "stopped";
+  reason?: string;
+  ms: number;
+  durS: number;
+  fmt: string;
+};
+
+function fileExt(file: File | null | undefined): string {
+  const name = file?.name ?? "";
+  const dot = name.lastIndexOf(".");
+  return dot > 0 ? name.slice(dot + 1).toLowerCase() : "";
+}
+
+function inputSignature(first: File | null | undefined, second: File | null | undefined): string {
+  return `${first?.name ?? ""}|${first?.size ?? 0}|${second?.name ?? ""}|${second?.size ?? 0}`;
+}
 
 type SongSlot = {
   file: File;
@@ -77,10 +98,26 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const detuneRef = useRef<AudioBufferSourceNode | null>(null);
   const jobRef = useRef(0);
   const seekRef = useRef<HTMLInputElement>(null);
+  // Measurement of the job (owner-accounts.md, "Events"): what the last run was
+  // and the tool_job waiting for the visitor's first action after it ended.
+  const jobRunRef = useRef<{ startedAt: number; fmt: string } | null>(null);
+  const jobPendingRef = useRef<PendingJob | null>(null);
+  const lastInputSigRef = useRef("");
+  const taskStartedRef = useRef(false);
+  const taskErrorSentRef = useRef(false);
+  const taskCompleteSentRef = useRef(false);
 
   useEffect(() => () => {
     if (urlRef.current) URL.revokeObjectURL(urlRef.current);
     void ctxRef.current?.close();
+  }, []);
+
+  // The job the visitor left behind: pagehide reports it as next: "leave",
+  // through sendBeacon inside trackEvent.
+  useEffect(() => {
+    const onHide = () => resolveJob("leave");
+    window.addEventListener("pagehide", onHide);
+    return () => window.removeEventListener("pagehide", onHide);
   }, []);
 
   function context(): AudioContext {
@@ -179,6 +216,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setPhase("error");
       setError(problemText(early));
       setResult(null);
+      recordFailure(early, Date.now(), [file, null]);
       return;
     }
     try {
@@ -195,6 +233,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setPhase("error");
       setError(problemText(typeFirst ? "type" : problem));
       setResult(null);
+      recordFailure(typeFirst ? "type" : problem, Date.now(), [file, null]);
     }
   }
 
@@ -213,6 +252,45 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     else if (!slot2) file2.current?.click();
   }
 
+  // tool_job: once per finished job, at the visitor's first action after the
+  // result or the failure. Reads refs only, so the pagehide closure from the
+  // first render still resolves the newest pending job.
+  function resolveJob(next: JobNext) {
+    const job = jobPendingRef.current;
+    if (!job) return;
+    jobPendingRef.current = null;
+    const props: EventProps = {
+      next,
+      outcome: job.outcome,
+      ms: job.ms,
+      lane: "device",
+      dur_s: job.durS,
+      fmt: job.fmt,
+      level_pct: Math.round(Number(levelRef.current?.value ?? level)),
+      speed_x: Number(Number(speedRef.current?.value ?? speed).toFixed(2)),
+      pitch_cents: Math.round(Number(pitchRef.current?.value ?? pitch)),
+      offset_s: Math.round(Math.max(Number(offset1Ref.current?.value ?? offset1), Number(offset2Ref.current?.value ?? offset2))),
+    };
+    if (job.reason) props.reason = job.reason;
+    trackEvent("tool_job", props);
+  }
+
+  // A failed core action: task_error once per attempt with a short reason code
+  // of the site's own (never the error's text), and the job's tool_job waits.
+  function recordFailure(reason: string, startedAt: number, files: readonly (File | null)[]) {
+    if (!taskErrorSentRef.current) {
+      taskErrorSentRef.current = true;
+      trackEvent("task_error", { attempt_id: attemptId(), reason });
+    }
+    jobPendingRef.current = {
+      outcome: "error",
+      reason,
+      ms: Math.max(0, Date.now() - startedAt),
+      durS: Math.round(Math.max(slot1Ref.current?.song?.seconds ?? 0, slot2Ref.current?.song?.seconds ?? 0)),
+      fmt: [fileExt(files[0]), fileExt(files[1])].filter(Boolean).join("+"),
+    };
+  }
+
   async function mix() {
     const fileA = file1.current?.files?.[0] ?? slot1Ref.current?.file;
     const fileB = file2.current?.files?.[0] ?? slot2Ref.current?.file;
@@ -223,6 +301,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         if (reason) {
           setError(reason === "size" ? t.errSize : t.errType);
           setPhase("error");
+          recordFailure(reason, Date.now(), [fileA ?? null, fileB ?? null]);
           return;
         }
       }
@@ -233,6 +312,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     if (bad) {
       setError(bad === "size" ? t.errSize : t.errType);
       setPhase("error");
+      recordFailure(bad, Date.now(), [fileA, fileB]);
       return;
     }
     let songA = slot1Ref.current?.file === fileA ? slot1Ref.current.song : null;
@@ -258,7 +338,16 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     setOffset2(offset2Now);
     setPhase("working");
     setStage(t.stageDecode);
-    void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "task_start", props: { source: "upload" } }) });
+    // The visitor's previous job ends here with the action that started this
+    // one: the same input again is "retry", other input is "another".
+    const signature = inputSignature(fileA, fileB);
+    resolveJob(signature === lastInputSigRef.current ? "retry" : "another");
+    lastInputSigRef.current = signature;
+    jobRunRef.current = { startedAt: started, fmt: [fileExt(fileA), fileExt(fileB)].filter(Boolean).join("+") };
+    const startProps: EventProps = { attempt_id: attemptId(), source: "upload" };
+    if (taskStartedRef.current) startProps.retry = true;
+    taskStartedRef.current = true;
+    trackEvent("task_start", startProps);
     setProgress(8);
     setError("");
     setPlaying(false);
@@ -290,7 +379,16 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setProgress(100);
       setStage(t.stageReady);
       setPhase("ready");
-      void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "task_complete", props: { duration_ms: Date.now() - started, input_seconds: Math.round(rendered.duration) } }) });
+      if (!taskCompleteSentRef.current) {
+        taskCompleteSentRef.current = true;
+        trackEvent("task_complete", { attempt_id: attemptId(), duration_ms: Date.now() - started, input_seconds: Math.round(rendered.duration) });
+      }
+      jobPendingRef.current = {
+        outcome: "ok",
+        ms: Date.now() - started,
+        durS: Math.round(Math.max(songA.seconds, songB.seconds)),
+        fmt: jobRunRef.current?.fmt ?? "",
+      };
       if (audioRef.current) {
         audioRef.current.src = url;
         audioRef.current.muted = false;
@@ -307,10 +405,20 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setPhase("error");
       setError(problem ? problemText(problem) : t.errGeneric);
       setResult(null);
+      recordFailure(problem ?? "render_failed", started, [fileA, fileB]);
     }
   }
 
   function stop() {
+    const run = jobRunRef.current;
+    if (run) {
+      jobPendingRef.current = {
+        outcome: "stopped",
+        ms: Math.max(0, Date.now() - run.startedAt),
+        durS: Math.round(Math.max(slot1Ref.current?.song?.seconds ?? 0, slot2Ref.current?.song?.seconds ?? 0)),
+        fmt: run.fmt,
+      };
+    }
     jobRef.current += 1;
     setPhase("error");
     setError(t.errStopped);
@@ -353,6 +461,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         audio.muted = false;
         audio.defaultMuted = false;
         audio.volume = 1;
+        resolveJob("play");
         void audio.play();
         setPlaying(true);
       } catch {
@@ -367,6 +476,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   }
 
   function onSpeed(value: number) {
+    resolveJob("adjust");
     setSpeed(value);
     setLiveSpeed(value);
     const audio = audioRef.current;
@@ -378,6 +488,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
 
   function onPitch(value: number) {
     const cents = Math.round(Math.max(PITCH_MIN, Math.min(PITCH_MAX, value)));
+    resolveJob("adjust");
     setPitch(cents);
     setLivePitch(cents);
     const source = sourceRef.current;
@@ -428,6 +539,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
 
   function downloadWav() {
     if (!result) return;
+    resolveJob("download");
     // WAV is the paid take-away. Sales are not open, so the control stays on
     // the result and says so instead of leaving the mix for checkout.
     if (!paid) {
@@ -676,11 +788,11 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           <div className="row sliders">
             <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} />
             <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} />
-            <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} />
+            <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={(value) => { resolveJob("adjust"); setLevel(value); }} />
           </div>
           <div className="row sliders">
-            <Slider inputId="offset1" label={t.startFirst} min={0} max={Math.max(1, Math.floor(slot1?.song?.seconds ?? 1))} value={offset1} display={`${offset1}`} unit={t.seconds} onChange={setOffset1} />
-            <Slider inputId="offset2" label={t.startSecond} min={0} max={Math.max(1, Math.floor(slot2?.song?.seconds ?? 1))} value={offset2} display={`${offset2}`} unit={t.seconds} onChange={setOffset2} />
+            <Slider inputId="offset1" label={t.startFirst} min={0} max={Math.max(1, Math.floor(slot1?.song?.seconds ?? 1))} value={offset1} display={`${offset1}`} unit={t.seconds} onChange={(value) => { resolveJob("adjust"); setOffset1(value); }} />
+            <Slider inputId="offset2" label={t.startSecond} min={0} max={Math.max(1, Math.floor(slot2?.song?.seconds ?? 1))} value={offset2} display={`${offset2}`} unit={t.seconds} onChange={(value) => { resolveJob("adjust"); setOffset2(value); }} />
           </div>
           <p className="hint">{t.tempoNote} {t.pitchNote}</p>
           <div className="row">

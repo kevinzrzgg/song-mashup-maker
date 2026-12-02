@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
 import { uiStringsFor, type UiStrings } from "../../lib/ui-strings";
+import { entranceProps, trackEvent } from "../../lib/telemetry";
 
 function Brand({ config }: { config: SiteConfig }) {
   return (
@@ -20,9 +21,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   const path = usePathname() || currentPath || "/";
   const links = config.nav ?? [];
   useEffect(() => {
-    const payload = JSON.stringify({ event: "page_view", props: { path } });
-    if (navigator.sendBeacon) navigator.sendBeacon("/api/_site/events", new Blob([payload], { type: "application/json" }));
-    else void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body: payload });
+    trackEvent("page_view", { path, ...entranceProps() });
   }, [path]);
   return (
     <header className="site-header">

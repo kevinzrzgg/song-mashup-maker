@@ -6,7 +6,7 @@
   --ink: #f3efe6;
   --ink-quiet: #c9d5df;
   --accent: #e2a322;
-  --accent-ink: #1a1408;
+  --accent-ink: color-mix(in srgb, var(--text, #f3efe6) 6%, var(--background, #102033));
   --wave: #8eb4c9;
   --line: #3c5c78;
   --paper: #f3efe6;
@@ -22,7 +22,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--ink); }
+html, body { margin: 0; background: var(--bg); color: var(--text, var(--ink)); }
 body {
   font-family: Figtree, "Segoe UI", sans-serif;
   font-size: var(--body);
