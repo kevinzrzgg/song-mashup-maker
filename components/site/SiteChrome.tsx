@@ -74,7 +74,7 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
           </div>
         ))}
       </div>
-      {config.footerNote ? <p className="wrap foot-note">{config.footerNote}</p> : null}
+      {config.footerNote ? <p className="wrap foot-note">{config.footerNote} <a href="https://shipsite.ai" rel="noopener">Made with ShipSite.ai</a></p> : <p className="wrap foot-note"><a href="https://shipsite.ai" rel="noopener">Made with ShipSite.ai</a></p>}
     </footer>
   );
 }

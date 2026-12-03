@@ -301,6 +301,7 @@ select:active { background-color: #0c1826; }
   border-radius: 10px;
   padding: 16px;
 }
+.faq details { background: none; border-radius: 0; padding: 0; }
 .faq summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; padding: 0; margin: 0; list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::marker { content: ""; }
