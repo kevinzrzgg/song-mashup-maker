@@ -163,8 +163,8 @@
           "body": "The preview plays before any payment. WAV export is checked after a plan is confirmed. Saving and WAV export open with Maker or Studio."
         },
         {
-          "title": "A saved mashup is settings, not audio",
-          "body": "When plans are on sale, a saved mashup stores the mode, levels, tempo, pitch, offsets, and the two file names. The original files stay on your computer."
+          "title": "A saved mashup is a file plus its settings",
+          "body": "When plans are on sale, a saved mashup keeps the finished mix and the settings that made it: mode, levels, tempo, pitch and offsets. Your two original files stay on your computer."
         }
       ]
     }

@@ -58,12 +58,13 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           className="menu"
           aria-expanded={open}
           aria-label={open ? t.menuClose : t.menuOpen}
+          aria-controls="site-menu"
           onClick={() => setOpen((value) => !value)}
         >
           {open ? t.menuClose : t.menuOpen}
         </button>
       </div>
-      <div className={open ? "menu-panel is-open" : "menu-panel"} hidden={!open}>
+      <div id="site-menu" className={open ? "menu-panel is-open" : "menu-panel"} hidden={!open}>
           {links.map((item) => (
             <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined} onClick={() => setOpen(false)}>
               {item.label}
@@ -92,6 +93,7 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
         ))}
       </div>
       {config.footerNote ? <p className="wrap foot-note">{config.footerNote}</p> : null}
+      <p className="wrap foot-note"><a href="https://shipsite.ai">Made with ShipSite</a></p>
     </footer>
   );
 }
