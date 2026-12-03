@@ -470,3 +470,19 @@ main p a.btn, main li a.btn, .prose a.btn { text-decoration: none; }
 
 /* The price figure keeps its display size inside the tier card. */
 .tier .price .price-figure { font-size: inherit; color: inherit; }
+
+/* Pricing cards: a headline flag, a quiet badge, a large price with the old price struck through. */
+.tier { position: relative; padding-top: 28px; }
+.tier-flag, .tier-badge { position: absolute; font-family: Figtree, sans-serif; font-weight: 700; border-radius: 999px; padding: 4px 12px; line-height: 1.2; }
+.tier-flag { top: -14px; left: 20px; background: var(--accent); color: var(--on-accent); font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.tier-badge { top: 8px; right: 14px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.12); color: #fff; }
+.tier .price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 4px 0 0; }
+.tier .price-figure { font-size: 56px; line-height: 1; letter-spacing: -0.02em; }
+.tier .price-unit { font-size: 18px; }
+.tier .price .was { font-size: 18px; font-family: Figtree, sans-serif; text-decoration: line-through; }
+.tier .price-aside { margin: 2px 0 6px; }
+.tier.is-popular { color: #fff; }
+.tier.is-popular .price-aside, .tier.is-popular .price-unit, .tier.is-popular .was, .tier.is-popular .tier-blurb { color: #c9d8e6; }
+.tier .btn, .tier a.btn { justify-self: stretch; justify-content: center; margin-top: 4px; }
+.tier button[disabled] { opacity: 1; cursor: default; }
+@media (max-width: 760px) { .tier .price-figure { font-size: 44px; } }

@@ -78,27 +78,34 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
           <div className="tier-row">
             {TIERS.map((tier) => {
               const intro = "intro" in tier && tier.intro && !yearly;
-              const figure = intro ? (tier.intro ?? 0) : yearly && tier.yearly > 0 ? tier.yearly / 12 : tier.monthly;
+              const figure = intro ? 1 : yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly;
               return (
                 <article key={tier.id} className={tier.popular ? "tier is-popular" : "tier"}>
+                  {tier.popular ? (
+                    <>
+                      <span className="tier-flag">First month $1</span>
+                      <span className="tier-badge">Most popular</span>
+                    </>
+                  ) : null}
                   <h2>{tier.name}</h2>
                   <p className="price">
                     <span className="price-figure">{money(figure)}</span>
-                    <span className="price-unit">{intro ? " first month" : tier.monthly === 0 ? "" : "/mo"}</span>
+                    <span className="price-unit">{intro ? "first month" : tier.monthly === 0 ? "" : "/mo"}</span>
+                    {intro ? <span className="was">{money(tier.monthly)}/mo</span> : null}
                   </p>
-                  {"intro" in tier && tier.intro && !yearly ? (
-                    <p className="price-aside"><span className="was">{money(tier.monthly)}/mo</span> after the first month.</p>
+                  {intro ? (
+                    <p className="price-aside">Then $9/mo. Cancel before renewal.</p>
                   ) : yearly && tier.yearly > 0 ? (
-                    <p className="price-aside">Billed {money(tier.yearly)} yearly.</p>
+                    <p className="price-aside">Save ${tier.monthly * 12 - tier.yearly} a year. Billed {money(tier.yearly)} yearly.</p>
                   ) : (
-                    <p className="price-aside">{tier.monthly === 0 ? "No charge." : "Billed monthly."}</p>
+                    <p className="price-aside">{tier.monthly === 0 ? "No charge." : "Billed monthly. Cancel before renewal."}</p>
                   )}
-                  <p>{tier.blurb}</p>
+                  <p className="tier-blurb">{tier.blurb}</p>
                   <ul>
                     {tier.points.map((point) => <li key={point}>{point}</li>)}
                   </ul>
                   {tier.paid ? (
-                    <p className="price-aside">Start {tier.name}.</p>
+                    <button type="button" className="btn btn-secondary" disabled>{tier.cta}</button>
                   ) : (
                     <a className="btn btn-secondary" href={tier.href}>{tier.cta}</a>
                   )}
