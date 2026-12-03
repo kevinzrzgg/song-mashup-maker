@@ -37,7 +37,7 @@
         },
         {
           "title": "Saved mixes",
-          "body": "A saved mix is the finished file plus the settings stored with it. Maker keeps 15. Studio keeps 60."
+          "body": "A saved mix is the settings stored with it, not audio: the two file names, the mode, levels, tempo, pitch and offsets. Maker keeps 15. Studio keeps 60."
         },
         {
           "title": "Payment record",

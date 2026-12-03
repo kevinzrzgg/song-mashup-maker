@@ -78,7 +78,7 @@
         },
         {
           "title": "Open More options if you need them",
-          "body": "Overlay plays both at once, with one louder. Sequential plays song 1, then song 2. Swap exchanges which file is in front. Both files still play in full."
+          "body": "Overlay plays both at once, with one louder. Sequential plays song 1, then song 2. Swap changes which of the two is the louder one. Both files still play in full."
         },
         {
           "title": "Hear the preview mix",

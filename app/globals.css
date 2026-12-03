@@ -301,7 +301,9 @@ select:active { background-color: #0c1826; }
   border-radius: 10px;
   padding: 16px;
 }
-.faq summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; }
+.faq summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; padding: 0; margin: 0; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::marker { content: ""; }
 .block figure { margin: 16px 0 0; }
 .block figcaption { font-size: var(--small); margin-top: 6px; color: var(--wave); }
 
@@ -329,6 +331,8 @@ select:active { background-color: #0c1826; }
 .bill-toggle button:hover { border-color: var(--accent); }
 
 .tier-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; margin: 0; padding: 0; }
+/* Cards hang 20px outward so their text sits on the page's left edge. */
+@media (min-width: 761px) { .tier-row { margin-inline: -20px; } }
 .tier {
   background: var(--surface);
   border-radius: 12px;

@@ -1,6 +1,7 @@
 "use client";
+import { track } from "@/lib/track";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { NativeRouteProps } from "./registry";
 import { SiteFooter, SiteHeader, SkipLink } from "../site/SiteChrome";
 import { uiStringsFor } from "../../lib/ui-strings";
@@ -54,6 +55,7 @@ function money(value: number) {
 export function PricingPage({ route, content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
   const [yearly, setYearly] = useState(false);
+  useEffect(() => { track("price_view", { page: "pricing", period: yearly ? "yearly" : "monthly" }); }, [yearly]);
   const planSections = content.sections.filter((section) => section.id !== "faq");
   return (
     <>

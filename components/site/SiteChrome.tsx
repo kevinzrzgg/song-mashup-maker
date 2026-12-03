@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
 import { uiStringsFor, type UiStrings } from "../../lib/ui-strings";
+import { trackPageView } from "@/lib/track";
 
 function Brand({ config }: { config: SiteConfig }) {
   return (

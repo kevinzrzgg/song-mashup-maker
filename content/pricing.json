@@ -70,16 +70,6 @@
             ],
             "status": "working",
             "recordKey": "wav-exports"
-          },
-          {
-            "cells": [
-              "Files per batch",
-              "2",
-              "6",
-              "20"
-            ],
-            "status": "working",
-            "recordKey": "batch-files"
           }
         ],
         "lastCheckedAt": "2026-12-03"
