@@ -104,8 +104,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
               );
             })}
           </div>
-          <p className="trust">Start Maker and Start Studio open when checkout is connected. Hearing the overlay stays free. What a later charge can return is on the refunds page.</p>
-          <p className="trust"><a href="/refunds/">Refunds</a></p>
+          <p className="trust">What a charge can return is on the <a href="/refunds/">refunds page</a>.</p>
           <PageSections sections={planSections} />
           <PageFaq faq={content.faq} />
         </article>
