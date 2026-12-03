@@ -27,9 +27,9 @@ type SongSlot = {
 const DEFAULTS = { mode: "overlay" as MixMode, lead: "f1" as LeadId, level: 80, speed: 1, pitch: 0, offset1: 0, offset2: 0 };
 const PITCH_MIN = -1200;
 const PITCH_MAX = 1200;
-const EXAMPLE_CREDIT = "Jahzzar, So Easy and Storyteller, CC BY-SA 3.0, Internet Archive. https://archive.org/details/jamendo-102911";
-const EXAMPLE_ONE = "/examples/so-easy.mp3";
-const EXAMPLE_TWO = "/examples/storyteller.mp3";
+const EXAMPLE_CREDIT = "Somewhere Sunny and Basic Implosion by Kevin MacLeod (incompetech.com), licensed under CC BY 3.0, via Wikimedia Commons.";
+const EXAMPLE_ONE = "/examples/somewhere-sunny.mp3";
+const EXAMPLE_TWO = "/examples/basic-implosion.mp3";
 
 export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const reactId = useId();
@@ -74,6 +74,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const ctxRef = useRef<AudioContext | null>(null);
   const bufferRef = useRef<AudioBuffer | null>(null);
   const sourceRef = useRef<AudioBufferSourceNode | null>(null);
+  const autoPlayRef = useRef(false);
   const detuneRef = useRef<AudioBufferSourceNode | null>(null);
   const jobRef = useRef(0);
   const seekRef = useRef<HTMLInputElement>(null);
@@ -123,8 +124,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           return response.blob();
         }),
       ]);
-      const fileA = new File([first], "So Easy.mp3", { type: "audio/mpeg" });
-      const fileB = new File([second], "Storyteller.mp3", { type: "audio/mpeg" });
+      const fileA = new File([first], "Somewhere Sunny.mp3", { type: "audio/mpeg" });
+      const fileB = new File([second], "Basic Implosion.mp3", { type: "audio/mpeg" });
       assignPickedFile(file1.current, fileA);
       assignPickedFile(file2.current, fileB);
       const [songA, songB] = await Promise.all([decodeSong(fileA, context()), decodeSong(fileB, context())]);
@@ -286,6 +287,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setNames({ first: songA.name, second: songB.name });
       bufferRef.current = rendered.buffer;
       setResult(rendered);
+      autoPlayRef.current = true;
       setPosition(0);
       setProgress(100);
       setStage(t.stageReady);
@@ -299,6 +301,10 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         audioRef.current.preservesPitch = false;
         audioRef.current.load();
       }
+      if (autoPlayRef.current && result) {
+        autoPlayRef.current = false;
+        void togglePlay();
+      }
       setLiveSpeed(speedNow);
       setLivePitch(pitchNow);
     } catch (err) {
@@ -310,6 +316,13 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     }
   }
 
+  useEffect(() => {
+    if (!result || !autoPlayRef.current) return;
+    autoPlayRef.current = false;
+    void togglePlay();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result]);
+
   function stop() {
     jobRef.current += 1;
     setPhase("error");
@@ -318,6 +331,22 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     audioRef.current?.pause();
     setPlaying(false);
   }
+
+  // The result block mounts one render after the mix lands, so the audio
+  // element only exists now: give it the WAV and the live settings here.
+  useEffect(() => {
+    const audio = audioRef.current;
+    const url = urlRef.current;
+    if (!audio || !result || !url) return;
+    if (audio.getAttribute("src") !== url) {
+      audio.src = url;
+      audio.load();
+    }
+    audio.muted = false;
+    audio.volume = 1;
+    audio.playbackRate = speed;
+    audio.preservesPitch = false;
+  }, [result, speed]);
 
   function pageContext(): AudioContext {
     const existing = (window as unknown as { __smmCtx?: AudioContext }).__smmCtx;
@@ -350,10 +379,12 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         AudioBufferSourceNode.prototype.start.call(source, 0, audio.currentTime || 0);
         source.onended = () => setPlaying(false);
         sourceRef.current = source;
-        audio.muted = false;
-        audio.defaultMuted = false;
+        // The WebAudio source is what is heard; the media element only keeps the
+        // clock (position readout and seek). It stays muted so nothing doubles.
+        audio.muted = true;
+        audio.defaultMuted = true;
         audio.volume = 1;
-        void audio.play();
+        void audio.play().catch(() => { /* clock only; the source still plays */ });
         setPlaying(true);
       } catch {
         setPlaying(false);

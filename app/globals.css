@@ -451,3 +451,13 @@ p.page-cta a { display: inline-flex; align-items: center; min-height: 44px; }
 /* Links inside reading text are told apart by an underline, not colour alone. */
 main p a, main li a, main dd a, .prose a { text-decoration: underline; text-decoration-thickness: from-font; text-underline-offset: 0.15em; }
 main p a.btn, main li a.btn, .prose a.btn { text-decoration: none; }
+
+/* repair: tables scroll on phones instead of squeezing words, rows read as rows */
+.table-wrap table { width: 100%; min-width: 520px; border-collapse: collapse; }
+.table-wrap th, .table-wrap td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
+.table-wrap th { white-space: nowrap; }
+@media (min-width: 760px) { .table-wrap table { min-width: 0; } }
+/* repair: a link-style call to action keeps a button's click area */
+.page-cta .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 20px; }
+/* repair: each fact reads as its own point */
+.facts li + li { margin-top: 0.5em; }

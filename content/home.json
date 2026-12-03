@@ -112,15 +112,15 @@
     {
       "id": "worked-pair",
       "title": "A pair that can be heard",
-      "body": "The listen below is two CC BY-SA files, credited with title, creator, source, and license. It is a real pair, not a tone. Pressing it fills the wells so you can hear the same controls a visitor uses.",
+      "body": "The listen below is two CC BY files, credited with title, creator, source, and license. It is a real pair, not a tone. Pressing it fills the wells so you can hear the same controls a visitor uses.",
       "items": [
         {
-          "title": "So Easy",
-          "body": "Jahzzar, CC BY-SA 3.0, from Internet Archive. A dance-pop song with a lead vocal, used here as song 1."
+          "title": "Somewhere Sunny",
+          "body": "Kevin MacLeod (incompetech.com), CC BY 3.0, via Wikimedia Commons. An upbeat instrumental, used here as song 1."
         },
         {
-          "title": "Storyteller",
-          "body": "A four-on-the-floor mix, used here as song 2."
+          "title": "Basic Implosion",
+          "body": "Kevin MacLeod (incompetech.com), CC BY 3.0, via Wikimedia Commons. A second instrumental, used here as song 2."
         }
       ]
     },
