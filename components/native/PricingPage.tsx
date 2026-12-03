@@ -91,16 +91,15 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                   <ul>
                     {tier.points.map((point) => <li key={point}>{point}</li>)}
                   </ul>
-                  {tier.paid ? (
-                    <p className="price-aside">{t.comingSoonTier}</p>
-                  ) : (
+                  {tier.paid ? null : (
                     <a className="btn btn-secondary" href={tier.href}>{tier.cta}</a>
                   )}
                 </article>
               );
             })}
           </div>
-          <p className="trust">Maker and Studio open when checkout is connected. What a later charge can return is on the refunds page.</p>
+          <p className="price-aside">{t.comingSoonTier}</p>
+          <p className="trust">What a later charge can return is on the <a href="/refunds/">refunds page</a>.</p>
           <p className="trust"><a href="/refunds/">Refunds</a></p>
           <PageSections sections={planSections} />
           <PageFaq faq={content.faq} />
