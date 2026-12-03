@@ -2,7 +2,7 @@
   "title": "Checkout — Song Mashup Maker",
   "description": "Pay for Maker or Studio on Song Mashup Maker. The figure you confirm is the price for this period. Cancel later from your account.",
   "h1": "Checkout",
-  "heroText": "You are paying for the plan you already picked. The figure on this screen is what is charged today. Card details go to the checkout provider, not to a form on this site.",
+  "heroText": "You are paying for the plan you already picked. The figure on this screen is what a first charge costs: Maker monthly is $1 for its first month, then $9 a month. Card details go to the checkout provider, not to a form on this site.",
   "ctas": [
     {
       "label": "Back to pricing",
@@ -28,7 +28,7 @@
           {
             "cells": [
               "Maker, monthly",
-              "$9",
+              "$1 today, then $9/mo",
               "15",
               "30",
               "6"

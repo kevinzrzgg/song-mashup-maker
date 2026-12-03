@@ -40,16 +40,9 @@ export function RichText({ text, className }: { text: string; className?: string
   const hasLink = pieces.some((piece) => piece.startsWith("[") && LINK.test(piece));
   LINK.lastIndex = 0;
   if (!hasLink) return <p className={className}>{text}</p>;
-  return (
-    <div className={className ? `${className} copy` : "copy"}>
-      {pieces.map((piece, index) => {
-        if (piece.startsWith("[") && /^\[[^\]]+\]\([^)]+\)$/.test(piece)) {
-          return <p key={index} className="copy-link">{nodes(piece)}</p>;
-        }
-        const bit = piece.trim();
-        if (!bit) return null;
-        return <p key={index}>{piece}</p>;
-      })}
-    </div>
-  );
+  // A link mid-sentence stays inside its paragraph: one <p>, the link inline.
+  if (pieces.length > 1 || !/^\[[^\]]+\]\([^)]+\)$/.test(pieces[0])) {
+    return <p className={className}>{nodes(text)}</p>;
+  }
+  return <p className={className ? `${className} copy-link` : "copy-link"}>{nodes(pieces[0])}</p>;
 }

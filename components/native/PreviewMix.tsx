@@ -501,7 +501,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       </button>
       <div className={more ? "options open" : "options"} data-options>
         <p className="hint" hidden={!more}>{t.tempoNote}</p>
-        <label className="field" htmlFor={`${reactId}-mode`}>
+        <label className="field" htmlFor={`${reactId}-mode`} hidden={!more}>
           {t.howTheyPlay}
           <select
             id={`${reactId}-mode`}
@@ -514,7 +514,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             <option value="sequence">{t.modeSequence}</option>
           </select>
         </label>
-        <label className="field" htmlFor={`${reactId}-fwd`}>
+        <label className="field" htmlFor={`${reactId}-fwd`} hidden={!more}>
           {t.louderSong}
           <select
             id={`${reactId}-fwd`}

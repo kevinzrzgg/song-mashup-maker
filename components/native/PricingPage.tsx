@@ -24,6 +24,7 @@ const TIERS = [
     id: "maker",
     name: "Maker",
     monthly: 9,
+    intro: 1,
     yearly: 90,
     blurb: "A handful of saved mixes a month, plus a WAV you can take home.",
     points: ["15 saved mashups", "30 WAV exports a month", "6 files in a batch"],
@@ -74,16 +75,19 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
           </div>
           <div className="tier-row">
             {TIERS.map((tier) => {
-              const figure = yearly && tier.yearly > 0 ? tier.yearly / 12 : tier.monthly;
+              const intro = "intro" in tier && tier.intro && !yearly;
+              const figure = intro ? (tier.intro ?? 0) : yearly && tier.yearly > 0 ? tier.yearly / 12 : tier.monthly;
               return (
                 <article key={tier.id} className={tier.popular ? "tier is-popular" : "tier"}>
                   <h2>{tier.name}</h2>
                   <p className="price">
                     <span className="price-figure">{money(figure)}</span>
-                    <span className="price-unit">{tier.monthly === 0 ? "" : "/mo"}</span>
+                    <span className="price-unit">{intro ? " first month" : tier.monthly === 0 ? "" : "/mo"}</span>
                   </p>
-                  {yearly && tier.yearly > 0 ? (
-                    <p className="price-aside">Save 17%. Billed {money(tier.yearly)} yearly.</p>
+                  {"intro" in tier && tier.intro && !yearly ? (
+                    <p className="price-aside"><span className="was">{money(tier.monthly)}/mo</span> after the first month.</p>
+                  ) : yearly && tier.yearly > 0 ? (
+                    <p className="price-aside">Billed {money(tier.yearly)} yearly.</p>
                   ) : (
                     <p className="price-aside">{tier.monthly === 0 ? "No charge." : "Billed monthly."}</p>
                   )}
