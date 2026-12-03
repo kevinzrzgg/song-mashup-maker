@@ -310,7 +310,7 @@ select:active { background-color: #0c1826; }
 .block figure.media-side { margin: 0; }
 .block figure.media-side img { aspect-ratio: 3 / 2; object-fit: cover; }
 .example-credit { margin: 0; font-size: var(--small); color: var(--ink-quiet); line-height: 1.45; }
-.example-credit a { color: var(--wave); }
+.example-credit a { color: var(--wave); text-decoration: underline; text-underline-offset: 2px; }
 
 .page { max-width: var(--max); margin-inline: auto; padding: 28px clamp(16px, 4vw, 32px) 8px; }
 .page-head { margin: 0 0 28px; padding: 0; }

@@ -2,7 +2,7 @@
   "title": "Song Mashup Maker pricing",
   "description": "Song Mashup Maker pricing for saving a mashup and exporting WAV. Hear the overlay free in your browser. Maker and Studio plans bill monthly or yearly.",
   "h1": "Song Mashup Maker pricing",
-  "heroText": "Plans are for a beginner who has already heard two songs stacked and wants that mashup kept, then taken home as a file. Hearing the overlay stays free in the browser, with no account. Open the tool on the [home page](/).",
+  "heroText": "Plans are for a beginner who has already heard two songs stacked and wants that mashup kept, then taken home as a file. Open the tool on the [home page](/) to hear one.",
   "ctas": [
     {
       "label": "Make a preview mix",
@@ -30,7 +30,7 @@
         },
         {
           "title": "Studio — $19/mo",
-          "body": "For someone who keeps several mashups in progress."
+          "body": "For a beginner who has finished one mix and wants it kept."
         },
         {
           "title": "Studio yearly — $15.83/mo",
