@@ -96,7 +96,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                     {tier.points.map((point) => <li key={point}>{point}</li>)}
                   </ul>
                   {tier.paid ? (
-                    <p className="price-aside">Start {tier.name}. {t.comingSoon}</p>
+                    <p className="price-aside">Start {tier.name}.</p>
                   ) : (
                     <a className="btn btn-secondary" href={tier.href}>{tier.cta}</a>
                   )}
