@@ -32,7 +32,6 @@ const primary = {
   louderSong: "Louder song",
   louderFirst: "First song",
   louderSecond: "Second song",
-  swap: "Swap",
 
   addBoth: "Add both songs",
   loadExample: "Load the example pair",

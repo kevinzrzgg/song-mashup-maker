@@ -176,7 +176,7 @@
     },
     {
       "question": "Does the preview mix leave my computer?",
-      "answer": "No. Decoding, overlay, tempo, pitch, and level all run in your browser. Song Mashup Maker does not keep the original files or the preview mix. A saved mashup, when plans are on sale, stores the settings and the file names, not the audio."
+      "answer": "No. Decoding, overlay, tempo, pitch, and level all run in your browser. Song Mashup Maker does not keep the original files or the preview mix. A saved mashup, when plans are on sale, keeps the finished mix and the settings that made it."
     },
     {
       "question": "What if the two songs do not fit?",

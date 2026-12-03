@@ -711,9 +711,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             <option value="f2">{t.louderSecond}</option>
           </select>
         </label>
-        <button type="button" data-swap onClick={() => setLead((current) => (current === "f1" ? "f2" : "f1"))}>
-          {t.swap}
-        </button>
       </div>
 
       <div className="row capability-actions">
