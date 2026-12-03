@@ -449,3 +449,5 @@ select:active { background-color: #0c1826; }
   .bill-toggle { margin: 8px 0 16px; }
 }
 
+
+.trust a { text-decoration: underline; text-underline-offset: 2px; }
