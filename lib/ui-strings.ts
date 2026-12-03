@@ -34,7 +34,7 @@ const primary = {
   swap: "Swap",
 
   addBoth: "Add both songs",
-  loadExample: "Load the Jahzzar pair",
+  loadExample: "Load the example pair",
   hearMix: "Hear the preview mix",
   workingLabel: "Mixing",
 

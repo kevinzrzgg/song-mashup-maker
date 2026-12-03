@@ -22,6 +22,8 @@ const PLANS = {
     id: "maker",
     name: "Maker",
     amount_usd: 9,
+    intro_amount_usd: 1,
+    intro_periods: 1,
     interval: "month",
     yearly_amount_usd: 90,
     saves_limit: 15,

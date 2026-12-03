@@ -78,7 +78,7 @@
         },
         {
           "title": "Open More options if you need them",
-          "body": "Overlay plays both at once, with one louder. Sequential plays song 1, then song 2. Swap exchanges which file is in front. Both files still play in full."
+          "body": "Overlay plays both at once, with one louder. Sequential plays song 1, then song 2. Swap changes which of the two is the louder one. Both files still play in full."
         },
         {
           "title": "Hear the preview mix",
@@ -111,16 +111,16 @@
     },
     {
       "id": "worked-pair",
-      "title": "A pair that can be heard"
+      "title": "A pair that can be heard",
       "body": "The listen below is two CC BY files, credited with title, creator, source, and license. It is a real pair, not a tone. Pressing it fills the wells so you can hear the same controls a visitor uses.",
       "items": [
         {
-          "title": "So Easy",
-          "body": "Jahzzar, CC BY-SA 3.0, from Internet Archive. A dance-pop song with a lead vocal, used here as song 1."
+          "title": "Somewhere Sunny",
+          "body": "Kevin MacLeod (incompetech.com), CC BY 3.0, via Wikimedia Commons. An upbeat instrumental, used here as song 1."
         },
         {
-          "title": "Storyteller",
-          "body": "Jahzzar, CC BY-SA 3.0, from Internet Archive. A four-on-the-floor mix, used here as song 2."
+          "title": "Basic Implosion",
+          "body": "A second instrumental, used here as song 2. Same licence and source as song 1."
         }
       ]
     },
@@ -165,11 +165,11 @@
         "@type": "WebPage",
         "name": "Song Mashup Maker",
         "description": "Overlay two rights-cleared audio files in the browser and set tempo, pitch, and loudness by hand.",
-        "url": "https://site.example/",
+        "url": "https://song-mashup-maker.com/",
         "isPartOf": {
           "@type": "WebSite",
           "name": "Song Mashup Maker",
-          "url": "https://site.example/"
+          "url": "https://song-mashup-maker.com/"
         }
       },
       {

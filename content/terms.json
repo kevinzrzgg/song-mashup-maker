@@ -73,17 +73,17 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Terms — Song Mashup Maker",
-    "url": "https://site.example/terms/",
+    "url": "https://song-mashup-maker.com/terms/",
     "description": "Terms for using Song Mashup Maker, including rights-cleared audio and paid plans.",
     "isPartOf": {
       "@type": "WebSite",
       "name": "Song Mashup Maker",
-      "url": "https://site.example/"
+      "url": "https://song-mashup-maker.com/"
     },
     "publisher": {
       "@type": "Organization",
       "name": "Song Mashup Maker",
-      "url": "https://site.example/"
+      "url": "https://song-mashup-maker.com/"
     }
   }
 }

@@ -27,9 +27,10 @@ type SongSlot = {
 const DEFAULTS = { mode: "overlay" as MixMode, lead: "f1" as LeadId, level: 80, speed: 1, pitch: 0, offset1: 0, offset2: 0 };
 const PITCH_MIN = -1200;
 const PITCH_MAX = 1200;
-const EXAMPLE_CREDIT = "Jahzzar, So Easy and Storyteller, CC BY-SA 3.0, Internet Archive. https://archive.org/details/jamendo-102911";
-const EXAMPLE_ONE = "/examples/so-easy.mp3";
-const EXAMPLE_TWO = "/examples/storyteller.mp3";
+import { track } from "@/lib/track";
+const EXAMPLE_CREDIT = "Somewhere Sunny and Basic Implosion by Kevin MacLeod (incompetech.com), licensed under CC BY 3.0, via Wikimedia Commons.";
+const EXAMPLE_ONE = "/examples/somewhere-sunny.mp3";
+const EXAMPLE_TWO = "/examples/basic-implosion.mp3";
 
 export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const reactId = useId();
@@ -37,6 +38,11 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const [slot2, setSlot2] = useState<SongSlot | null>(null);
   const [drag, setDrag] = useState<1 | 2 | null>(null);
   const [more, setMore] = useState(false);
+  useEffect(() => {
+    const leave = () => jobNext("leave");
+    window.addEventListener("pagehide", leave);
+    return () => window.removeEventListener("pagehide", leave);
+  });
   const modeRef = useRef<HTMLSelectElement>(null);
   const fwdRef = useRef<HTMLSelectElement>(null);
   const levelRef = useRef<HTMLInputElement>(null);
@@ -74,8 +80,16 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const ctxRef = useRef<AudioContext | null>(null);
   const bufferRef = useRef<AudioBuffer | null>(null);
   const sourceRef = useRef<AudioBufferSourceNode | null>(null);
+  const autoPlayRef = useRef(false);
   const detuneRef = useRef<AudioBufferSourceNode | null>(null);
   const jobRef = useRef(0);
+  const jobMeta = useRef<{ started: number; ms: number; reported: boolean; outcome: string; reason: string; dur: number } | null>(null);
+  const jobNext = (next: "play" | "download" | "adjust" | "retry" | "another" | "leave") => {
+    const j = jobMeta.current;
+    if (!j || j.reported) return;
+    j.reported = true;
+    track("tool_job", { next, outcome: j.outcome, reason: j.reason, ms: j.ms, lane: "device", dur_s: j.dur, fmt: "mp3", kbps: 160, speed_pct: speed, pitch_cents: pitch, level_pct: level });
+  };
   const seekRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => {
@@ -123,8 +137,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           return response.blob();
         }),
       ]);
-      const fileA = new File([first], "So Easy.mp3", { type: "audio/mpeg" });
-      const fileB = new File([second], "Storyteller.mp3", { type: "audio/mpeg" });
+      const fileA = new File([first], "Somewhere Sunny.mp3", { type: "audio/mpeg" });
+      const fileB = new File([second], "Basic Implosion.mp3", { type: "audio/mpeg" });
       assignPickedFile(file1.current, fileA);
       assignPickedFile(file2.current, fileB);
       const [songA, songB] = await Promise.all([decodeSong(fileA, context()), decodeSong(fileB, context())]);
@@ -138,6 +152,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setPhase((current) => (current === "error" ? current : "idle"));
     } catch {
       setPhase("error");
+      track("task_error", { reason: "mix_failed" });
+      const jm = jobMeta.current as { started: number; ms: number; outcome: string; reason: string } | null;
+      if (jm) { jm.ms = Date.now() - jm.started; jm.outcome = "error"; jm.reason = "mix_failed"; }
       setError(t.errGeneric);
     }
   }
@@ -177,6 +194,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       if (which === 1) setSlot1(rejected);
       else setSlot2(rejected);
       setPhase("error");
+      track("task_error", { reason: "mix_failed" });
+      if (jobMeta.current) { jobMeta.current.ms = Date.now() - jobMeta.current.started; jobMeta.current.outcome = "error"; jobMeta.current.reason = "mix_failed"; }
       setError(problemText(early));
       setResult(null);
       return;
@@ -193,6 +212,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       const other = which === 1 ? slot2Ref.current : slot1Ref.current;
       const typeFirst = checkFile(file) === "type" || (other ? checkFile(other.file) === "type" : false);
       setPhase("error");
+      track("task_error", { reason: "mix_failed" });
+      if (jobMeta.current) { jobMeta.current.ms = Date.now() - jobMeta.current.started; jobMeta.current.outcome = "error"; jobMeta.current.reason = "mix_failed"; }
       setError(problemText(typeFirst ? "type" : problem));
       setResult(null);
     }
@@ -223,6 +244,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         if (reason) {
           setError(reason === "size" ? t.errSize : t.errType);
           setPhase("error");
+      track("task_error", { reason: "mix_failed" });
+      if (jobMeta.current) { jobMeta.current.ms = Date.now() - jobMeta.current.started; jobMeta.current.outcome = "error"; jobMeta.current.reason = "mix_failed"; }
           return;
         }
       }
@@ -233,6 +256,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     if (bad) {
       setError(bad === "size" ? t.errSize : t.errType);
       setPhase("error");
+      track("task_error", { reason: "mix_failed" });
+      if (jobMeta.current) { jobMeta.current.ms = Date.now() - jobMeta.current.started; jobMeta.current.outcome = "error"; jobMeta.current.reason = "mix_failed"; }
       return;
     }
     let songA = slot1Ref.current?.file === fileA ? slot1Ref.current.song : null;
@@ -258,7 +283,10 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     setOffset2(offset2Now);
     setPhase("working");
     setStage(t.stageDecode);
-    void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "task_start", props: { source: "upload" } }) });
+      track("task_start", { source: "upload" });
+      jobMeta.current = { started: Date.now(), ms: 0, reported: false, outcome: "error", reason: "unknown", dur: 0 };
+    jobMeta.current = { started: Date.now(), ms: 0, reported: false } as never;
+
     setProgress(8);
     setError("");
     setPlaying(false);
@@ -286,11 +314,14 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setNames({ first: songA.name, second: songB.name });
       bufferRef.current = rendered.buffer;
       setResult(rendered);
+      autoPlayRef.current = true;
       setPosition(0);
       setProgress(100);
       setStage(t.stageReady);
       setPhase("ready");
-      void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "task_complete", props: { duration_ms: Date.now() - started, input_seconds: Math.round(rendered.duration) } }) });
+      track("task_complete", {});
+    const jd = jobMeta.current as { started: number; ms: number; outcome: string; reason: string; dur: number } | null;
+      if (jd) { jd.ms = Date.now() - jd.started; jd.outcome = "ok"; jd.reason = "done"; jd.dur = rendered.duration; }
       if (audioRef.current) {
         audioRef.current.src = url;
         audioRef.current.muted = false;
@@ -299,25 +330,57 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         audioRef.current.preservesPitch = false;
         audioRef.current.load();
       }
+      if (autoPlayRef.current && result) {
+        autoPlayRef.current = false;
+        void togglePlay();
+      }
       setLiveSpeed(speedNow);
       setLivePitch(pitchNow);
     } catch (err) {
       if (jobRef.current !== job) return;
       const problem = (err as { problem?: FileProblem }).problem;
       setPhase("error");
+      track("task_error", { reason: "mix_failed" });
+      const jq = jobMeta.current as { started: number; ms: number; outcome: string; reason: string } | null;
+      if (jq) { jq.ms = Date.now() - jq.started; jq.outcome = "error"; jq.reason = "mix_failed"; }
       setError(problem ? problemText(problem) : t.errGeneric);
       setResult(null);
     }
   }
 
+  useEffect(() => {
+    if (!result || !autoPlayRef.current) return;
+    autoPlayRef.current = false;
+    void togglePlay();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result]);
+
   function stop() {
     jobRef.current += 1;
     setPhase("error");
+      track("task_error", { reason: "mix_failed" });
+      if (jobMeta.current) { jobMeta.current.ms = Date.now() - jobMeta.current.started; jobMeta.current.outcome = "error"; jobMeta.current.reason = "mix_failed"; }
     setError(t.errStopped);
     setResult(null);
     audioRef.current?.pause();
     setPlaying(false);
   }
+
+  // The result block mounts one render after the mix lands, so the audio
+  // element only exists now: give it the WAV and the live settings here.
+  useEffect(() => {
+    const audio = audioRef.current;
+    const url = urlRef.current;
+    if (!audio || !result || !url) return;
+    if (audio.getAttribute("src") !== url) {
+      audio.src = url;
+      audio.load();
+    }
+    audio.muted = false;
+    audio.volume = 1;
+    audio.playbackRate = speed;
+    audio.preservesPitch = false;
+  }, [result, speed]);
 
   function pageContext(): AudioContext {
     const existing = (window as unknown as { __smmCtx?: AudioContext }).__smmCtx;
@@ -329,6 +392,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   }
 
   async function togglePlay() {
+    if (phase === "ready") jobNext("play");
     const audio = audioRef.current;
     if (!audio || !result) return;
     if (audio.paused && !playing) {
@@ -350,10 +414,12 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         AudioBufferSourceNode.prototype.start.call(source, 0, audio.currentTime || 0);
         source.onended = () => setPlaying(false);
         sourceRef.current = source;
-        audio.muted = false;
-        audio.defaultMuted = false;
+        // The WebAudio source is what is heard; the media element only keeps the
+        // clock (position readout and seek). It stays muted so nothing doubles.
+        audio.muted = true;
+        audio.defaultMuted = true;
         audio.volume = 1;
-        void audio.play();
+        void audio.play().catch(() => { /* clock only; the source still plays */ });
         setPlaying(true);
       } catch {
         setPlaying(false);
@@ -427,6 +493,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   }
 
   function downloadWav() {
+    if (!paid) { jobNext("download"); track("paywall_shown", { where: "download", reason: "export" }); return; }
+    jobNext("download");
+    track("first_paid_use", { feature: "wav_export" });
     if (!result) return;
     // WAV is the paid take-away. Sales are not open, so the control stays on
     // the result and says so instead of leaving the mix for checkout.
@@ -451,7 +520,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     <section
       className="mix-card"
       aria-label={t.hearMix}
-      data-tool="preview-mix"
+      data-tool="preview-mix" onInputCapture={() => jobNext("adjust")} onChangeCapture={() => jobNext("adjust")}
       data-capability="preview-mix"
       data-operation="preview-mix"
       data-state={phase === "ready" ? "ready" : phase === "error" ? "error" : phase === "working" ? "working" : "idle"}
@@ -494,14 +563,18 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         type="button"
         className="more"
         data-shipsite-example
-        data-shipsite-example-credit={EXAMPLE_CREDIT}
         onClick={() => void loadExample()}
       >
         {t.loadExample}
       </button>
+      <p className="example-credit" data-shipsite-example-credit={EXAMPLE_CREDIT}>
+        Example songs: “Somewhere Sunny” and “Basic Implosion” by Kevin MacLeod (incompetech.com), licensed under{" "}
+        <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener license">CC BY 3.0</a>
+        {" "}— source: <a href="https://incompetech.com/" target="_blank" rel="noopener">incompetech.com</a>.
+      </p>
       <div className={more ? "options open" : "options"} data-options>
         <p className="hint" hidden={!more}>{t.tempoNote}</p>
-        <label className="field" htmlFor={`${reactId}-mode`}>
+        <label className="field" htmlFor={`${reactId}-mode`} hidden={!more}>
           {t.howTheyPlay}
           <select
             id={`${reactId}-mode`}
@@ -514,7 +587,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             <option value="sequence">{t.modeSequence}</option>
           </select>
         </label>
-        <label className="field" htmlFor={`${reactId}-fwd`}>
+        <label className="field" htmlFor={`${reactId}-fwd`} hidden={!more}>
           {t.louderSong}
           <select
             id={`${reactId}-fwd`}

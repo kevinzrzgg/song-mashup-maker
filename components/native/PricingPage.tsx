@@ -1,6 +1,7 @@
 "use client";
+import { track } from "@/lib/track";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { NativeRouteProps } from "./registry";
 import { SiteFooter, SiteHeader, SkipLink } from "../site/SiteChrome";
 import { uiStringsFor } from "../../lib/ui-strings";
@@ -24,6 +25,7 @@ const TIERS = [
     id: "maker",
     name: "Maker",
     monthly: 9,
+    intro: 1,
     yearly: 90,
     blurb: "A handful of saved mixes a month, plus a WAV you can take home.",
     points: ["15 saved mashups", "30 WAV exports a month", "6 files in a batch"],
@@ -53,6 +55,7 @@ function money(value: number) {
 export function PricingPage({ route, content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
   const [yearly, setYearly] = useState(false);
+  useEffect(() => { track("price_view", { page: "pricing", period: yearly ? "yearly" : "monthly" }); }, [yearly]);
   const planSections = content.sections.filter((section) => section.id !== "faq");
   return (
     <>
@@ -74,16 +77,19 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
           </div>
           <div className="tier-row">
             {TIERS.map((tier) => {
-              const figure = yearly && tier.yearly > 0 ? tier.yearly / 12 : tier.monthly;
+              const intro = "intro" in tier && tier.intro && !yearly;
+              const figure = intro ? (tier.intro ?? 0) : yearly && tier.yearly > 0 ? tier.yearly / 12 : tier.monthly;
               return (
                 <article key={tier.id} className={tier.popular ? "tier is-popular" : "tier"}>
                   <h2>{tier.name}</h2>
                   <p className="price">
                     <span className="price-figure">{money(figure)}</span>
-                    <span className="price-unit">{tier.monthly === 0 ? "" : "/mo"}</span>
+                    <span className="price-unit">{intro ? " first month" : tier.monthly === 0 ? "" : "/mo"}</span>
                   </p>
-                  {yearly && tier.yearly > 0 ? (
-                    <p className="price-aside">Save 17%. Billed {money(tier.yearly)} yearly.</p>
+                  {"intro" in tier && tier.intro && !yearly ? (
+                    <p className="price-aside"><span className="was">{money(tier.monthly)}/mo</span> after the first month.</p>
+                  ) : yearly && tier.yearly > 0 ? (
+                    <p className="price-aside">Billed {money(tier.yearly)} yearly.</p>
                   ) : (
                     <p className="price-aside">{tier.monthly === 0 ? "No charge." : "Billed monthly."}</p>
                   )}
@@ -92,7 +98,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                     {tier.points.map((point) => <li key={point}>{point}</li>)}
                   </ul>
                   {tier.paid ? (
-                    <p className="price-aside">Start {tier.name}. {t.comingSoon}</p>
+                    <p className="price-aside">Start {tier.name}.</p>
                   ) : (
                     <a className="btn btn-secondary" href={tier.href}>{tier.cta}</a>
                   )}
@@ -100,8 +106,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
               );
             })}
           </div>
-          <p className="trust">Start Maker and Start Studio open when checkout is connected. Hearing the overlay stays free. What a later charge can return is on the refunds page.</p>
-          <p className="trust"><a href="/refunds/">Refunds</a></p>
+          <p className="trust">What a charge can return is on the <a href="/refunds/">refunds page</a>.</p>
           <PageSections sections={planSections} />
           <PageFaq faq={content.faq} />
         </article>

@@ -98,6 +98,19 @@ export function httpsRedirectStatus(method) {
 // - The asset layer's trailing-slash redirect (/pricing -> /pricing/) is a
 //   307, which says "temporary"; the slash URL is the canonical one for
 //   good, so the redirect says so (308 keeps the method like 307 does).
+// In production the Worker's own workers.dev host sends visitors to the
+// site's origin (NEXT_PUBLIC_SITE_URL), same path and query, so the domain
+// keeps the visitors and the ranking. The preview never redirects.
+export function productionOriginRedirectFor(requestUrl, env) {
+  if (env?.SHIPSITE_ENVIRONMENT !== "production" || !env?.NEXT_PUBLIC_SITE_URL) return null;
+  const url = new URL(requestUrl);
+  if (!url.hostname.endsWith(".workers.dev")) return null;
+  let origin;
+  try { origin = new URL(env.NEXT_PUBLIC_SITE_URL).origin; } catch { return null; }
+  if (origin === url.origin) return null;
+  return origin + url.pathname + url.search;
+}
+
 export function permanentRedirectStatus(status) {
   return status === 307 ? 308 : status;
 }
@@ -116,6 +129,8 @@ export default {
   async fetch(request, env) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
+    const originUrl = productionOriginRedirectFor(request.url, env);
+    if (originUrl) return new Response(null, { status: 301, headers: { Location: originUrl, "Cache-Control": "public, max-age=3600" } });
     const url = new URL(request.url);
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
       const apiResponse = await handleApi(request, env, url);

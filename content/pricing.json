@@ -21,20 +21,20 @@
           "body": "The free listen stays on this page. A file leaves only after a paid plan is open."
         },
         {
-          "title": "Maker — $9/mo",
-          "body": "The middle plan, marked for a few saved mixes a month."
+          "title": "Maker",
+          "body": "The middle plan, marked for a few saved mixes a month. The first month costs a dollar; the renewal price is on the card."
         },
         {
-          "title": "Maker yearly — $7.50/mo",
-          "body": "The yearly billing of Maker. Save 17%. Billed $90 yearly."
+          "title": "Maker, billed yearly",
+          "body": "The same Maker plan, paid once a year instead of every month."
         },
         {
-          "title": "Studio — $19/mo",
-          "body": "For someone who keeps several mashups in progress."
+          "title": "Studio",
+          "body": "For someone who keeps several mashups going at once, billed monthly."
         },
         {
-          "title": "Studio yearly — $15.83/mo",
-          "body": "The yearly billing of Studio. Save 17%. Billed $190 yearly."
+          "title": "Studio, billed yearly",
+          "body": "Studio on a yearly bill: one payment for twelve months, at the yearly rate shown on the card."
         }
       ]
     },
@@ -59,9 +59,7 @@
               "60"
             ],
             "status": "working",
-            "recordKey": "saved-mashups",
-            "observedAt": "2026-11-28",
-            "sourceUrl": "https://site.example/pricing/"
+            "recordKey": "saved-mashups"
           },
           {
             "cells": [
@@ -71,24 +69,10 @@
               "120"
             ],
             "status": "working",
-            "recordKey": "wav-exports",
-            "observedAt": "2026-11-28",
-            "sourceUrl": "https://site.example/pricing/"
-          },
-          {
-            "cells": [
-              "Files per batch",
-              "2",
-              "6",
-              "20"
-            ],
-            "status": "working",
-            "recordKey": "batch-files",
-            "observedAt": "2026-11-28",
-            "sourceUrl": "https://site.example/pricing/"
+            "recordKey": "wav-exports"
           }
         ],
-        "lastCheckedAt": "2026-11-28"
+        "lastCheckedAt": "2026-12-03"
       }
     },
     {
@@ -100,7 +84,7 @@
   "faq": [
     {
       "question": "When does a paid plan start?",
-      "answer": "A paid plan starts when checkout succeeds. A monthly plan bills that day and again each month. A yearly plan bills once that day and again each year. There is no intro price."
+      "answer": "A paid plan starts when checkout succeeds. A monthly plan bills that day and again each month. A yearly plan bills once that day and again each year. Maker monthly is $1 for the first month, then $9 a month from the second month on."
     },
     {
       "question": "How do I cancel?",
@@ -121,11 +105,11 @@
       {
         "@type": "WebPage",
         "name": "Song Mashup Maker pricing",
-        "url": "https://site.example/pricing/",
+        "url": "https://song-mashup-maker.com/pricing/",
         "isPartOf": {
           "@type": "WebSite",
           "name": "Song Mashup Maker",
-          "url": "https://site.example/"
+          "url": "https://song-mashup-maker.com/"
         }
       },
       {
@@ -136,7 +120,7 @@
             "name": "When does a paid plan start?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A paid plan starts when checkout succeeds. Monthly plans bill that day and again each month. Yearly plans bill once that day and again each year. There is no intro price."
+              "text": "A paid plan starts when checkout succeeds. Monthly plans bill that day and again each month. Yearly plans bill once that day and again each year. Maker monthly is $1 for the first month, then $9 a month from the second month on."
             }
           },
           {

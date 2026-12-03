@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
 import { uiStringsFor, type UiStrings } from "../../lib/ui-strings";
+import { trackPageView } from "@/lib/track";
 
 function Brand({ config }: { config: SiteConfig }) {
   return (
@@ -37,7 +38,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
         </nav>
         <button
           type="button"
-          className="menu"
+          className="menu" aria-controls="site-menu"
           aria-expanded={open}
           aria-label={open ? t.menuClose : t.menuOpen}
           onClick={() => setOpen((value) => !value)}
@@ -45,14 +46,14 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           {open ? t.menuClose : t.menuOpen}
         </button>
       </div>
-      <div className={open ? "menu-panel is-open" : "menu-panel"} hidden={!open}>
+      <nav id="site-menu" aria-label={config.brandName} className={open ? "menu-panel is-open" : "menu-panel"} hidden={!open}>
           {links.map((item) => (
             <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined} onClick={() => setOpen(false)}>
               {item.label}
             </a>
           ))}
           <a href="/pricing/" onClick={() => setOpen(false)}>{t.saveExport}</a>
-        </div>
+      </nav>
     </header>
   );
 }

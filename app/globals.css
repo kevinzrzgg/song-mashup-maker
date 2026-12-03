@@ -6,7 +6,7 @@
   --ink: #f3efe6;
   --ink-quiet: #c9d5df;
   --accent: #e2a322;
-  --accent-ink: #1a1408;
+  --on-accent: #1a1408;
   --wave: #8eb4c9;
   --line: #3c5c78;
   --paper: #f3efe6;
@@ -41,7 +41,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   left: 12px;
   top: -40px;
   background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--on-accent);
   padding: 8px 12px;
   z-index: 5;
 }
@@ -73,7 +73,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .hero { padding: 8px 0 4px; }
 h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0; }
 .lede { font-size: 16px; max-width: 62ch; margin: 4px 0 10px; color: var(--ink-quiet); line-height: 1.45; }
-.lede a { color: var(--accent); }
+.lede a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 
 .mix-card {
   display: grid;
@@ -132,12 +132,12 @@ h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0;
 }
 .btn, .btn-primary {
   background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--on-accent);
   border: 0;
 }
-.btn:hover { background: #f0b43a; color: var(--accent-ink); }
-.btn:active { background: #b87a12; color: var(--accent-ink); }
-.btn[aria-disabled="true"] { background: #c4891a; color: var(--accent-ink); }
+.btn:hover { background: color-mix(in srgb, var(--accent) 88%, white); color: var(--on-accent); }
+.btn:active { background: color-mix(in srgb, var(--accent) 72%, black); color: var(--on-accent); }
+.btn[aria-disabled="true"] { background: color-mix(in srgb, var(--accent) 22%, var(--bg)); color: var(--paper); }
 .go { width: 100%; }
 .btn-secondary {
   background: transparent;
@@ -168,6 +168,8 @@ h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0;
   gap: 8px 12px;
   align-items: end;
 }
+.example-credit { color: var(--ink-quiet); font-size: var(--small); line-height: 1.4; margin: 0; }
+.example-credit a { color: inherit; text-decoration: underline; }
 .options .hint,
 .options [data-swap] {
   position: absolute;
@@ -208,7 +210,7 @@ h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0;
 .rate-field { width: 72px; }
 select, input[type="email"], input[type="text"], input[type="number"], textarea {
   min-height: 44px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--wave);
   border-radius: 8px;
   background: #14283c;
   color: var(--paper);
@@ -253,13 +255,13 @@ select:active { background-color: #0c1826; }
   border-radius: 999px;
   border: 0;
   background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--on-accent);
   font-weight: 700;
   cursor: pointer;
 }
 .play:hover { background: #f0b43a; }
 .play:active { background: #b87a12; }
-.play.is-playing { background: var(--paper); color: var(--accent-ink); }
+.play.is-playing { background: var(--paper); color: var(--on-accent); }
 .seek { flex: 1; display: grid; gap: 4px; }
 .seek input[type="range"] {
   width: 100%;
@@ -299,7 +301,9 @@ select:active { background-color: #0c1826; }
   border-radius: 10px;
   padding: 16px;
 }
-.faq summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; }
+.faq summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; padding: 0; margin: 0; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::marker { content: ""; }
 .block figure { margin: 16px 0 0; }
 .block figcaption { font-size: var(--small); margin-top: 6px; color: var(--wave); }
 
@@ -323,10 +327,12 @@ select:active { background-color: #0c1826; }
   color: var(--paper);
   font-weight: 650;
 }
-.bill-toggle button.is-on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.bill-toggle button.is-on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .bill-toggle button:hover { border-color: var(--accent); }
 
 .tier-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; margin: 0; padding: 0; }
+/* Cards hang 20px outward so their text sits on the page's left edge. */
+@media (min-width: 761px) { .tier-row { margin-inline: -20px; } }
 .tier {
   background: var(--surface);
   border-radius: 12px;
@@ -434,3 +440,33 @@ select:active { background-color: #0c1826; }
   .bill-toggle { margin: 8px 0 16px; }
 }
 
+
+/* Tables read as tables: rule lines, cell padding and row shading. */
+.prose table, .rich table, article table { border-collapse: collapse; width: 100%; }
+.prose th, .rich th, article th { text-align: left; font-weight: 600; padding: 10px 14px; border-bottom: 2px solid var(--wave); }
+.prose td, .rich td, article td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose tbody tr:nth-child(even), .rich tbody tr:nth-child(even), article tbody tr:nth-child(even) { background-color: #0c1826; }
+p.page-cta a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Folded options take no room until the visitor opens them. */
+.options [hidden] { display: none; }
+
+.tier .price-aside { font-size: 15px; color: var(--ink-quiet); margin: 0 0 10px; }
+.tier .price-unit { font-size: 20px; }
+
+/* Links inside reading text are told apart by an underline, not colour alone. */
+main p a, main li a, main dd a, .prose a { text-decoration: underline; text-decoration-thickness: from-font; text-underline-offset: 0.15em; }
+main p a.btn, main li a.btn, .prose a.btn { text-decoration: none; }
+
+/* repair: tables scroll on phones instead of squeezing words, rows read as rows */
+.table-wrap table { width: 100%; min-width: 520px; border-collapse: collapse; }
+.table-wrap th, .table-wrap td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
+.table-wrap th { white-space: nowrap; }
+@media (min-width: 760px) { .table-wrap table { min-width: 0; } }
+/* repair: a link-style call to action keeps a button's click area */
+.page-cta .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 20px; }
+/* repair: each fact reads as its own point */
+.facts li + li { margin-top: 0.5em; }
+
+/* The price figure keeps its display size inside the tier card. */
+.tier .price .price-figure { font-size: inherit; color: inherit; }
