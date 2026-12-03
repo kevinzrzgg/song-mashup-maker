@@ -214,39 +214,6 @@
       "lastModified": "2026-11-28"
     },
     {
-      "path": "/account/",
-      "contentKey": "account",
-      "title": "Your mashups — Song Mashup Maker",
-      "description": "Sign in to open mashups you saved on Song Mashup Maker, see remaining wav exports, and cancel a plan before it renews.",
-      "index": false,
-      "canonical": "/account/",
-      "navLabel": "Account",
-      "role": "legal",
-      "routeArchetype": "account",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/account/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": "683dd1c0a1e0d0af6a2bb3fafaae7b144eabace09795c23ad189c8e4a4029a75",
-      "requiredStates": [
-        "unauthenticated_redirect",
-        "loading",
-        "ready",
-        "error",
-        "session_expired"
-      ],
-      "requiredActions": [
-        "load_session_identity",
-        "navigate_account_sections",
-        "logout"
-      ],
-      "copyContractRef": "copy:0ca9e4a40eb4d0fcbf152e3ebd9bc19f811b3ad5932e78c0f2f1ab1c2d7f40a0",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-11-28"
-    },
-    {
       "path": "/checkout/",
       "contentKey": "checkout",
       "title": "Checkout — Song Mashup Maker",
@@ -483,27 +450,6 @@
           {
             "type": "prose",
             "source": "what-we-cannot-help"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/account/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "table",
-            "source": "saved-list"
-          },
-          {
-            "type": "statusStrip",
-            "source": "plan-on-this-page"
           },
           {
             "type": "footer"
@@ -1000,10 +946,6 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
-        },
-        {
-          "label": "Account",
-          "href": "/account/"
         }
       ]
     },

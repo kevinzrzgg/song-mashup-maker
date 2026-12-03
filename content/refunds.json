@@ -5,21 +5,16 @@
   "heroText": "Cancel anytime from your account. A refund is a separate written request, not a button on the plan.",
   "ctas": [
     {
-      "label": "Open your account",
-      "href": "/account/",
-      "primary": true
-    },
-    {
       "label": "Ask about a charge",
       "href": "/contact/",
-      "primary": false
+      "primary": true
     }
   ],
   "sections": [
     {
       "id": "how-to-cancel",
       "title": "How to cancel",
-      "body": "Cancel in [your account](/account/) before the renewal date.",
+      "body": "Cancel in your account before the renewal date.",
       "steps": [
         {
           "title": "Open the plan",
