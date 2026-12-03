@@ -525,11 +525,15 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         type="button"
         className="more"
         data-shipsite-example
-        data-shipsite-example-credit={EXAMPLE_CREDIT}
         onClick={() => void loadExample()}
       >
         {t.loadExample}
       </button>
+      <p className="example-credit" data-shipsite-example-credit={EXAMPLE_CREDIT}>
+        Example songs: “Somewhere Sunny” and “Basic Implosion” by Kevin MacLeod (incompetech.com), licensed under{" "}
+        <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener license">CC BY 3.0</a>
+        {" "}— source: <a href="https://incompetech.com/" target="_blank" rel="noopener">incompetech.com</a>.
+      </p>
       <div className={more ? "options open" : "options"} data-options>
         <p className="hint" hidden={!more}>{t.tempoNote}</p>
         <label className="field" htmlFor={`${reactId}-mode`} hidden={!more}>

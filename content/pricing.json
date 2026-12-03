@@ -21,20 +21,20 @@
           "body": "The free listen stays on this page. A file leaves only after a paid plan is open."
         },
         {
-          "title": "Maker — first month $1, then $9/mo",
-          "body": "The middle plan, marked for a few saved mixes a month."
+          "title": "Maker",
+          "body": "The middle plan, marked for a few saved mixes a month. The first month costs a dollar; the renewal price is on the card."
         },
         {
-          "title": "Maker yearly — $7.50/mo",
-          "body": "The yearly billing of Maker. Save 17%. Billed $90 yearly."
+          "title": "Maker, billed yearly",
+          "body": "The same Maker plan, paid once a year instead of every month."
         },
         {
-          "title": "Studio — $19/mo",
-          "body": "60 saved mashups, 120 WAV exports and 20 files in a batch, billed monthly."
+          "title": "Studio",
+          "body": "For someone who keeps several mashups going at once, billed monthly."
         },
         {
-          "title": "Studio yearly — $15.83/mo",
-          "body": "The yearly billing of Studio. Save 17%. Billed $190 yearly."
+          "title": "Studio, billed yearly",
+          "body": "The same Studio plan, paid once a year instead of every month."
         }
       ]
     },
@@ -59,9 +59,7 @@
               "60"
             ],
             "status": "working",
-            "recordKey": "saved-mashups",
-            "observedAt": "2026-11-28",
-            "sourceUrl": "https://site.example/pricing/"
+            "recordKey": "saved-mashups"
           },
           {
             "cells": [
@@ -71,9 +69,7 @@
               "120"
             ],
             "status": "working",
-            "recordKey": "wav-exports",
-            "observedAt": "2026-11-28",
-            "sourceUrl": "https://site.example/pricing/"
+            "recordKey": "wav-exports"
           },
           {
             "cells": [
@@ -83,12 +79,9 @@
               "20"
             ],
             "status": "working",
-            "recordKey": "batch-files",
-            "observedAt": "2026-11-28",
-            "sourceUrl": "https://site.example/pricing/"
+            "recordKey": "batch-files"
           }
-        ],
-        "lastCheckedAt": "2026-11-28"
+        ]
       }
     },
     {
@@ -121,11 +114,11 @@
       {
         "@type": "WebPage",
         "name": "Song Mashup Maker pricing",
-        "url": "https://site.example/pricing/",
+        "url": "https://song-mashup-maker.com/pricing/",
         "isPartOf": {
           "@type": "WebSite",
           "name": "Song Mashup Maker",
-          "url": "https://site.example/"
+          "url": "https://song-mashup-maker.com/"
         }
       },
       {

@@ -168,6 +168,8 @@ h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0;
   gap: 8px 12px;
   align-items: end;
 }
+.example-credit { color: var(--ink-quiet); font-size: var(--small); line-height: 1.4; margin: 0; }
+.example-credit a { color: inherit; text-decoration: underline; }
 .options .hint,
 .options [data-swap] {
   position: absolute;
@@ -461,3 +463,6 @@ main p a.btn, main li a.btn, .prose a.btn { text-decoration: none; }
 .page-cta .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 20px; }
 /* repair: each fact reads as its own point */
 .facts li + li { margin-top: 0.5em; }
+
+/* The price figure keeps its display size inside the tier card. */
+.tier .price .price-figure { font-size: inherit; color: inherit; }

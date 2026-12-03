@@ -88,17 +88,17 @@
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "name": "Refunds and cancellation — Song Mashup Maker",
-    "url": "https://site.example/refunds/",
+    "url": "https://song-mashup-maker.com/refunds/",
     "description": "How to cancel a Song Mashup Maker plan and how to ask about a charge.",
     "isPartOf": {
       "@type": "WebSite",
       "name": "Song Mashup Maker",
-      "url": "https://site.example/"
+      "url": "https://song-mashup-maker.com/"
     },
     "publisher": {
       "@type": "Organization",
       "name": "Song Mashup Maker",
-      "url": "https://site.example/"
+      "url": "https://song-mashup-maker.com/"
     },
     "mainEntity": [
       {

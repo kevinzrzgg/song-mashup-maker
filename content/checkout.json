@@ -34,9 +34,7 @@
               "6"
             ],
             "status": "working",
-            "recordKey": "maker-monthly",
-            "observedAt": "2026-11-28",
-            "sourceUrl": "https://site.example/pricing/"
+            "recordKey": "maker-monthly"
           },
           {
             "cells": [
@@ -47,9 +45,7 @@
               "6"
             ],
             "status": "working",
-            "recordKey": "maker-yearly",
-            "observedAt": "2026-11-28",
-            "sourceUrl": "https://site.example/pricing/"
+            "recordKey": "maker-yearly"
           },
           {
             "cells": [
@@ -60,9 +56,7 @@
               "20"
             ],
             "status": "working",
-            "recordKey": "studio-monthly",
-            "observedAt": "2026-11-28",
-            "sourceUrl": "https://site.example/pricing/"
+            "recordKey": "studio-monthly"
           },
           {
             "cells": [
@@ -73,12 +67,9 @@
               "20"
             ],
             "status": "working",
-            "recordKey": "studio-yearly",
-            "observedAt": "2026-11-28",
-            "sourceUrl": "https://site.example/pricing/"
+            "recordKey": "studio-yearly"
           }
-        ],
-        "lastCheckedAt": "2026-11-28"
+        ]
       }
     },
     {
@@ -119,17 +110,17 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Checkout — Song Mashup Maker",
-    "url": "https://site.example/checkout/",
+    "url": "https://song-mashup-maker.com/checkout/",
     "description": "Confirm the Song Mashup Maker plan and the charge for this period before paying.",
     "isPartOf": {
       "@type": "WebSite",
       "name": "Song Mashup Maker",
-      "url": "https://site.example/"
+      "url": "https://song-mashup-maker.com/"
     },
     "publisher": {
       "@type": "Organization",
       "name": "Song Mashup Maker",
-      "url": "https://site.example/"
+      "url": "https://song-mashup-maker.com/"
     }
   }
 }

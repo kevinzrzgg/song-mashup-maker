@@ -73,17 +73,17 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Privacy — Song Mashup Maker",
-    "url": "https://site.example/privacy/",
+    "url": "https://song-mashup-maker.com/privacy/",
     "description": "What Song Mashup Maker stores when you save a mix or pay, and what stays on the device.",
     "isPartOf": {
       "@type": "WebSite",
       "name": "Song Mashup Maker",
-      "url": "https://site.example/"
+      "url": "https://song-mashup-maker.com/"
     },
     "publisher": {
       "@type": "Organization",
       "name": "Song Mashup Maker",
-      "url": "https://site.example/"
+      "url": "https://song-mashup-maker.com/"
     }
   }
 }

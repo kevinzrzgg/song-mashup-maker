@@ -84,17 +84,17 @@
       {
         "@type": "AboutPage",
         "name": "About Song Mashup Maker",
-        "url": "https://site.example/about/",
+        "url": "https://song-mashup-maker.com/about/",
         "description": "How Song Mashup Maker overlays two rights-cleared songs in the browser, what it leaves out, and who runs it.",
         "isPartOf": {
           "@type": "WebSite",
           "name": "Song Mashup Maker",
-          "url": "https://site.example/"
+          "url": "https://song-mashup-maker.com/"
         },
         "publisher": {
           "@type": "Organization",
           "name": "Song Mashup Maker",
-          "url": "https://site.example/"
+          "url": "https://song-mashup-maker.com/"
         }
       },
       {
@@ -103,14 +103,14 @@
         "author": {
           "@type": "Organization",
           "name": "Song Mashup Maker",
-          "url": "https://site.example/"
+          "url": "https://song-mashup-maker.com/"
         },
         "publisher": {
           "@type": "Organization",
           "name": "Song Mashup Maker",
-          "url": "https://site.example/"
+          "url": "https://song-mashup-maker.com/"
         },
-        "mainEntityOfPage": "https://site.example/about/",
+        "mainEntityOfPage": "https://song-mashup-maker.com/about/",
         "about": "Browser overlay of two rights-cleared audio files with manual tempo, pitch and level."
       }
     ]

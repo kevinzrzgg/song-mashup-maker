@@ -58,17 +58,17 @@
     "@context": "https://schema.org",
     "@type": "ContactPage",
     "name": "Contact Song Mashup Maker",
-    "url": "https://site.example/contact/",
+    "url": "https://song-mashup-maker.com/contact/",
     "description": "Message form for wrong mixes, missing features, billing and deletion requests.",
     "isPartOf": {
       "@type": "WebSite",
       "name": "Song Mashup Maker",
-      "url": "https://site.example/"
+      "url": "https://song-mashup-maker.com/"
     },
     "publisher": {
       "@type": "Organization",
       "name": "Song Mashup Maker",
-      "url": "https://site.example/"
+      "url": "https://song-mashup-maker.com/"
     }
   }
 }
