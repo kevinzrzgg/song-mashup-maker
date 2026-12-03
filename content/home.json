@@ -2,6 +2,12 @@
   "title": "Song Mashup Maker: overlay two songs free",
   "description": "Song Mashup Maker overlays two rights-cleared audio files in your browser. Set tempo, pitch, and loudness, then hear a preview mix. No account.",
   "h1": "Song Mashup Maker",
+  "hero": {
+    "src": "/images/audio-cables.png",
+    "alt": "Black audio cables hanging in coils",
+    "credit": "cottonbro studio via Pexels",
+    "sourceUrl": "https://www.pexels.com/photo/black-coated-wires-hanging-on-the-wall-5658530/"
+  },
   "heroText": "Song Mashup Maker overlays two songs you have the rights to use, so you can hear both in one preview mix before you decide the pair works. Decoding stays in your browser, and nothing is uploaded. The free try needs no account. Paid plans are for saving and taking a WAV home, on the [pricing page](/pricing/).",
   "ctas": [
     {
@@ -23,6 +29,13 @@
     },
     {
       "id": "what-it-does",
+      "image": {
+        "src": "/images/hands-faders.png",
+        "alt": "Hands adjusting faders on a mixer",
+        "credit": "João Godoy via Pexels",
+        "sourceUrl": "https://www.pexels.com/photo/dj-mixer-control-panel-18628886/"
+      },
+      "imagePlacement": "beside",
       "title": "Hear both songs before you commit",
       "body": "A beginner with two files they may use can hear the stack on the first screen, without learning a mixing desk.",
       "items": [
@@ -69,6 +82,14 @@
     },
     {
       "id": "how-you-hear-it",
+      "image": {
+        "src": "/images/headphones-listen.png",
+        "alt": "A person from behind wearing black over-ear headphones",
+        "caption": "The listen is the test: judge the pair by ear.",
+        "credit": "Burst via Pexels",
+        "sourceUrl": "https://www.pexels.com/photo/man-wearing-black-headphones-374832/"
+      },
+      "imagePlacement": "beside",
       "title": "From two files to one listen",
       "body": "The path is the same on a phone as on a desk: two wells, then Hear the preview mix.",
       "steps": [
@@ -111,16 +132,24 @@
     },
     {
       "id": "worked-pair",
-      "title": "A pair that can be heard"
+      "image": {
+        "src": "/images/bedroom-speakers.png",
+        "alt": "A wooden desk with a silver receiver and a bookshelf speaker",
+        "caption": "A home desk is enough to judge whether two files can share a listen.",
+        "credit": "Pew Nguyen via Pexels",
+        "sourceUrl": "https://www.pexels.com/photo/modern-home-office-setup-with-audio-system-37698748/"
+      },
+      "imagePlacement": "end",
+      "title": "A pair that can be heard",
       "body": "The listen below is two CC BY files, credited with title, creator, source, and license. It is a real pair, not a tone. Pressing it fills the wells so you can hear the same controls a visitor uses.",
       "items": [
         {
-          "title": "So Easy",
-          "body": "Jahzzar, CC BY-SA 3.0, from Internet Archive. A dance-pop song with a lead vocal, used here as song 1."
+          "title": "Ambient Flight (Electro Vocal Mix)",
+          "body": "Zeropage's electro vocal song on [Jamendo](https://www.jamendo.com/track/20237), CC BY 3.0 — a sung lead over its own beat, used here as song 1."
         },
         {
-          "title": "Storyteller",
-          "body": "Jahzzar, CC BY-SA 3.0, from Internet Archive. A four-on-the-floor mix, used here as song 2."
+          "title": "Cherry (Instrumental Version)",
+          "body": "Josh Woodward's instrumental take on [Jamendo](https://www.jamendo.com/track/628319), CC BY 3.0 — a steady acoustic bed with no vocal, used here as song 2."
         }
       ]
     },

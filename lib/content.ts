@@ -60,6 +60,9 @@ export type PageSection = {
   body: string;
   items?: { title: string; body: string }[];
   image?: PageImage;
+  /** Where the section's figure goes: "beside" wraps body/items and the figure
+   *  in a two-column grid; "end" (the default) sets it full width after them. */
+  imagePlacement?: "beside" | "end";
   video?: PageVideo;
   table?: PageTable;
   steps?: { title: string; body: string; image?: PageImage }[];

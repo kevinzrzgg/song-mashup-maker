@@ -27,9 +27,9 @@ type SongSlot = {
 const DEFAULTS = { mode: "overlay" as MixMode, lead: "f1" as LeadId, level: 80, speed: 1, pitch: 0, offset1: 0, offset2: 0 };
 const PITCH_MIN = -1200;
 const PITCH_MAX = 1200;
-const EXAMPLE_CREDIT = "Jahzzar, So Easy and Storyteller, CC BY-SA 3.0, Internet Archive. https://archive.org/details/jamendo-102911";
-const EXAMPLE_ONE = "/examples/so-easy.mp3";
-const EXAMPLE_TWO = "/examples/storyteller.mp3";
+const EXAMPLE_ONE = "/examples/ambient-flight.mp3";
+const EXAMPLE_TWO = "/examples/cherry-instrumental.mp3";
+const EXAMPLE_CREDIT = "“Ambient Flight (Electro Vocal Mix)” by Zeropage and “Cherry (Instrumental Version)” by Josh Woodward — CC BY 3.0, Jamendo. https://www.jamendo.com/track/20237 · https://www.jamendo.com/track/628319";
 
 import { track } from "../../lib/measure";
 
@@ -174,8 +174,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           return response.blob();
         }),
       ]);
-      const fileA = new File([first], "So Easy.mp3", { type: "audio/mpeg" });
-      const fileB = new File([second], "Storyteller.mp3", { type: "audio/mpeg" });
+      const fileA = new File([first], "Ambient Flight.mp3", { type: "audio/mpeg" });
+      const fileB = new File([second], "Cherry Instrumental.mp3", { type: "audio/mpeg" });
       assignPickedFile(file1.current, fileA);
       assignPickedFile(file2.current, fileB);
       const [songA, songB] = await Promise.all([decodeSong(fileA, context()), decodeSong(fileB, context())]);
@@ -674,11 +674,15 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         type="button"
         className="more"
         data-shipsite-example
-        data-shipsite-example-credit={EXAMPLE_CREDIT}
         onClick={() => void loadExample()}
       >
         {t.loadExample}
       </button>
+      <p className="example-credit" data-shipsite-example-credit>
+        Example pair:{" "}
+        <a href="https://www.jamendo.com/track/20237" target="_blank" rel="noreferrer">“Ambient Flight (Electro Vocal Mix)” by Zeropage</a>, Creative Commons Attribution 3.0 (CC BY 3.0) ·{" "}
+        <a href="https://www.jamendo.com/track/628319" target="_blank" rel="noreferrer">“Cherry (Instrumental Version)” by Josh Woodward</a>, Creative Commons Attribution 3.0 (CC BY 3.0)
+      </p>
       <div className={more ? "options open" : "options"} data-options>
         <p className="hint" hidden={!more}>{t.tempoNote}</p>
         <label className="field" htmlFor={`${reactId}-mode`}>
