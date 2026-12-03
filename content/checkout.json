@@ -1,8 +1,8 @@
 {
-  "title": "Checkout — Song Mashup Maker",
-  "description": "Pay for Maker or Studio on Song Mashup Maker. The figure you confirm is the price for this period. Cancel later from your account.",
+  "title": "Checkout (coming soon) — Song Mashup Maker",
+  "description": "Checkout opens when paid plans launch on Song Mashup Maker. Paid plans are not on sale yet; the free preview mix needs no payment or account.",
   "h1": "Checkout",
-  "heroText": "You are paying for the plan you already picked. The figure on this screen is what a first charge costs: Maker monthly is $1 for its first month, then $9 a month. Card details go to the checkout provider, not to a form on this site.",
+  "heroText": "Checkout is not open yet — paid plans are not on sale. When they launch, this screen will show what a first charge costs, and card details will go to the checkout provider, not to a form on this site.",
   "ctas": [
     {
       "label": "Back to pricing",

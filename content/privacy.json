@@ -18,7 +18,7 @@
       "items": [
         {
           "title": "Source files",
-          "body": "The tool reads them in the tab and drops them when you close it, unless you choose to save a finished mix under a plan."
+          "body": "The tool reads them in the tab and drops them when you close it. A saved mix keeps the settings, not the audio files."
         },
         {
           "title": "Manual settings",

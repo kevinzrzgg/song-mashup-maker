@@ -249,6 +249,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           return;
         }
       }
+      setError(t.errEmpty);
+      setPhase("error");
       pointAtEmpty();
       return;
     }

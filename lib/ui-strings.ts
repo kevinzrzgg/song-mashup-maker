@@ -75,6 +75,7 @@ const primary = {
   errLength: "This file is over 10 minutes. Choose a shorter MP3 or WAV.",
   errStopped: "Stopped. The pair was not marked complete.",
   errGeneric: "The mix did not finish. Try the pair again.",
+  errEmpty: "Choose a file for each well, then press Make a preview mix again.",
 
   notConnected: "Saving is not connected yet. The preview mix still plays on this page.",
   contactSending: "Sending.",
