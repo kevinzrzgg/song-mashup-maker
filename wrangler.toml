@@ -71,6 +71,7 @@ binding = "CF_VERSION_METADATA"
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-200b749f-3cb-song-mashup-mak.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_MAIL_FORWARD_SHA256 = "d4eef1c1183a1b0b59302642a66476856edae05c3eae428437587f4df2af0c84"
 
 [[env.production.d1_databases]]
 binding = "DB"

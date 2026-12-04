@@ -985,6 +985,7 @@
     }
   ],
   "footerNote": "Song Mashup Maker is an independent site. It is not affiliated with any label, RaveDJ, Musci, or Lacuna. A preview mix is a listen on your device, not a cleared release.",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -993,9 +994,9 @@
       "payment_platform"
     ]
   },
-  "attribution": false,
   "analyticsTags": {
     "ga4": "G-QVDC41R1PW",
+    "clarity": "zn7onmlh2y",
     "cloudflare": "dbe434ecdcb04956bb40468d350a1560",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
