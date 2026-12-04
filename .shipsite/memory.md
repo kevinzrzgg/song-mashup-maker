@@ -8,7 +8,7 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
-_(none yet)_
+- 2026-12-04 · The owner wants the "Made with ShipSite.ai" credit gone from the home page footer; the site's own navigation footer (Maker, Pricing, About, Contact, Privacy, Terms, Refunds, Checkout, hello@) stays. — owner's words: "把首页底部的Made with ShipSite.ai 去掉" — examples, not rules: 首页底部的Made with ShipSite.ai — why: A source patch proved the request with "0 footer elements", which QA replay failed because the nav footer remains; the credit itself was already gone. Check for the credit text or link, never remove the nav footer to make a footer count pass. (from run_d49f8256-54a-infra-qa)
 
 ## Never do
 - 2026-12-03 · The home example pair is "Ambient Flight (Electro Vocal Mix)" by Zeropage and "Cherry (Instrumental Version)" by Josh Woodward, both CC BY 3.0 on Jamendo, served from /examples/ with a visible credit element; never swap  — why: Two QA rounds blocked on the Jahzzar pair: no credit wording can license a CC BY-SA track, so the example itself had to change. (from run_b25fff05-64c)

@@ -63,7 +63,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   display: inline-flex;
   align-items: center;
   padding: 0 8px;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 .links a:hover, .far:hover, .menu-panel a:hover { background: #243e58; color: var(--paper); }
 .links a[aria-current="page"] { font-weight: 700; }
@@ -110,7 +110,7 @@ h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0;
   min-height: 40px;
   padding: 0 12px;
   border: 2px solid var(--wave);
-  border-radius: 8px;
+  border-radius: 10px;
   background: transparent;
   color: var(--paper);
   font: inherit;
@@ -211,7 +211,7 @@ h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0;
 select, input[type="email"], input[type="text"], input[type="number"], textarea {
   min-height: 44px;
   border: 2px solid var(--wave);
-  border-radius: 8px;
+  border-radius: 10px;
   background: #14283c;
   color: var(--paper);
   font: inherit;
@@ -289,7 +289,7 @@ select:active { background-color: #0c1826; }
   .result[data-state="ready"] .wave { animation: none; }
 }
 
-.below { margin-top: 48px; display: grid; gap: 40px; padding-bottom: 56px; }
+.below { margin-top: 48px; display: grid; gap: var(--space-section); padding-bottom: 56px; }
 .block h2 { font-size: var(--h2); margin: 0 0 10px; }
 .prose, .block p { max-width: 72ch; }
 .reading { max-width: 72ch; margin-inline: auto; }
@@ -309,11 +309,11 @@ select:active { background-color: #0c1826; }
 .block figcaption { font-size: var(--small); margin-top: 6px; color: var(--wave); }
 
 .page { max-width: var(--max); margin-inline: auto; padding: 28px clamp(16px, 4vw, 32px) 8px; }
-.page-head { margin: 0 0 28px; padding: 0; }
-.page-section { margin: 28px 0 0; padding: 0; }
-.page-section h2 { margin: 0 0 10px; }
+.page-head { margin: 0 0 var(--space-section); padding: 0; }
+.page-section { margin: var(--space-section) 0 0; padding: 0; }
+.page-section h2 { margin: 0 0 10px; font-size: var(--h2); }
 .fresh { margin: 8px 0 0; font-size: var(--small); color: var(--ink-quiet); }
-.page-head h1 { font-size: 36px; }
+.page-head h1 { font-size: var(--title); }
 .page-head .lede { font-size: 18px; line-height: 1.5; margin: 10px 0 0; max-width: 68ch; }
 .page-head .cta-row { display: flex; gap: 16px; margin-top: 16px; }
 .page-head .cta-row a { min-height: 44px; display: inline-flex; align-items: center; }
@@ -322,7 +322,7 @@ select:active { background-color: #0c1826; }
 .bill-toggle button {
   min-height: 44px;
   padding: 0 16px;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 2px solid var(--line);
   background: var(--surface);
   color: var(--paper);
@@ -368,7 +368,7 @@ select:active { background-color: #0c1826; }
 .contact-form input, .contact-form textarea, .field {
   min-height: 44px;
   border: 2px solid var(--wave);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--bg);
   color: var(--paper);
   padding: 10px 12px;
@@ -418,7 +418,7 @@ select:active { background-color: #0c1826; }
     min-width: 44px;
     padding: 0 14px;
     border: 2px solid var(--line);
-    border-radius: 8px;
+    border-radius: 10px;
     background: var(--bg);
     color: var(--paper);
     font-weight: 650;
@@ -492,7 +492,7 @@ main p a.btn, main li a.btn, .prose a.btn { text-decoration: none; }
 .contact-email { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; font-size: 16px; overflow-wrap: anywhere; }
 .contact-email-link { color: var(--paper); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 .contact-email-link:hover { color: var(--accent); }
-.contact-email-copy { min-height: 32px; padding: 4px 12px; border: 1px solid currentColor; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+.contact-email-copy { min-height: 32px; padding: 4px 12px; border: 1px solid currentColor; border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
 .contact-email-copy:hover, .contact-email .contact-email-copy { border-color: var(--paper); color: var(--paper); background: transparent; }
 .contact-email .contact-email-copy:hover, .contact-email-link:hover { border-color: var(--accent); color: var(--accent); }
 .contact-direct, .contact-direct .contact-email-link, .contact-direct .contact-email-copy { color: var(--paper); }
@@ -542,7 +542,7 @@ main p a.btn, main li a.btn, .prose a.btn { text-decoration: none; }
 /* The example pair is an action, so it reads as a button, not a link */
 button.more.example-btn {
   border: 1px solid var(--line, #2a3a4d);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 10px 16px;
   min-height: 44px;
   background: transparent;

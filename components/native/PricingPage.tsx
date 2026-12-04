@@ -94,7 +94,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                     {intro ? <span className="was">{money(tier.monthly)}/mo</span> : null}
                   </p>
                   {intro ? (
-                    <p className="price-aside">Then $9/mo. Cancel before renewal.</p>
+                    <p className="price-aside">Billed monthly from then on. Cancel before renewal.</p>
                   ) : yearly && tier.yearly > 0 ? (
                     <p className="price-aside">Save ${tier.monthly * 12 - tier.yearly} a year. Billed {money(tier.yearly)} yearly.</p>
                   ) : (
