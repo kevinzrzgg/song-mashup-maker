@@ -64,7 +64,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
       <main id="content">
         <article className="page">
           <header className="page-head">
-            <h1>{content.h1}</h1>
+            <h1 className="text-display">{content.h1}</h1>
             {content.heroText ? <RichText className="lede" text={content.heroText} /> : null}
           </header>
           <div className="bill-toggle" role="group" aria-label="Billing period">
@@ -83,7 +83,6 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                 <article key={tier.id} className={tier.popular ? "tier is-popular" : "tier"}>
                   {tier.popular ? (
                     <>
-                      <span className="tier-flag">First month $1</span>
                       <span className="tier-badge">Most popular</span>
                     </>
                   ) : null}
@@ -114,8 +113,10 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
             })}
           </div>
           <p className="trust">What a charge can return is on the <a href="/refunds/">refunds page</a>.</p>
-          <PageSections sections={planSections} />
-          <PageFaq faq={content.faq} />
+          <div className="pricing-sections">
+            <PageSections sections={planSections} />
+            <PageFaq faq={content.faq} />
+          </div>
         </article>
       </main>
       <SiteFooter config={config} />
