@@ -47,6 +47,11 @@ binding = "DB"
 database_name = "shipsite-song-mashup-maker-preview"
 database_id = "3ddee585-b116-4945-b8a5-ea247056cf62"
 
+
+[[env.preview.send_email]]
+name = "CONTACT_MAIL"
+destination_address = "kevinzrzgg@gmail.com"
+
 [env.production]
 name = "shipsite-site-prj-200b749f-3cb-song-mashup-mak"
 workers_dev = true
@@ -71,3 +76,7 @@ SHIPSITE_ENVIRONMENT = "production"
 binding = "DB"
 database_name = "shipsite-song-mashup-maker-production"
 database_id = "0eaf76e9-447c-4bdd-bff6-a1e05c33bbcd"
+
+[[env.production.send_email]]
+name = "CONTACT_MAIL"
+destination_address = "kevinzrzgg@gmail.com"

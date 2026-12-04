@@ -1,8 +1,8 @@
 {
   "title": "Checkout — Song Mashup Maker",
-  "description": "Pay for Maker or Studio on Song Mashup Maker. The figure you confirm is the price for this period. Cancel later from your account.",
+  "description": "Song Mashup Maker checkout. Paid plans are coming soon; hearing the overlay stays free.",
   "h1": "Checkout",
-  "heroText": "You are paying for the plan you already picked. The figure on this screen is what a first charge costs: Maker monthly is $1 for its first month, then $9 a month. Card details go to the checkout provider, not to a form on this site.",
+  "heroText": "Paid plans are not on sale yet. When checkout opens, you confirm the plan and this period’s charge on this screen; card details go to the checkout provider, not to a form on this site.",
   "ctas": [
     {
       "label": "Back to pricing",
@@ -13,13 +13,13 @@
   "sections": [
     {
       "id": "what-you-are-buying",
-      "title": "What you are buying",
-      "body": "Confirm the plan name beside the figure. A different plan is chosen on [pricing](/pricing/), not on this screen.",
+      "title": "What you will be buying",
+      "body": "When checkout opens, confirm the plan name beside the figure. A different plan is chosen on [pricing](/pricing/), not on this screen.",
       "table": {
-        "caption": "Plans you can check out",
+        "caption": "Plans that will be on sale",
         "columns": [
           "Plan",
-          "Charged today",
+          "Status",
           "Saved mashups",
           "Wav exports / month",
           "Batch files"
@@ -28,7 +28,7 @@
           {
             "cells": [
               "Maker, monthly",
-              "$1 today, then $9/mo",
+              "Coming soon",
               "15",
               "30",
               "6"
@@ -39,7 +39,7 @@
           {
             "cells": [
               "Maker, yearly",
-              "$90",
+              "Coming soon",
               "15",
               "30",
               "6"
@@ -50,7 +50,7 @@
           {
             "cells": [
               "Studio, monthly",
-              "$19",
+              "Coming soon",
               "60",
               "120",
               "20"
@@ -61,7 +61,7 @@
           {
             "cells": [
               "Studio, yearly",
-              "$190",
+              "Coming soon",
               "60",
               "120",
               "20"

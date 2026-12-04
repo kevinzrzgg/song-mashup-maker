@@ -8,6 +8,7 @@ const primary = {
   signIn: "Sign in",
   comingSoon: "Checkout opens when payments are connected. Hearing the overlay stays free.",
   seePlans: "See the plans",
+  planLabel: "Plan",
   refunds: "Refunds",
   accountSoon: "Saving a mashup is not open yet. Hear the overlay on the maker page. Nothing is stored until accounts open.",
   signOut: "Sign out",
@@ -75,6 +76,7 @@ const primary = {
   errLength: "This file is over 10 minutes. Choose a shorter MP3 or WAV.",
   errStopped: "Stopped. The pair was not marked complete.",
   errGeneric: "The mix did not finish. Try the pair again.",
+  errMissing: "Choose both songs first: the highlighted well is still empty.",
 
   notConnected: "Saving is not connected yet. The preview mix still plays on this page.",
   contactSending: "Sending.",

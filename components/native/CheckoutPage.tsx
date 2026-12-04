@@ -33,8 +33,7 @@ export function CheckoutPage({ route, content, config }: NativeRouteProps) {
             {content.heroText ? <RichText className="lede" text={content.heroText} /> : null}
           </header>
           <section className="checkout-card">
-            <h2>{chosen.name}</h2>
-            <p className="price"><span className="price-figure">{chosen.price}</span> <span className="price-unit">{chosen.period}</span></p>
+            <h2>{t.planLabel}: {chosen.name}</h2>
             <p className="soon">{t.comingSoon}</p>
             <a className="btn btn-secondary" href="/pricing/">{t.seePlans}</a>
             <p><a href="/refunds/">{t.refunds}</a></p>

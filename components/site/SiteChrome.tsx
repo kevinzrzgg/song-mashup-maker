@@ -39,7 +39,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
         </nav>
         <button
           type="button"
-          className="menu" aria-controls="site-menu"
+          className="menu mobile-nav" aria-controls="site-menu"
           aria-expanded={open}
           aria-label={open ? t.menuClose : t.menuOpen}
           onClick={() => setOpen((value) => !value)}
@@ -75,7 +75,7 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
         ))}
       </div>
       <ContactEmail language={config.language} className="wrap" />
-      {config.footerNote ? <p className="wrap foot-note">{config.footerNote} <a href="https://shipsite.ai" rel="noopener">Made with ShipSite.ai</a></p> : <p className="wrap foot-note"><a href="https://shipsite.ai" rel="noopener">Made with ShipSite.ai</a></p>}
+      {config.footerNote ? <p className="wrap foot-note">{config.footerNote}</p> : null}
     </footer>
   );
 }

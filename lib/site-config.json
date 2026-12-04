@@ -217,7 +217,7 @@
       "path": "/checkout/",
       "contentKey": "checkout",
       "title": "Checkout — Song Mashup Maker",
-      "description": "Pay for Maker or Studio on Song Mashup Maker. The figure you confirm is the price for this period. Cancel later from your account.",
+      "description": "Song Mashup Maker checkout. Paid plans are coming soon; hearing the overlay stays free.",
       "index": false,
       "canonical": "/checkout/",
       "navLabel": "Checkout",

@@ -202,6 +202,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     }
     try {
       const song = await decodeSong(file, context());
+      setMissing(0);
       const slot = { file, song };
       if (which === 1) setSlot1(slot);
       else setSlot2(slot);
@@ -210,6 +211,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     } catch (err) {
       const problem = (err as { problem?: FileProblem }).problem ?? "corrupt";
       const other = which === 1 ? slot2Ref.current : slot1Ref.current;
+      setMissing(which);
       const typeFirst = checkFile(file) === "type" || (other ? checkFile(other.file) === "type" : false);
       setPhase("error");
       track("task_error", { reason: "mix_failed" });
@@ -229,6 +231,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const ready = Boolean(slot1 && slot2);
   const primaryLabel = phase === "working" ? t.workingLabel : ready ? t.hearMix : t.addBoth;
 
+  const [missing, setMissing] = useState<0 | 1 | 2 | 3>(0);
+
   function pointAtEmpty() {
     if (!slot1) file1.current?.click();
     else if (!slot2) file2.current?.click();
@@ -237,8 +241,17 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   async function mix() {
     const fileA = file1.current?.files?.[0] ?? slot1Ref.current?.file;
     const fileB = file2.current?.files?.[0] ?? slot2Ref.current?.file;
+    setMissing(0);
+    setError("");
     if (!fileA || !fileB) {
       const held = fileA ?? fileB;
+      if (!held) {
+        setMissing(3);
+        setError(t.errMissing);
+        setPhase("error");
+        file1.current?.click();
+        return;
+      }
       if (held) {
         const reason = checkFile(held);
         if (reason) {
@@ -254,6 +267,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     }
     const bad = checkFile(fileA) || checkFile(fileB);
     if (bad) {
+      setMissing(((checkFile(fileA) ? 1 : 0) | (checkFile(fileB) ? 2 : 0)) as 0 | 1 | 2 | 3);
       setError(bad === "size" ? t.errSize : t.errType);
       setPhase("error");
       track("task_error", { reason: "mix_failed" });
@@ -339,6 +353,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     } catch (err) {
       if (jobRef.current !== job) return;
       const problem = (err as { problem?: FileProblem }).problem;
+      setMissing(((fileA && !slot1Ref.current?.song ? 1 : 0) | (fileB && !slot2Ref.current?.song ? 2 : 0)) as 0 | 1 | 2 | 3);
       setPhase("error");
       track("task_error", { reason: "mix_failed" });
       const jq = jobMeta.current as { started: number; ms: number; outcome: string; reason: string } | null;
@@ -534,6 +549,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           readyLabel={t.fileReady}
           seconds={slot1?.song ? formatClock(slot1.song.seconds) : ""}
           dragging={drag === 1}
+          missing={Boolean(missing & 1)}
           inputId={`${reactId}-f1`}
           inputRef={file1}
           onPick={(file) => void takeFile(1, file)}
@@ -548,6 +564,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           readyLabel={t.fileReady}
           seconds={slot2?.song ? formatClock(slot2.song.seconds) : ""}
           dragging={drag === 2}
+          missing={Boolean(missing & 2)}
           inputId={`${reactId}-f2`}
           inputRef={file2}
           onPick={(file) => void takeFile(2, file)}
@@ -561,7 +578,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       </button>
       <button
         type="button"
-        className="more"
+        className="more example-btn"
         data-shipsite-example
         onClick={() => void loadExample()}
       >
@@ -612,13 +629,19 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           id="go"
           data-tool-primary=""
           aria-disabled={phase === "working" ? "true" : undefined}
+          aria-busy={phase === "working" ? "true" : undefined}
           onClick={() => void mix()}
         >
           {primaryLabel}
         </button>
       </div>
 
-      {phase === "error" && error ? <p className="err" role="alert" data-tool-output data-state="error">{error}</p> : null}
+      {phase === "error" && error ? (
+        <p className="err" role="alert" data-tool-output data-state="error">
+          <span className="err-mark" aria-hidden="true">!</span>
+          <span>{error}</span>
+        </p>
+      ) : null}
 
       <div className="seed-values" hidden>
         <label className="slider">
@@ -796,7 +819,7 @@ function StackedWave({ peaks, label }: { peaks: number[]; label: string }) {
 }
 
 function Well({
-  title, hint, choose, fileName, readyLabel, seconds, dragging, inputId, inputRef, onPick, onDrag, onDrop,
+  title, hint, choose, fileName, readyLabel, seconds, dragging, missing, inputId, inputRef, onPick, onDrag, onDrop,
 }: {
   title: string;
   hint: string;
@@ -805,6 +828,7 @@ function Well({
   readyLabel: string;
   seconds: string;
   dragging: boolean;
+  missing?: boolean;
   inputId: string;
   inputRef: React.RefObject<HTMLInputElement | null>;
   onPick: (file: File | undefined) => void;
@@ -813,7 +837,8 @@ function Well({
 }) {
   return (
     <div
-      className={dragging ? "drop is-drag" : "drop"}
+      className={dragging ? "drop is-drag" : missing ? "drop missing" : "drop"}
+      aria-invalid={missing ? "true" : undefined}
       onDragOver={(event) => { event.preventDefault(); onDrag(true); }}
       onDragLeave={() => onDrag(false)}
       onDrop={onDrop}
