@@ -240,6 +240,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-11-28"
+    },
+    {
+      "path": "/how-to-make-a-song-mashup/",
+      "contentKey": "how-to-make-a-song-mashup",
+      "role": "guide",
+      "title": "How to Make a Song Mashup: Step-by-Step Guide",
+      "description": "Learn how to make a song mashup from two rights-cleared files: pick the tracks, align tempo, pitch and level, preview the mix, and know when a pair will not fit.",
+      "index": true,
+      "navLabel": "How to make a mashup",
+      "lastModified": "2026-12-04",
+      "canonical": "/how-to-make-a-song-mashup/"
     }
   ],
   "nav": [
@@ -250,6 +261,10 @@
     {
       "label": "Pricing",
       "href": "/pricing/"
+    },
+    {
+      "label": "How to make a mashup",
+      "href": "/how-to-make-a-song-mashup/"
     }
   ],
   "navGroups": [],
@@ -946,6 +961,10 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
+        },
+        {
+          "label": "How to make a mashup",
+          "href": "/how-to-make-a-song-mashup/"
         }
       ]
     },

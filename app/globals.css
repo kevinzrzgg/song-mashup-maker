@@ -316,6 +316,48 @@ select:active { background-color: #0c1826; }
 .page-section { margin: var(--space-section) 0 0; padding: 0; }
 .page-section h2 { margin: 0 0 10px; font-size: var(--h2); }
 .page-section h2.text-title { font-size: var(--title-lg); }
+
+/* Guide pages: one reading measure, the moves as numbered cards. */
+.guide .page-head h1, .guide .page-section h2 { max-width: 24ch; }
+.guide .prose { max-width: 66ch; }
+.guide .page-head .lede { max-width: 66ch; }
+.guide .facts {
+  list-style: none;
+  counter-reset: guide-step;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0 0;
+  padding: 0;
+}
+.guide .facts li {
+  counter-increment: guide-step;
+  position: relative;
+  margin: 0;
+  padding: 16px 18px 16px 58px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 12px);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.guide .facts li + li { margin-top: 0; }
+.guide .facts li::before {
+  content: counter(guide-step, decimal-leading-zero);
+  position: absolute;
+  left: 18px;
+  top: 17px;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.guide .facts li strong { display: block; margin-bottom: 4px; font-size: 17px; }
+.guide .facts li p { margin: 0; }
+@media (max-width: 1000px) {
+  .guide .facts { grid-template-columns: 1fr; }
+}
+.guide .page-cta { margin-top: 20px; }
 .pricing-sections .page-section h2 { font-size: var(--title-lg); line-height: 1.1; }
 .fresh { margin: 8px 0 0; font-size: var(--small); color: var(--ink-quiet); }
 .page-head h1 { font-size: var(--title); }
