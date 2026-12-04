@@ -84,11 +84,11 @@
   "faq": [
     {
       "question": "When does a paid plan start?",
-      "answer": "A paid plan starts when checkout succeeds. A monthly plan bills that day and again each month. A yearly plan bills once that day and again each year. Maker monthly is $1 for the first month, then $9 a month from the second month on."
+      "answer": "A paid plan starts when checkout succeeds. A monthly plan bills that day and again each month. A yearly plan bills once that day and again each year."
     },
     {
       "question": "How do I cancel?",
-      "answer": "Cancel from your [account](/account/) before the next renewal date. Access continues until the end of the period you already paid. Cancelling does not delete a saved mashup by itself. The [refunds page](/refunds/) is where the cancel path is written out."
+      "answer": "Cancel from your account before the next renewal date. Access continues until the end of the period you already paid. Cancelling does not delete a saved mashup by itself. The [refunds page](/refunds/) is where the cancel path is written out."
     },
     {
       "question": "What if a charge looks wrong?",
@@ -120,7 +120,7 @@
             "name": "When does a paid plan start?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A paid plan starts when checkout succeeds. Monthly plans bill that day and again each month. Yearly plans bill once that day and again each year. Maker monthly is $1 for the first month, then $9 a month from the second month on."
+              "text": "A paid plan starts when checkout succeeds. Monthly plans bill that day and again each month. Yearly plans bill once that day and again each year. Each plan's price is on its card above."
             }
           },
           {
