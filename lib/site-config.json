@@ -216,7 +216,7 @@
     {
       "path": "/checkout/",
       "contentKey": "checkout",
-      "title": "Checkout — Song Mashup Maker",
+      "title": "Checkout (coming soon) — Song Mashup Maker",
       "description": "Song Mashup Maker checkout. Paid plans are coming soon; hearing the overlay stays free.",
       "index": false,
       "canonical": "/checkout/",
