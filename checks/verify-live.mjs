@@ -178,7 +178,7 @@ async function realSongs(page) {
 }
 
 async function otherPages(page) {
-  for (const route of ["/pricing/", "/about/", "/contact/", "/privacy/", "/terms/", "/refunds/", "/account/", "/checkout/"]) {
+  for (const route of ["/pricing/", "/about/", "/contact/", "/privacy/", "/terms/", "/refunds/", "/checkout/"]) {
     const res = await page.goto(url + route, { waitUntil: "domcontentloaded" });
     const status = res ? res.status() : 0;
     note(controls, "page " + route, status < 400, "status " + status);

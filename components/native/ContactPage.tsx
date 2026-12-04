@@ -7,6 +7,7 @@ import { SiteFooter, SiteHeader, SkipLink } from "../site/SiteChrome";
 import { uiStringsFor } from "../../lib/ui-strings";
 import { PageSections } from "./page-blocks";
 import { RichText } from "./rich-text";
+import { ContactEmail } from "../site/ContactEmail";
 
 export function ContactPage({ route, content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
@@ -38,6 +39,7 @@ export function ContactPage({ route, content, config }: NativeRouteProps) {
             <h1>{content.h1}</h1>
             {content.heroText ? <RichText className="lede" text={content.heroText} /> : null}
           </header>
+          <div className="contact-direct"><span className="contact-direct-label">{t.contactEmailHint}</span><ContactEmail language={config.language} /></div>
           <form className="contact-form" data-shipsite-contact onSubmit={onSubmit}>
             <label>
               {t.contactEmail}

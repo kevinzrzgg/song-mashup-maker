@@ -78,8 +78,11 @@ const primary = {
 
   notConnected: "Saving is not connected yet. The preview mix still plays on this page.",
   contactSending: "Sending.",
-  contactSent: "Message sent. We will reply by email.",
-  contactFailed: "Message was not sent. Write again.",
+  contactSent: "Your note is saved in the site's message list for the owner. For a faster reply, email the address on this page.",
+  contactEmailHint: "The form files your note in a list the owner reads. For a direct message, email:",
+  emailCopy: "Copy",
+  emailCopied: "Copied",
+  contactFailed: "Your note was not stored. Write again, or email the address on this page.",
   contactNeedMessage: "Write what you expected the mix to do.",
   contactNeedEmail: "Add an email so we can reply.",
   contactEmail: "Email",
