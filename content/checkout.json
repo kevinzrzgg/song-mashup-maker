@@ -1,8 +1,8 @@
 {
-  "title": "Checkout (coming soon) — Song Mashup Maker",
-  "description": "Song Mashup Maker checkout. Paid plans are coming soon; hearing the overlay stays free.",
+  "title": "Checkout — Song Mashup Maker",
+  "description": "Song Mashup Maker checkout. Choose Maker or Studio, monthly or yearly, and pay securely.",
   "h1": "Checkout",
-  "heroText": "Paid plans are not on sale yet. When checkout opens, you confirm the plan and this period’s charge on this screen; card details go to the checkout provider, not to a form on this site.",
+  "heroText": "Choose Maker or Studio on pricing, monthly or yearly, and this screen takes you to the checkout provider. You confirm the plan and this period’s charge there; card details go to the provider, not to a form on this site.",
   "ctas": [
     {
       "label": "Back to pricing",
@@ -13,10 +13,10 @@
   "sections": [
     {
       "id": "what-you-are-buying",
-      "title": "What you will be buying",
-      "body": "When checkout opens, confirm the plan name beside the figure. A different plan is chosen on [pricing](/pricing/), not on this screen.",
+      "title": "What you are buying",
+      "body": "On the provider’s screen, confirm the plan name beside the figure. A different plan is chosen on [pricing](/pricing/).",
       "table": {
-        "caption": "Plans that will be on sale",
+        "caption": "Plans on sale",
         "columns": [
           "Plan",
           "Status",
@@ -28,7 +28,7 @@
           {
             "cells": [
               "Maker, monthly",
-              "Coming soon",
+              "On sale, $9 a month",
               "15",
               "30",
               "6"
@@ -39,7 +39,7 @@
           {
             "cells": [
               "Maker, yearly",
-              "Coming soon",
+              "On sale, $90 a year",
               "15",
               "30",
               "6"
@@ -50,7 +50,7 @@
           {
             "cells": [
               "Studio, monthly",
-              "Coming soon",
+              "On sale, $19 a month",
               "60",
               "120",
               "20"
@@ -61,7 +61,7 @@
           {
             "cells": [
               "Studio, yearly",
-              "Coming soon",
+              "On sale, $190 a year",
               "60",
               "120",
               "20"
@@ -83,7 +83,7 @@
         },
         {
           "title": "Receipt",
-          "body": "The provider emails the receipt. Keep it if you later ask about that charge."
+          "body": "Stripe emails the receipt. Keep it if you later ask about that charge."
         },
         {
           "title": "A mix problem is not a charge",

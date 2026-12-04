@@ -8,10 +8,10 @@ import { PageSections } from "./page-blocks";
 import { RichText } from "./rich-text";
 
 const PLANS: Record<string, { name: string; price: string; period: string }> = {
-  maker: { name: "Maker", price: "$1", period: "first month, then $9 a month" },
-  "maker-yearly": { name: "Maker", price: "$90", period: "a year" },
+  maker: { name: "Maker", price: "$9", period: "a month" },
+  "maker-annual": { name: "Maker", price: "$90", period: "a year" },
   studio: { name: "Studio", price: "$19", period: "a month" },
-  "studio-yearly": { name: "Studio", price: "$190", period: "a year" },
+  "studio-annual": { name: "Studio", price: "$190", period: "a year" },
 };
 
 export function CheckoutPage({ route, content, config }: NativeRouteProps) {
@@ -34,8 +34,8 @@ export function CheckoutPage({ route, content, config }: NativeRouteProps) {
           </header>
           <section className="checkout-card">
             <h2>{t.planLabel}: {chosen.name}</h2>
-            <p className="soon">{t.comingSoon}</p>
-            <a className="btn btn-secondary" href="/pricing/">{t.seePlans}</a>
+            <a className="btn btn-primary" data-shipsite-checkout href={"/api/pay/checkout?plan=" + plan}>{t.buyPlan}</a>
+            <p><a href="/pricing/">{t.seePlans}</a></p>
             <p><a href="/refunds/">{t.refunds}</a></p>
           </section>
           <PageSections sections={content.sections} />
