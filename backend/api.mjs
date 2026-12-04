@@ -7,6 +7,7 @@
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EVENT_NAME = /^[a-z][a-z0-9_]{0,63}$/;
 const SESSION_DAYS = 30;
+const OWNER_CONTACT_MAILBOX = "kevinzrzgg@gmail.com";
 const PLANS = {
   free: {
     id: "free",
@@ -370,6 +371,20 @@ export async function handleApi(request, env) {
     if (!stored.ok) {
       console.error("contact_failed", stored.detail);
       return err(503, "contact_unavailable", "The message was not stored. Try again.");
+    }
+    if (env.CONTACT_MAIL) {
+      const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      const mail = {
+        from: "hello@song-mashup-maker.com",
+        to: [{ name: "Song Mashup Maker", email: OWNER_CONTACT_MAILBOX }],
+        subject: `New message from ${from} - Song Mashup Maker`,
+        html: `<p><b>From:</b> ${esc(name || "(no name)")} &lt;${esc(email)}&gt;</p><p><b>Page:</b> ${esc(from)}</p><p><b>Message:</b></p><p style="white-space:pre-wrap">${esc(message)}</p><p>Message id: ${id}</p>`,
+      };
+      try {
+        await env.CONTACT_MAIL.send(mail);
+      } catch (e) {
+        console.error("contact_mail_failed", String(e));
+      }
     }
     return json({ ok: true, stored: true, id });
   }

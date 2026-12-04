@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
+import { ContactEmail } from "./ContactEmail";
 import { uiStringsFor, type UiStrings } from "../../lib/ui-strings";
 import { trackPageView } from "@/lib/track";
 
@@ -38,7 +39,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
         </nav>
         <button
           type="button"
-          className="menu" aria-controls="site-menu"
+          className="menu mobile-nav" aria-controls="site-menu"
           aria-expanded={open}
           aria-label={open ? t.menuClose : t.menuOpen}
           onClick={() => setOpen((value) => !value)}
@@ -57,7 +58,6 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
     </header>
   );
 }
-
 export function SiteFooter({ config }: { config: SiteConfig }) {
   const groups = config.footerGroups ?? [];
   return (
@@ -74,7 +74,8 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
           </div>
         ))}
       </div>
-      {config.footerNote ? <p className="wrap foot-note">{config.footerNote} <a href="https://shipsite.ai" rel="noopener">Made with ShipSite.ai</a></p> : <p className="wrap foot-note"><a href="https://shipsite.ai" rel="noopener">Made with ShipSite.ai</a></p>}
+      <ContactEmail language={config.language} className="wrap" />
+      {config.footerNote ? <p className="wrap foot-note">{config.footerNote}</p> : null}
     </footer>
   );
 }
