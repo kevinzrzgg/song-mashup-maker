@@ -1,0 +1,93 @@
+{
+  "title": "How to Make a Song Mashup: Step-by-Step Guide",
+  "description": "Learn how to make a song mashup from two rights-cleared files: pick the tracks, align tempo, pitch and level, preview the mix, and know when a pair will not fit.",
+  "h1": "How to make a song mashup",
+  "heroText": "A song mashup overlays two rights-cleared audio files so they play together at the same time. Here you can do it in your browser on the first screen, with no mixer, no download and no sign-in. Load your two files, nudge them until they sit well together, and hear the mix straight away. If the pair will not fit, the tool says so instead of handing you a broken result.",
+  "ctas": [
+    {
+      "label": "Try the overlay on the home page",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "pick-your-tracks",
+      "title": "Pick your two tracks",
+      "body": "Start with two audio files you have the right to use: your own recordings, licensed material, or commercially adaptable samples with their credit. Before you load anything, decide which track leads and which sits underneath. The lead is the one you want to hear in front; the underlay fills the space around it. That decision saves you adjusting levels later. When you load your files, the audio stays on your device: decoding and the overlay run in your browser, and nothing is uploaded to a server. Pick two tracks of a similar mood first; wildly different genres can work, but a first mashup is easier when the two already feel related."
+    },
+    {
+      "id": "align-them",
+      "title": "Align them in the tool",
+      "body": "The alignment is manual, by design: you make the calls, the tool plays the result. Work through the same four moves each time.",
+      "items": [
+        {
+          "title": "Load both files",
+          "body": "Drop the lead and the underlay into the two slots on the home page. Both decode in your browser, and the overlay is ready to preview on the first screen."
+        },
+        {
+          "title": "Nudge the tempo",
+          "body": "Shift the tempo of one track toward the other until the beats stop drifting apart. Small moves beat large ones: listen to a few bars after each change."
+        },
+        {
+          "title": "Set the pitch",
+          "body": "Bring the two tracks into a compatible key so the notes agree rather than clash. Nudge pitch only as far as the voice or instrument still sounds natural."
+        },
+        {
+          "title": "Balance the level",
+          "body": "Raise the lead and lower the underlay until the front track sits clearly on top. If you cannot hear the underlay at all, bring it back up a little."
+        },
+        {
+          "title": "Preview and redo",
+          "body": "Press play and hear the mix. Replay it as often as you like, and redo the same mix with new settings until it sounds right. Nothing is final until you are happy."
+        }
+      ]
+    },
+    {
+      "id": "when-it-fails",
+      "title": "When a pair will not fit",
+      "body": "Some pairs simply do not work, and this tool tells you instead of delivering a broken mix. When the overlay cannot sit together, it stops and states the mismatch reason on screen, so you know what went wrong rather than guessing. Read the reason, then decide: if it points at tempo, nudge one track's tempo closer to the other. If it points at pitch, move the key until the notes agree. If it points at level, rebalance the lead and the underlay. When you have tried the alignment the reason names and the pair still will not fit, the honest answer is that these two tracks do not work together. Pick a different partner for your lead and run the same steps again. A stopped mix costs you nothing: the free overlay stays open for the next pair."
+    },
+    {
+      "id": "what-this-version-does-not-do",
+      "title": "What this version does not do",
+      "body": "Be clear on the edges. This version makes no automatic stem split, so your two files play as whole tracks, not as separated vocals and instruments. There is no AI rewrite: nothing is generated or rearranged, the mashup is your two files, overlaid. There is no catalog song pick: you bring your own audio, and the tool never pulls from a streaming service. The free tier completes the overlay with a friendly wait and no speed promise; plans for saving and exporting a mix are on the [pricing page](/pricing/)."
+    },
+    {
+      "id": "rights",
+      "title": "A note on rights",
+      "body": "Only upload audio you are allowed to use. If a sample is included, it comes from commercially adaptable libraries, and the site gives a short credit for each one, so you know its source before you mix with it. Rights are the baseline for every mashup made here."
+    },
+    {
+      "id": "start-now",
+      "title": "Start with your own two files",
+      "body": "You have the steps. Open the free overlay on the [home page](/) and try them with your own two rights-cleared files: load, align, preview, replay."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do I need an account to make a mashup?",
+      "answer": "No. The overlay runs in your browser with no sign-in. Load two files and preview the mix straight away; a paid plan is only for saving and exporting, as described on the [pricing page](/pricing/)."
+    },
+    {
+      "question": "Which track should be the lead?",
+      "answer": "The lead is the track you want to hear in front; the underlay sits underneath it. Choose before you load, and set the level so the lead clearly sits on top."
+    },
+    {
+      "question": "Why did the tool stop my mix?",
+      "answer": "The tool stops and states the mismatch reason when two files will not fit together, instead of delivering a broken mix. The reason tells you whether to change the tempo, the pitch or the level, or to accept that the pair does not work."
+    },
+    {
+      "question": "What should I try first if the beats drift apart?",
+      "answer": "Nudge the tempo of one track toward the other, a little at a time, and listen to a few bars after each change before moving on to pitch and level."
+    },
+    {
+      "question": "Can the tool split vocals from instruments?",
+      "answer": "No. This version makes no automatic stem split; your files play as whole tracks. Later cloud separation is what the paid plans are for, as listed on the [pricing page](/pricing/)."
+    },
+    {
+      "question": "Where do I start?",
+      "answer": "Open the free overlay on the [home page](/) with two rights-cleared files ready, and follow the steps on this page."
+    }
+  ]
+}

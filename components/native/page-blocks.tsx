@@ -84,12 +84,14 @@ export function PageFaq({ faq }: { faq: PageContent["faq"] }) {
 export function PageShell({
   content,
   children,
+  layout,
 }: {
   content: PageContent;
   children?: ReactNode;
+  layout?: "guide";
 }) {
   return (
-    <article className="page">
+    <article className={layout === "guide" ? "page guide" : "page"}>
       <header className="page-head">
         <h1>{content.h1}</h1>
         {content.heroText ? <RichText className="lede" text={content.heroText} /> : null}
