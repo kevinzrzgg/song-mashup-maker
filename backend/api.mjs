@@ -600,10 +600,13 @@ export async function handleApi(request, env) {
     const key = stripeKey(env);
     let priceId = env[PRICE_VAR_OF_TIER[plan]];
     if (!key) return err(503, "payments_not_connected", "Checkout is not connected yet.");
+    const sameProject = (id) => { const norm = (x) => String(x || "").replace(/-/g, "_"); return !env.SHIPSITE_PROJECT_ID || norm(id) === norm(env.SHIPSITE_PROJECT_ID); };
     if (!priceId) {
       // No id recorded for this environment: the tier's own tagged price on the account.
-      const found = await stripe(env, "GET", "/prices?active=true&limit=100&expand[data][product]&metadata[shipsite_tier_id]=" + encodeURIComponent(plan));
-      priceId = !found || found.error ? "" : (found.data || []).find((p) => p.currency === "usd" && p.unit_amount > 0 &&(p.recurring || plan.endsWith("-annual")) && (p.metadata.shipsite_project_id || "") === (env.SHIPSITE_PROJECT_ID || ""))?.id || "";
+      // Stripe's Search API is the one that filters by metadata; a list with a metadata query is not filtered.
+      const annual = plan.endsWith("-annual");
+      const found = await stripe(env, "GET", "/prices/search?query=" + encodeURIComponent(`metadata['shipsite_tier_id']:'${plan}'`) + "&active=true&limit=100");
+      priceId = !found || found.error ? "" : (found.data || []).find((p) => p.currency === "usd" && p.unit_amount > 0 && p.recurring?.interval === (annual ? "year" : "month") && sameProject(p.metadata?.shipsite_project_id))?.id || "";
     }
     if (!priceId) return err(503, "payments_not_connected", "Checkout is not connected yet.");
     let who = await sessionFrom(request, env);
@@ -615,6 +618,8 @@ export async function handleApi(request, env) {
     ];
     const meta = { shipsite_project_id: env.SHIPSITE_PROJECT_ID || "", shipsite_tier_id: plan, shipsite_plan: plan };
     for (const [name, value] of funnel) if (value) meta[`shipsite_${name}`] = value;
+    // Stripe takes metadata as key-value fields, not one JSON string (the 502 on preview).
+    const metaFields = (prefix) => Object.fromEntries(Object.entries(meta).map(([k, v]) => [`${prefix}${k}`, v]));
     const customer = await env.DB.prepare("SELECT customer_id FROM shipsite_subscriptions WHERE user_id = ? AND customer_id IS NOT NULL ORDER BY updated_at DESC LIMIT 1").bind(who.sub).first();
     const sessionOut = await stripe(env, "POST", "/checkout/sessions", {
       mode: "subscription",
@@ -622,8 +627,8 @@ export async function handleApi(request, env) {
       "line_items[0][quantity]": "1",
       ...(customer?.customer_id ? { customer: customer.customer_id } : { customer_email: who.email }),
       client_reference_id: who.sub,
-      metadata: JSON.stringify(meta),
-      "subscription_data[metadata]": JSON.stringify(meta),
+      ...metaFields("metadata["),
+      ...metaFields("subscription_data[metadata]["),
       success_url: `${originOf(request, env)}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${originOf(request, env)}/pricing/`,
     });
@@ -640,7 +645,7 @@ export async function handleApi(request, env) {
     if (!checkoutSession) return new Response(null, { status: 302, headers: { location: "/account/?checkout=cancelled", "cache-control": "no-store" } });
     const out = await stripe(env, "GET", `/checkout/sessions/${encodeURIComponent(checkoutSession)}?expand[]=subscription`);
     if (out && !out.error && out.payment_status === "paid") {
-      const tier = out.metadata?.shipsite_tier_id || TIER_OF_PRICE_VAR_BY_PRICE[out.price?.id];
+      const tier = out.metadata?.shipsite_tier_id || TIER_OF_PRICE_VAR[Object.entries(envPriceIds(env)).find(([, id]) => id === out.price?.id)?.[0]];
       const userSub = out.client_reference_id;
       const periodEnd = out.subscription?.current_period_end || null;
       const amount = out.amount_total != null ? out.amount_total / 100 : null;
