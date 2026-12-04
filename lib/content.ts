@@ -71,6 +71,8 @@ export type PageContent = {
   eyebrow?: string;
   h1: string;
   heroText: string;
+  /** The day the copy was last reviewed; rendered as the page's visible date. */
+  updatedAt?: string;
   ctas: PageCta[];
   sections: PageSection[];
   faq?: { question: string; answer: string }[];

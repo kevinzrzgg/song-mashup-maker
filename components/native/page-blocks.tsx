@@ -95,6 +95,9 @@ export function PageShell({
       <header className="page-head">
         <h1>{content.h1}</h1>
         {content.heroText ? <RichText className="lede" text={content.heroText} /> : null}
+        {content.updatedAt ? (
+          <p className="page-updated">Updated <time dateTime={content.updatedAt}>{content.updatedAt}</time>.</p>
+        ) : null}
         {content.ctas && content.ctas.length > 0 ? (
           <p className="page-cta">
             {content.ctas.map((cta) => (
