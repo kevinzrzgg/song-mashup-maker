@@ -83,7 +83,10 @@ export async function decodeSong(file: File, context: BaseAudioContext): Promise
   let buffer: AudioBuffer;
   try {
     const bytes = await file.arrayBuffer();
-    buffer = await context.decodeAudioData(bytes.slice(0));
+    buffer = await Promise.race([
+      context.decodeAudioData(bytes.slice(0)),
+      new Promise<never>((_, reject) => window.setTimeout(() => reject(new Error("decode-timeout")), 45000)),
+    ]);
   } catch {
     throw Object.assign(new Error("corrupt"), { problem: "corrupt" as FileProblem });
   }

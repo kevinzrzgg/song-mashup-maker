@@ -28,9 +28,31 @@ const DEFAULTS = { mode: "overlay" as MixMode, lead: "f1" as LeadId, level: 80, 
 const PITCH_MIN = -1200;
 const PITCH_MAX = 1200;
 import { track } from "@/lib/track";
-const EXAMPLE_CREDIT = "Somewhere Sunny and Basic Implosion by Kevin MacLeod (incompetech.com), licensed under CC BY 3.0, via Wikimedia Commons.";
-const EXAMPLE_ONE = "/examples/somewhere-sunny.mp3";
-const EXAMPLE_TWO = "/examples/basic-implosion.mp3";
+const MACLEOD = (titles: string) =>
+  `“${titles}” by Kevin MacLeod (incompetech.com), licensed under CC BY 3.0, via Wikimedia Commons`;
+const EXAMPLE_PAIRS = [
+  {
+    id: "somewhere-basic",
+    title: "Somewhere Sunny + Basic Implosion",
+    credit: MACLEOD("Somewhere Sunny” and “Basic Implosion"),
+    a: { url: "/examples/somewhere-sunny.mp3", file: "somewhere-sunny.mp3" },
+    b: { url: "/examples/basic-implosion.mp3", file: "basic-implosion.mp3" },
+  },
+  {
+    id: "sneaky-whiskey",
+    title: "Sneaky Snitch + Whiskey on the Mississippi",
+    credit: MACLEOD("Sneaky Snitch” and “Whiskey on the Mississippi"),
+    a: { url: "/examples/sneaky-snitch.mp3", file: "sneaky-snitch.mp3" },
+    b: { url: "/examples/whiskey-mississippi.mp3", file: "whiskey-mississippi.mp3" },
+  },
+  {
+    id: "bit-echoes",
+    title: "Bit Shift + Echoes of Time",
+    credit: MACLEOD("Bit Shift” and “Echoes of Time"),
+    a: { url: "/examples/bit-shift.mp3", file: "bit-shift.mp3" },
+    b: { url: "/examples/echoes-of-time.mp3", file: "echoes-of-time.mp3" },
+  },
+];
 
 export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const reactId = useId();
@@ -67,6 +89,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const [liveSpeed, setLiveSpeed] = useState(DEFAULTS.speed);
   const [livePitch, setLivePitch] = useState(DEFAULTS.pitch);
   const [credit, setCredit] = useState("");
+  const [badField, setBadField] = useState<{ id: string; message: string } | null>(null);
   const [names, setNames] = useState({ first: "", second: "" });
 
   const file1 = useRef<HTMLInputElement>(null);
@@ -83,6 +106,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const autoPlayRef = useRef(false);
   const detuneRef = useRef<AudioBufferSourceNode | null>(null);
   const jobRef = useRef(0);
+  // Files loadExample() put in the inputs itself: decoded there once, the change watcher must not decode them again.
+  const ownFiles = useRef(new Set<string>());
   const jobMeta = useRef<{ started: number; ms: number; reported: boolean; outcome: string; reason: string; dur: number } | null>(null);
   const jobNext = (next: "play" | "download" | "adjust" | "retry" | "another" | "leave") => {
     const j = jobMeta.current;
@@ -121,24 +146,28 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     input.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
-  async function loadExample() {
+  async function loadExample(which = 0) {
+    const pair = EXAMPLE_PAIRS[which] ?? EXAMPLE_PAIRS[0];
     setError("");
+    setBadField(null);
     setPhase("working");
     setStage(t.stageDecode);
     setProgress(12);
     try {
       const [first, second] = await Promise.all([
-        fetch(EXAMPLE_ONE).then((response) => {
+        fetch(pair.a.url).then((response) => {
           if (!response.ok) throw new Error("example");
           return response.blob();
         }),
-        fetch(EXAMPLE_TWO).then((response) => {
+        fetch(pair.b.url).then((response) => {
           if (!response.ok) throw new Error("example");
           return response.blob();
         }),
       ]);
-      const fileA = new File([first], "Somewhere Sunny.mp3", { type: "audio/mpeg" });
-      const fileB = new File([second], "Basic Implosion.mp3", { type: "audio/mpeg" });
+      const fileA = new File([first], pair.a.file, { type: "audio/mpeg" });
+      const fileB = new File([second], pair.b.file, { type: "audio/mpeg" });
+      ownFiles.current.add(fileA.name + ':' + fileA.size);
+      ownFiles.current.add(fileB.name + ':' + fileB.size);
       assignPickedFile(file1.current, fileA);
       assignPickedFile(file2.current, fileB);
       const [songA, songB] = await Promise.all([decodeSong(fileA, context()), decodeSong(fileB, context())]);
@@ -146,7 +175,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setSlot2({ file: fileB, song: songB });
       slot1Ref.current = { file: fileA, song: songA };
       slot2Ref.current = { file: fileB, song: songB };
-      setCredit(EXAMPLE_CREDIT);
+      setCredit(pair.credit);
       setPhase("idle");
       setProgress(100);
       setPhase((current) => (current === "error" ? current : "idle"));
@@ -169,6 +198,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         const file = input.files?.[0] ?? null;
         if (same(file, last)) return;
         last = file;
+        if (file && ownFiles.current.delete(file.name + ':' + file.size)) return;
         applyFile(which, file ?? undefined);
       };
       input.addEventListener("change", read);
@@ -243,6 +273,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     const fileB = file2.current?.files?.[0] ?? slot2Ref.current?.file;
     setMissing(0);
     setError("");
+    // A hand-typed setting that does not read as a number is reported first,
+    // before anything else happens, so the press never looks ignored.
+    if (!checkNumberFields()) return;
     if (!fileA || !fileB) {
       const held = fileA ?? fileB;
       if (!held) {
@@ -282,7 +315,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     const modeNow = (modeRef.current?.value as MixMode) || mode;
     const leadNow = (fwdRef.current?.value as LeadId) || lead;
     const levelNow = Number(levelRef.current?.value ?? level);
-    const speedRaw = Number(speedRef.current?.value ?? speed);
+    const speedRaw = Number(speed);
     // The field stores a playback rate. A hand-typed percent over 3 is still a percent.
     const speedNow = speedRaw > 3 ? speedRaw / 100 : speedRaw > 0 ? speedRaw : 1;
     const pitchNow = Number(pitchRef.current?.value ?? pitch);
@@ -361,6 +394,30 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setError(problem ? problemText(problem) : t.errGeneric);
       setResult(null);
     }
+  }
+
+  // A typed value that is empty or not a number (e.g. "1 | 5") stops the run:
+  // the field is named, highlighted and focused, and nothing is submitted.
+  function checkNumberFields(): boolean {
+    const root = speedRef.current?.closest("form") ?? document;
+    const fields = Array.from(root.querySelectorAll<HTMLInputElement>("input.rate-field"));
+    for (const field of fields) {
+      const raw = field.value.trim();
+      const number = Number(raw);
+      const min = Number(field.dataset.min);
+      const max = Number(field.dataset.max);
+      const bad = raw === "" || !Number.isFinite(number) || number < min || number > max;
+      if (!bad) continue;
+      const name = (field as HTMLInputElement & { labels?: RadioNodeList }).labels?.[0]?.textContent ?? "";
+      const label = (field.getAttribute("aria-label") ?? "").trim() || name;
+      setBadField({ id: field.dataset.fieldName ?? field.id, message: formatMessage(t.badNumber, { min, max, value: raw }) });
+      setMore(true);
+      window.setTimeout(() => field.focus(), 0);
+      track("task_error", { reason: "invalid_number", field: label });
+      return false;
+    }
+    setBadField(null);
+    return true;
   }
 
   useEffect(() => {
@@ -576,19 +633,27 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       <button type="button" className="more" data-more-toggle aria-expanded={more} onClick={() => setMore((open) => !open)}>
         {more ? t.hideOptions : t.moreOptions}
       </button>
-      <button
-        type="button"
-        className="more example-btn"
-        data-shipsite-example
-        onClick={() => void loadExample()}
-      >
-        {t.loadExample}
-      </button>
-      <p className="example-credit" data-shipsite-example-credit={EXAMPLE_CREDIT}>
-        Example songs: “Somewhere Sunny” and “Basic Implosion” by Kevin MacLeod (incompetech.com), licensed under{" "}
-        <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener license">CC BY 3.0</a>
-        {" "}— source: <a href="https://incompetech.com/" target="_blank" rel="noopener">incompetech.com</a>.
-      </p>
+      <div className="examples">
+        {EXAMPLE_PAIRS.map((pair, index) => (
+          <button
+            key={pair.id}
+            type="button"
+            className={index === 0 ? "more example-btn" : "example-link"}
+            data-shipsite-example={pair.id}
+            onClick={() => void loadExample(index)}
+          >
+            {index === 0 ? t.loadExample : formatMessage(t.loadExampleNamed, { title: pair.title })}
+          </button>
+        ))}
+        <ul className="example-credits" data-shipsite-example-credit={EXAMPLE_PAIRS[0].credit}>
+          {EXAMPLE_PAIRS.map((pair) => (
+            <li key={pair.id}>{pair.credit} — source:{" "}
+              <a href="https://incompetech.com/" target="_blank" rel="noopener">incompetech.com</a>;{" "}
+              <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener license">CC BY 3.0</a>.
+            </li>
+          ))}
+        </ul>
+      </div>
       <div className={more ? "options open" : "options"} data-options>
         <p className="hint" hidden={!more}>{t.tempoNote}</p>
         <label className="field" htmlFor={`${reactId}-mode`} hidden={!more}>
@@ -616,6 +681,27 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             <option value="f1">{t.louderFirst}</option>
             <option value="f2">{t.louderSecond}</option>
           </select>
+        </label>
+        <label className="field" htmlFor={`${reactId}-speed`} hidden={!more}>
+          {t.tempo}
+          <span ref={speedRef}>
+            <RateBox
+              min={0.5}
+              max={2}
+              step={0.01}
+              value={speed}
+              label={t.tempo}
+              fieldId="speed"
+              errorId={`${reactId}-speed-error`}
+              invalid={badField?.id === "speed"}
+              onChange={(value) => onSpeed(value)}
+            />
+          </span>
+          {badField?.id === "speed" ? (
+            <span className="field-error" role="alert" id={`${reactId}-speed-error`} data-shipsite-field-error="speed">
+              {badField.message}
+            </span>
+          ) : null}
         </label>
         <button type="button" data-swap onClick={() => setLead((current) => (current === "f1" ? "f2" : "f1"))}>
           {t.swap}
@@ -649,25 +735,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           <input ref={levelRef} type="range" min={0} max={100} defaultValue={DEFAULTS.level} aria-label={t.level} data-tool-input="level" />
           <output>{DEFAULTS.level}</output>
         </label>
-        <label className="slider">
-          {t.tempo}
-          <input
-            ref={speedRef}
-            className="rate-field"
-            type="number"
-            min={0.5}
-            max={2}
-            step={0.01}
-            defaultValue={1}
-            aria-label={t.tempo}
-            data-tool-input="speed"
-            onChange={(event) => {
-              const raw = Number(event.target.value);
-              onSpeed(raw > 3 ? raw / 100 : raw);
-            }}
-          />
-          <output>{tempoShown}</output>
-        </label>
+        <output>{tempoShown}</output>
         <label className="slider">
           {t.pitch}
           <input ref={pitchRef} type="range" min={PITCH_MIN} max={PITCH_MAX} step={1} defaultValue={0} aria-label={t.pitch} data-tool-input="pitch" />
@@ -770,13 +838,13 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             </label>
           </div>
           <div className="row sliders">
-            <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} />
-            <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} />
-            <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} />
+            <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} invalid={badField?.id === "speed"} message={badField?.message} />
+            <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} invalid={badField?.id === "pitch"} message={badField?.message} />
+            <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} invalid={badField?.id === "level"} message={badField?.message} />
           </div>
           <div className="row sliders">
-            <Slider inputId="offset1" label={t.startFirst} min={0} max={Math.max(1, Math.floor(slot1?.song?.seconds ?? 1))} value={offset1} display={`${offset1}`} unit={t.seconds} onChange={setOffset1} />
-            <Slider inputId="offset2" label={t.startSecond} min={0} max={Math.max(1, Math.floor(slot2?.song?.seconds ?? 1))} value={offset2} display={`${offset2}`} unit={t.seconds} onChange={setOffset2} />
+            <Slider inputId="offset1" label={t.startFirst} min={0} max={Math.max(1, Math.floor(slot1?.song?.seconds ?? 1))} value={offset1} display={`${offset1}`} unit={t.seconds} onChange={setOffset1} invalid={badField?.id === "offset1"} message={badField?.message} />
+            <Slider inputId="offset2" label={t.startSecond} min={0} max={Math.max(1, Math.floor(slot2?.song?.seconds ?? 1))} value={offset2} display={`${offset2}`} unit={t.seconds} onChange={setOffset2} invalid={badField?.id === "offset2"} message={badField?.message} />
           </div>
           <p className="hint">{t.tempoNote} {t.pitchNote}</p>
           <div className="row">
@@ -844,7 +912,7 @@ function Well({
       onDrop={onDrop}
     >
       <strong>{title}</strong>
-      <p className="hint">{fileName ? `${readyLabel}. ${fileName}${seconds ? ` · ${seconds}` : ""}` : hint}</p>
+      <p className={fileName ? "hint loaded" : "hint"}>{fileName ? `${readyLabel}. ${fileName}${seconds ? ` · ${seconds}` : ""}` : hint}</p>
       <input
         ref={inputRef}
         id={inputId}
@@ -860,7 +928,7 @@ function Well({
 }
 
 function Slider({
-  inputId, label, min, max, step, value, display, unit, onChange,
+  inputId, label, min, max, step, value, display, unit, invalid, message, onChange,
 }: {
   inputId?: string;
   label: string;
@@ -870,9 +938,12 @@ function Slider({
   value: number;
   display: string;
   unit?: string;
+  invalid?: boolean;
+  message?: string;
   onChange: (value: number) => void;
 }) {
   const id = useId();
+  const errorId = `${id}-error`;
   return (
     <label className="slider" htmlFor={id}>
       {label}
@@ -888,19 +959,64 @@ function Slider({
       />
       <output>{display}{unit ? ` ${unit}` : ""}</output>
       {inputId ? (
-        <input
-          className="rate-field"
-          type="number"
+        <RateBox
           min={min}
           max={max}
           step={step ?? 1}
           value={value}
-          aria-label={label}
-          data-tool-input={inputId}
-          onChange={(event) => onChange(Number(event.target.value))}
+          label={label}
+          invalid={invalid}
+          errorId={errorId}
+          fieldId={inputId}
+          onChange={onChange}
         />
       ) : null}
+      {invalid && message ? (
+        <span className="field-error" id={errorId} role="alert" data-shipsite-field-error={inputId}>
+          {message}
+        </span>
+      ) : null}
     </label>
+  );
+}
+
+// The number box beside a slider is a text field on purpose: a browser's number
+// box drops the characters of a mistyped value such as "1 | 5" before the page
+// can see it, and the submit then ran with no word to the visitor. Here the
+// typed text stays, a clean number moves the slider at once, and anything else
+// is caught by the form's own check on submit.
+function RateBox({ min, max, step, value, label, invalid, errorId, fieldId, onChange }: {
+  min: number; max: number; step: number; value: number; label: string;
+  invalid?: boolean; errorId: string; fieldId: string; onChange: (value: number) => void;
+}) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => { setText(String(value)); }, [value]);
+  return (
+    <input
+      className="rate-field"
+      type="text"
+      inputMode="decimal"
+      autoComplete="off"
+      aria-label={label}
+      aria-invalid={invalid ? true : undefined}
+      aria-describedby={invalid ? errorId : undefined}
+      data-tool-input={fieldId}
+      data-field-name={fieldId}
+      data-min={min}
+      data-max={max}
+      data-step={step}
+      value={text}
+      onChange={(event) => {
+        const raw = event.target.value;
+        setText(raw);
+        const number = Number(raw.trim());
+        // A clean number moves the slider now; a half-typed one ("1.") that still
+        // reads as the slider's own value is left alone so the dot is not eaten.
+        if (raw.trim() !== "" && Number.isFinite(number) && number >= min && number <= max && number !== value) {
+          onChange(number);
+        }
+      }}
+    />
   );
 }
 

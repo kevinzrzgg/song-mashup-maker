@@ -100,7 +100,9 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                   <ul>
                     {tier.points.map((point) => <li key={point}>{point}</li>)}
                   </ul>
-                  {tier.paid ? (
+                  {tier.paid && !config.publicSalesAllowed ? (
+                    <span className="btn btn-secondary" data-shipsite-coming-soon>Coming soon</span>
+                  ) : tier.paid ? (
                     [
                       { product: tier.id, href: tier.href, on: !(yearly && tier.annualHref) },
                       ...(tier.annualHref ? [{ product: tier.id + "-annual", href: tier.annualHref, on: yearly }] : []),
@@ -122,7 +124,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
               );
             })}
           </div>
-          <p className="trust">What a charge can return is on the <a href="/refunds/">refunds page</a>. Already subscribed? <a data-shipsite-billing-portal href="/api/pay/portal">Manage or cancel your plan</a>.</p>
+          <p className="trust">What a charge can return is on the <a href="/refunds/">refunds page</a>. Already subscribed? {config.publicSalesAllowed ? <a data-shipsite-billing-portal href="/api/pay/portal">Manage or cancel your plan</a> : null}.</p>
           <div className="pricing-sections">
             <PageSections sections={planSections} />
             <PageFaq faq={content.faq} />

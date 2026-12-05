@@ -1,0 +1,141 @@
+{
+  "title": "Song Mashup Maker vs Lacuna: Which Mashup Tool Fits You",
+  "description": "An honest comparison of Song Mashup Maker and Lacuna's Mashup Maker: what each does with two songs, the inputs, sign-in, price and export, and who each fits.",
+  "updatedAt": "2026-12-05",
+  "h1": "Song Mashup Maker vs Lacuna",
+  "heroText": "Both tools take two songs and make them play together. They differ in how much they change the recordings, what they charge and how much control you keep. This page states only what each site publishes about itself, with the sources linked, and leaves out anything we could not read there.",
+  "ctas": [
+    {
+      "label": "Try the free overlay on the home page",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See the plans",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "comparison",
+      "title": "The two tools side by side",
+      "body": "Song Mashup Maker is described by [its own home page](/) and [pricing page](/pricing/). Lacuna is described by its [Mashup Maker page](https://www.lacuna.fm/mashup-maker) and [pricing page](https://www.lacuna.fm/pricing), both read on 5 December 2026.",
+      "table": {
+        "caption": "Song Mashup Maker and Lacuna Mashup Maker compared",
+        "columns": [
+          "",
+          "Song Mashup Maker",
+          "Lacuna Mashup Maker"
+        ],
+        "lastCheckedAt": "2026-12-05",
+        "rows": [
+          {
+            "cells": [
+              "What it does",
+              "Overlays both songs whole; you set tempo, pitch and level by hand",
+              "Separates the vocal from one track and the backing from the other with AI, then lines them up automatically"
+            ],
+            "sourceUrl": "https://www.lacuna.fm/mashup-maker"
+          },
+          {
+            "cells": [
+              "Inputs",
+              "Two local MP3 or WAV files, up to 50 MB and 10 minutes each",
+              "MP3, WAV, FLAC or M4A up to 50 MB and 10 min, songs generated on Lacuna, or a split already run there"
+            ],
+            "sourceUrl": "https://www.lacuna.fm/mashup-maker"
+          },
+          {
+            "cells": [
+              "Fit check",
+              "Warns when the pair is too far apart to sound right",
+              "Checks the tempo gap, key distance and steady beat before rendering and refunds the credits if it refuses"
+            ],
+            "sourceUrl": "https://www.lacuna.fm/mashup-maker"
+          },
+          {
+            "cells": [
+              "Sign-in",
+              "Not needed to hear the overlay; an account only for a plan",
+              "A Lacuna account and credits"
+            ],
+            "sourceUrl": "https://www.lacuna.fm/pricing"
+          },
+          {
+            "cells": [
+              "Price",
+              "Overlay free; plans on the pricing page",
+              "60 credits per mashup; Free plan gives 120 credits a month; paid Basic is $9.50 a month billed yearly at $114"
+            ],
+            "sourceUrl": "https://www.lacuna.fm/pricing"
+          },
+          {
+            "cells": [
+              "Export",
+              "WAV export on a paid plan",
+              "A 320 kbps download with no watermark; audio downloads need a subscription"
+            ],
+            "sourceUrl": "https://www.lacuna.fm/mashup-maker"
+          }
+        ]
+      }
+    },
+    {
+      "id": "how-they-differ",
+      "title": "What really differs",
+      "body": "The table is the summary. Three differences decide which tool suits you.",
+      "items": [
+        {
+          "title": "Hands on, or hands off",
+          "body": "Lacuna states that its alignment is automatic and that none of it is exposed as knobs: you choose which track sings, then adjust level and a timing nudge. Song Mashup Maker leaves tempo, pitch and level to you, so a mix takes longer and is yours to tune."
+        },
+        {
+          "title": "Whole songs, or separated parts",
+          "body": "Lacuna separates the vocal from one track and the backing from the other before blending. Song Mashup Maker overlays both recordings whole, with no separation step, so both run from first bar to last."
+        },
+        {
+          "title": "Credits, or a plan",
+          "body": "Lacuna charges 60 credits per mashup, and its pricing page says audio downloads require a subscription. Song Mashup Maker's overlay is free with no sign-in; a plan is for keeping and exporting a mix."
+        }
+      ]
+    },
+    {
+      "id": "who-each-fits",
+      "title": "Who each tool fits",
+      "body": "Neither tool is better for everyone. Here is the honest split.",
+      "items": [
+        {
+          "title": "Song Mashup Maker fits you if",
+          "body": "You want to hear two rights-cleared files together now, with no account, and you are happy to move tempo, pitch and level by ear until it sounds right."
+        },
+        {
+          "title": "Lacuna fits you if",
+          "body": "You want the vocal lifted off one song and laid over another automatically, you already use Lacuna's other tools, and paying credits per mashup suits you."
+        }
+      ]
+    },
+    {
+      "id": "learn-more",
+      "title": "Learn more",
+      "body": "New to the idea? Read [what a song mashup is](/what-is-a-song-mashup/). Ready to try: the [home page](/) has the free overlay, the [step-by-step guide](/how-to-make-a-song-mashup/) walks through it, and the [pricing page](/pricing/) shows what a plan adds."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is Song Mashup Maker free?",
+      "answer": "Hearing the overlay is free and needs no sign-in. Keeping and exporting a mix takes a plan, shown on the [pricing page](/pricing/)."
+    },
+    {
+      "question": "How much does Lacuna's Mashup Maker cost?",
+      "answer": "Its page states 60 credits per mashup, refunded when it refuses a pair. Its pricing page gives Free users 120 credits a month and lists Basic at $9.50 a month billed yearly at $114. See [Lacuna's pricing](https://www.lacuna.fm/pricing)."
+    },
+    {
+      "question": "Does Song Mashup Maker separate vocals?",
+      "answer": "No. Both songs stay whole and play together. If you want the vocal lifted off one track first, Lacuna's tool does that."
+    },
+    {
+      "question": "Which should I choose?",
+      "answer": "For a free, hands-on overlay with no account, use the [home page](/). For an automatic vocal-over-backing blend, and you are fine paying credits, Lacuna is the closer fit."
+    }
+  ]
+}

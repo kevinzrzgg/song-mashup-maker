@@ -455,6 +455,7 @@ select:active { background-color: #0c1826; }
   .drop { padding: 6px 8px; gap: 2px; }
   .drop strong { font-size: 15px; }
   .drop .hint, .hint { display: none; }
+  .drop .hint.loaded { display: block; }
   .choose, .drop .btn-secondary { min-height: 36px; padding: 0 12px; }
   .go, #go { min-height: 44px; }
   .mix-card { padding: 10px; gap: 8px; }
@@ -606,3 +607,16 @@ button.more.example-btn {
 
 /* one corner radius for every button on the site */
 .options [data-swap] { border-radius: var(--radius-btn); }
+
+.examples { display: grid; gap: 8px; }
+.example-credits { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; display: grid; gap: 4px; }
+.example-credits a { text-decoration: underline; }
+.example-link { width: fit-content; max-width: 100%; text-align: left; align-self: start; min-height: 32px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+.example-link:hover { color: var(--accent, currentColor); }
+.coming-soon { font-weight: 600; }
+@media (max-width: 640px) {
+  .page-cta { display: grid; gap: 12px; }
+  .page-cta .btn { width: 100%; justify-content: center; }
+}
+.slider input.rate-field[aria-invalid="true"] { border-color: #ff6a4d; background: #3a1712; outline: 2px solid #ff6a4d; }
+.field-error { grid-column: 1 / -1; color: #ffb3a3; font-size: 13px; }

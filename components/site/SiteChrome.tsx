@@ -44,9 +44,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   const path = usePathname() || currentPath || "/";
   const links = config.nav ?? [];
   useEffect(() => {
-    const payload = JSON.stringify({ event: "page_view", props: { path } });
-    if (navigator.sendBeacon) navigator.sendBeacon("/api/_site/events", new Blob([payload], { type: "application/json" }));
-    else void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body: payload });
+    trackPageView();
   }, [path]);
   return (
     <header className="site-header">

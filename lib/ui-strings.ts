@@ -36,6 +36,8 @@ const primary = {
 
   addBoth: "Add both songs",
   loadExample: "Load the example pair",
+  loadExampleNamed: "Load {title}",
+  badNumber: "Enter a number between {min} and {max}. \"{value}\" is not a valid number.",
   hearMix: "Hear the preview mix",
   workingLabel: "Mixing",
 
