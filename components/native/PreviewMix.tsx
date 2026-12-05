@@ -589,6 +589,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const duration = result?.duration ?? 0;
 
   return (
+    <>
     <section
       className="mix-card"
       aria-label={t.hearMix}
@@ -634,25 +635,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         {more ? t.hideOptions : t.moreOptions}
       </button>
       <div className="examples">
-        {EXAMPLE_PAIRS.map((pair, index) => (
-          <button
-            key={pair.id}
-            type="button"
-            className={index === 0 ? "more example-btn" : "example-link"}
-            data-shipsite-example={pair.id}
-            onClick={() => void loadExample(index)}
-          >
-            {index === 0 ? t.loadExample : formatMessage(t.loadExampleNamed, { title: pair.title })}
-          </button>
-        ))}
-        <ul className="example-credits" data-shipsite-example-credit={EXAMPLE_PAIRS[0].credit}>
-          {EXAMPLE_PAIRS.map((pair) => (
-            <li key={pair.id}>{pair.credit} — source:{" "}
-              <a href="https://incompetech.com/" target="_blank" rel="noopener">incompetech.com</a>;{" "}
-              <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener license">CC BY 3.0</a>.
-            </li>
-          ))}
-        </ul>
+        <button type="button" className="more example-btn" data-shipsite-example={EXAMPLE_PAIRS[0].id} onClick={() => void loadExample(0)}>
+          {t.loadExample}
+        </button>
       </div>
       <div className={more ? "options open" : "options"} data-options>
         <p className="hint" hidden={!more}>{t.tempoNote}</p>
@@ -857,6 +842,31 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         </div>
       ) : null}
     </section>
+    <section className="more-examples" aria-labelledby={`${reactId}-more-examples`}>
+      <h2 id={`${reactId}-more-examples`}>{t.moreExamples}</h2>
+      <ul className="example-credits">
+        {EXAMPLE_PAIRS.map((pair, index) => (
+          <li key={pair.id}>
+            {index === 0 ? null : (
+              <button
+                type="button"
+                className="example-link"
+                data-shipsite-example={pair.id}
+                onClick={() => void loadExample(index)}
+              >
+                {formatMessage(t.loadExampleNamed, { title: pair.title })}
+              </button>
+            )}
+            <span data-shipsite-example-credit={pair.credit}>
+              {pair.credit} — source:{" "}
+              <a href="https://incompetech.com/" target="_blank" rel="noopener">incompetech.com</a>;{" "}
+              <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener license">CC BY 3.0</a>.
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+    </>
   );
 }
 

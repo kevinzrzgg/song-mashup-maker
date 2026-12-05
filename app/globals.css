@@ -620,3 +620,8 @@ button.more.example-btn {
 }
 .slider input.rate-field[aria-invalid="true"] { border-color: #ff6a4d; background: #3a1712; outline: 2px solid #ff6a4d; }
 .field-error { grid-column: 1 / -1; color: #ffb3a3; font-size: 13px; }
+.more-examples { max-width: 100%; margin-top: 24px; text-align: left; }
+.more-examples h2 { margin: 0 0 8px; font-size: 18px; }
+.more-examples .example-credits { margin: 0; }
+.more-examples .example-credits li { display: grid; gap: 2px; max-width: 72ch; }
+@media (max-width: 640px) { .more-examples .example-credits li { grid-template-columns: minmax(0, 1fr); } }
