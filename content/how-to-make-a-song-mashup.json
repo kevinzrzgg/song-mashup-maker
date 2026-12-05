@@ -1,6 +1,7 @@
 {
   "title": "How to Make a Song Mashup: Step-by-Step Guide",
   "description": "Learn how to make a song mashup from two rights-cleared files: pick the tracks, align tempo, pitch and level, preview the mix, and know when a pair will not fit.",
+  "updatedAt": "2026-12-04",
   "h1": "How to make a song mashup",
   "heroText": "A song mashup overlays two rights-cleared audio files so they play together at the same time. Here you can do it in your browser on the first screen, with no mixer, no download and no sign-in. Load your two files, nudge them until they sit well together, and hear the mix straight away. If the pair will not fit, the tool says so instead of handing you a broken result.",
   "ctas": [
@@ -51,7 +52,7 @@
     {
       "id": "what-this-version-does-not-do",
       "title": "What this version does not do",
-      "body": "Be clear on the edges. This version makes no automatic stem split, so your two files play as whole tracks, not as separated vocals and instruments. There is no AI rewrite: nothing is generated or rearranged, the mashup is your two files, overlaid. There is no catalog song pick: you bring your own audio, and the tool never pulls from a streaming service. The free tier completes the overlay with a friendly wait and no speed promise; plans for saving and exporting a mix are on the [pricing page](/pricing/)."
+      "body": "Be clear on the edges. This version makes no automatic stem split, so your two files play as whole tracks, not as separated vocals and instruments. There is no AI rewrite: nothing is generated or rearranged, the mashup is your two files, overlaid. There is no catalog song pick: you bring your own audio, and the tool never pulls from a streaming service. The free tier completes the overlay with a friendly wait and no speed promise, and both files stay on your device while the mix is made."
     },
     {
       "id": "rights",
@@ -83,7 +84,7 @@
     },
     {
       "question": "Can the tool split vocals from instruments?",
-      "answer": "No. This version makes no automatic stem split; your files play as whole tracks. Later cloud separation is what the paid plans are for, as listed on the [pricing page](/pricing/)."
+      "answer": "No. This version makes no automatic stem split; your files play as whole tracks. So pick two tracks that already sit well together, and keep the lead clear by choosing an underlay with room in it."
     },
     {
       "question": "Where do I start?",

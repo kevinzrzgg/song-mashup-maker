@@ -1,7 +1,8 @@
 /**
  * Song Mashup Maker API.
  * Listen stays in the browser. These routes save settings, count exports,
- * and refuse paid actions while sales are paused.
+ * and release saving and WAV export only to a caller whose paid plan the
+ * server has on record (Stripe checkout, webhook and billing portal).
  */
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -23,10 +24,18 @@ const PLANS = {
     id: "maker",
     name: "Maker",
     amount_usd: 9,
-    intro_amount_usd: 1,
-    intro_periods: 1,
     interval: "month",
     yearly_amount_usd: 90,
+    saves_limit: 15,
+    exports_limit: 30,
+    batch_files: 6,
+    features: ["15 saved mixes a month", "30 WAV exports a month", "6 files in a batch"],
+  },
+  "maker-annual": {
+    id: "maker-annual",
+    name: "Maker",
+    amount_usd: 90,
+    interval: "year",
     saves_limit: 15,
     exports_limit: 30,
     batch_files: 6,
@@ -43,7 +52,116 @@ const PLANS = {
     batch_files: 20,
     features: ["60 saved mixes a month", "120 WAV exports a month", "20 files in a batch"],
   },
+  "studio-annual": {
+    id: "studio-annual",
+    name: "Studio",
+    amount_usd: 190,
+    interval: "year",
+    saves_limit: 60,
+    exports_limit: 120,
+    batch_files: 20,
+    features: ["60 saved mixes a month", "120 WAV exports a month", "20 files in a batch"],
+  },
 };
+
+// The tier a yearly price renews (same allowances as its monthly tier).
+const TIER_OF_PRICE_VAR = {
+  STRIPE_PRICE_MAKER: "maker",
+  STRIPE_PRICE_MAKER_ANNUAL: "maker-annual",
+  STRIPE_PRICE_STUDIO: "studio",
+  STRIPE_PRICE_STUDIO_ANNUAL: "studio-annual",
+};
+const PRICE_VAR_OF_TIER = Object.fromEntries(Object.entries(TIER_OF_PRICE_VAR).map(([k, v]) => [v, k]));
+const PLAIN_TAG = /^[a-z0-9][a-z0-9_.-]{0,39}$/;
+const MOMENTS = new Set(["wait", "limit", "result", "export", "return", "page"]);
+
+function stripeKey(env) {
+  return String(env.SHIPSITE_ENVIRONMENT === "production" ? env.STRIPE_SECRET_KEY || "" : env.STRIPE_TEST_SECRET_KEY || "").trim();
+}
+
+async function stripe(env, method, path, form) {
+  const key = stripeKey(env);
+  if (!key) return null;
+  const response = await fetch(`https://api.stripe.com/v1${path}`, {
+    method,
+    headers: { authorization: `Bearer ${key}`, "content-type": "application/x-www-form-urlencoded" },
+    body: form ? new URLSearchParams(form).toString() : undefined,
+  });
+  const data = await response.json().catch(() => ({}));
+  return response.ok ? data : { error: data?.error || { message: `stripe_${response.status}` } };
+}
+
+function isBrowserNavigation(request) {
+  return (request.headers.get("sec-fetch-mode") || "") === "navigate" || (request.headers.get("accept") || "").includes("text/html");
+}
+
+// A caller without an account is sent to sign in (a browser) or told so (a script).
+function needSignIn(request, env, back) {
+  if (isBrowserNavigation(request)) {
+    const returnTo = back.startsWith("/") && !back.startsWith("//") ? back : "/account/";
+    return new Response(null, {
+      status: 302,
+      headers: { location: `/api/auth/google/start?return=${encodeURIComponent(returnTo)}`, "cache-control": "no-store" },
+    });
+  }
+  return err(401, "unauthorized", "Sign in to continue.");
+}
+
+const SERVER_ONLY_EVENTS = new Set(["purchase", "refund", "checkout_started", "checkout_completed"]);
+
+async function recordEvent(env, name, props) {
+  try {
+    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?, ?, ?, ?, ?)")
+      .bind(`evs_${randomHex(8)}`, name, "/api/pay", JSON.stringify(props).slice(0, 4000), new Date().toISOString()).run();
+  } catch (error) {
+    console.warn("event_failed", String(error));
+  }
+}
+
+async function subscriptionFor(env, userSub) {
+  if (!userSub) return null;
+  const row = await env.DB.prepare(
+    "SELECT * FROM shipsite_subscriptions WHERE user_id = ? AND status = 'active' ORDER BY updated_at DESC LIMIT 1",
+  ).bind(userSub).first();
+  return row || null;
+}
+
+function monthStart() {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+}
+
+async function usageFor(env, userSub) {
+  if (!userSub) return { saves: 0, exports: 0 };
+  const since = monthStart();
+  const saves = await env.DB.prepare("SELECT COUNT(*) AS n FROM mashups WHERE user_id = ? AND created_at >= ?").bind(userSub, since).first();
+  const exports = await env.DB.prepare("SELECT COUNT(*) AS n FROM export_events WHERE user_id = ? AND created_at >= ?").bind(userSub, since).first();
+  return { saves: Number(saves?.n || 0), exports: Number(exports?.n || 0) };
+}
+
+function limitsOf(plan) {
+  return { saved_mashups: plan.saves_limit, wav_exports_per_month: plan.exports_limit, batch_files: plan.batch_files };
+}
+
+// What a paid action is released against: the caller's plan and what is left of it.
+async function entitlementFor(env, session) {
+  const sub = await subscriptionFor(env, session?.sub);
+  const tier = sub?.tier && PLANS[sub.tier] ? sub.tier : "free";
+  const plan = PLANS[tier];
+  const used = await usageFor(env, session?.sub);
+  return { tier, plan, used };
+}
+
+async function grantSubscription(env, userSub, tier, periodEnd, providerId, sessionId, customerId) {
+  if (!userSub || !PLANS[tier] || tier === "free") return false;
+  await env.DB.prepare(
+    `INSERT INTO shipsite_subscriptions (id, user_id, tier, status, current_period_end, provider_id, checkout_session_id, customer_id, updated_at)
+     VALUES (?, ?, ?, 'active', ?, ?, ?, ?, ?)
+     ON CONFLICT(provider_id) DO UPDATE SET tier = excluded.tier, status = 'active', current_period_end = excluded.current_period_end,
+       checkout_session_id = excluded.checkout_session_id, customer_id = excluded.customer_id, updated_at = excluded.updated_at`,
+  ).bind(`sub_${randomHex(8)}`, userSub, tier, periodEnd ? String(periodEnd) : null, providerId, sessionId || null, customerId || null, Date.now()).run();
+  return true;
+}
 
 function json(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), {
@@ -86,7 +204,7 @@ function randomHex(count) {
 }
 
 function salesPaused() {
-  return true;
+  return false;
 }
 
 async function sessionFrom(request, env) {
@@ -103,7 +221,20 @@ async function sessionFrom(request, env) {
 }
 
 function originOf(request, env) {
-  return env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
+  return new URL(request.url).origin;
+}
+
+async function verifyStripeSignature(request, env, rawBody) {
+  const secret = env.STRIPE_WEBHOOK_SECRET;
+  const header = request.headers.get("stripe-signature") || "";
+  if (!secret || !header) return false;
+  const parts = Object.fromEntries(header.split(",").map((part) => part.split("=").map((s) => s.trim())).filter((p) => p.length === 2));
+  if (!parts.t || !parts.v1) return false;
+  if (Math.abs(Date.now() / 1000 - Number(parts.t)) > 300) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${parts.t}.${rawBody}`).buffer);
+  const expected = hex(new Uint8Array(digest));
+  return parts.v1.split(" ").some((candidate) => candidate === expected);
 }
 
 async function rateLimit(env, key) {
@@ -184,44 +315,47 @@ async function contactLimit(env, request) {
   return false;
 }
 
-function planPayload(tier) {
+function planPayload(tier, used) {
   const plan = PLANS[tier] || PLANS.free;
-  const limits = {
-    saves_limit: plan.saves_limit,
-    exports_limit: plan.exports_limit,
-    batch_files: plan.batch_files,
-  };
+  const spent = used || { saves: 0, exports: 0 };
+  const limits = limitsOf(plan);
+  const tierPrice = (item) => (item.id.endsWith("-annual") ? `${item.amount_usd} a year` : `${item.amount_usd} a month`);
+  const plans = Object.values(PLANS).map((item) => ({
+    id: item.id,
+    name: item.name,
+    amount_usd: item.amount_usd,
+    interval: item.interval,
+    billing_period: item.interval || "none",
+    yearly_amount_usd: item.yearly_amount_usd ?? null,
+    price_label: item.amount_usd === 0 ? "Free" : tierPrice(item),
+    ...limitsOf(item),
+    saves_limit: item.saves_limit,
+    exports_limit: item.exports_limit,
+    batch_files: item.batch_files,
+    features: item.features,
+  }));
   return {
     paid: plan.id !== "free",
-    plan: plan.id,
+    plan: plan.id === "free" ? null : plan.id,
     limits,
-    used: { saves: 0, exports: 0 },
+    used: spent,
     saves_limit: plan.saves_limit,
-    saves_used: 0,
-    saves_remaining: plan.saves_limit,
+    saves_used: spent.saves,
+    saves_remaining: Math.max(0, plan.saves_limit - spent.saves),
     exports_limit: plan.exports_limit,
-    exports_used: 0,
-    exports_remaining: plan.exports_limit,
+    exports_used: spent.exports,
+    exports_remaining: Math.max(0, plan.exports_limit - spent.exports),
     batch_files: plan.batch_files,
-    plans: Object.values(PLANS).map((item) => ({
-      id: item.id,
-      name: item.name,
-      amount_usd: item.amount_usd,
-      interval: item.interval,
-      yearly_amount_usd: item.yearly_amount_usd ?? null,
-      saves_limit: item.saves_limit,
-      exports_limit: item.exports_limit,
-      batch_files: item.batch_files,
-      features: item.features,
-    })),
+    plans,
     current: {
       id: plan.id,
       ...limits,
-      saves_used: 0,
-      saves_remaining: plan.saves_limit,
-      exports_used: 0,
-      exports_remaining: plan.exports_limit,
+      saves_used: spent.saves,
+      saves_remaining: Math.max(0, plan.saves_limit - spent.saves),
+      exports_used: spent.exports,
+      exports_remaining: Math.max(0, plan.exports_limit - spent.exports),
     },
+    offers: [],
   };
 }
 
@@ -247,14 +381,21 @@ export async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
   const method = request.method;
-  if (!path.startsWith("/api/")) return null;
+  if (!path.startsWith("/api/") && path !== "/account/" && path !== "/account") return null;
   if (!env.DB && path !== "/api/pay/plan") return err(503, "store_unavailable", "The site store is not connected.");
+
+  if (path === "/api/auth/config" && method === "GET") {
+    return json({ sign_in_ready: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) });
+  }
 
   if (path === "/api/auth/google/start" && method === "GET") {
     if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+      if (isBrowserNavigation(request)) return htmlPage("Sign-in", "Sign-in is not connected on this site yet. Hearing the overlay needs no account.");
       return json({ error: "google_auth_not_configured" }, 503);
     }
     const state = randomHex(16);
+    const back = url.searchParams.get("return") || "";
+    const returnTo = back.startsWith("/") && !back.startsWith("//") ? back.slice(0, 300) : "/account/";
     const redirect = `${originOf(request, env)}/api/auth/google/callback`;
     const start = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     start.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
@@ -266,7 +407,7 @@ export async function handleApi(request, env) {
       status: 302,
       headers: {
         location: start.toString(),
-        "set-cookie": `shipsite_oauth=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`,
+        "set-cookie": `shipsite_oauth=${state}.${encodeURIComponent(returnTo)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`,
       },
     });
   }
@@ -277,9 +418,16 @@ export async function handleApi(request, env) {
     }
     const code = url.searchParams.get("code") || "";
     const state = url.searchParams.get("state") || "";
-    if (!code || state !== cookieValue(request, "shipsite_oauth")) {
+    const oauthCookie = cookieValue(request, "shipsite_oauth");
+    const [cookieState, cookieReturn] = oauthCookie.split(".");
+    if (!code || !state || state !== cookieState) {
       return err(400, "invalid_oauth", "Sign-in could not be confirmed.");
     }
+    let returnTo = "/account/";
+    try {
+      const candidate = decodeURIComponent(cookieReturn || "");
+      if (candidate.startsWith("/") && !candidate.startsWith("//")) returnTo = candidate.slice(0, 300);
+    } catch {}
     const redirect = `${originOf(request, env)}/api/auth/google/callback`;
     const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
@@ -308,12 +456,31 @@ export async function handleApi(request, env) {
     return new Response(null, {
       status: 302,
       headers: {
-        location: "/account/",
-        "set-cookie": `shipsite_session=${sessionToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`,
+        location: returnTo,
+        "set-cookie": [
+          `shipsite_session=${sessionToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`,
+          "shipsite_oauth=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
+        ].join(", "),
       },
     });
   }
 
+  if ((path === "/account/" || path === "/account") && method === "GET") {
+    const session = await sessionFrom(request, env);
+    if (!session) return new Response(null, { status: 302, headers: { location: "/api/auth/google/start?return=%2Faccount%2F", "cache-control": "no-store" } });
+    const ent = await entitlementFor(env, session);
+    const plan = { ...planPayload(ent.tier, ent.used), plan: ent.tier === "free" ? null : ent.tier };
+    const esc = (v) => String(v).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    const name = plan.plan ? (PLANS[plan.plan] || {}).name || plan.plan : "Free";
+    const paid = plan.plan ? "<p>Renewals and cancellation run in the billing portal.</p>" : "<p>Free plan. <a href=\"/pricing/\">See the paid plans</a> to save mixes and export WAV.</p>";
+    const body = `<main><h1>Your account</h1><p>Signed in as ${esc(session.email)}.</p><p>Plan: <strong>${esc(name)}</strong>. Saved mixes used this month: ${plan.saves_used} of ${plan.saves_limit}. WAV exports used this month: ${plan.exports_used} of ${plan.exports_limit}.</p>${paid}<p><a href="/api/pay/portal">Manage billing</a> · <a href="/api/auth/logout">Sign out</a></p><p><a href="/">Back to the maker</a></p></main>`;
+    return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Your account — Song Mashup Maker</title><style>body{font-family:system-ui,sans-serif;margin:0;color:#1d1d1f;background:#fafaf8}main{max-width:560px;margin:10vh auto;padding:0 20px;line-height:1.5}a{color:#0b57d0}</style></head><body>${body}</body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+  }
+  if (path === "/api/auth/logout" && method === "GET" && isBrowserNavigation(request)) {
+    const token = cookieValue(request, "shipsite_session");
+    if (token && env.DB) await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(await sha256(token)).run();
+    return new Response(null, { status: 302, headers: { location: "/", "cache-control": "no-store", "set-cookie": "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" } });
+  }
   if (path === "/api/auth/me" && method === "GET") {
     const session = await sessionFrom(request, env);
     if (!session) return json({ signedIn: false });
@@ -400,52 +567,130 @@ export async function handleApi(request, env) {
     const page = String(parsed.body.path || "/");
     const props = parsed.body.props && typeof parsed.body.props === "object" ? parsed.body.props : {};
     if (!EVENT_NAME.test(name)) return err(400, "invalid_event", "That event name is not accepted.");
+    if (SERVER_ONLY_EVENTS.has(name)) return err(400, "server_event", "That event is written by the server only.");
     await env.DB.prepare(
       "INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?, ?, ?, ?, ?)",
     ).bind(`evt_${randomHex(8)}`, name, page.slice(0, 200), JSON.stringify(props).slice(0, 4000), new Date().toISOString()).run();
     return json({ ok: true });
   }
 
+  if (path === "/api/pay/status" && method === "GET") {
+    const key = stripeKey(env);
+    return json({ keysBound: Boolean(key), mode: key.startsWith("sk_live_") || key.startsWith("rk_live_") ? "live" : "test" });
+  }
+
+  if (path === "/api/pay/plans" && method === "GET") {
+    return json({ plans: Object.values(PLANS).map((plan) => ({ ...planPayload(plan), plan: plan.id })) });
+  }
+
   if (path === "/api/pay/plan" && method === "GET") {
-    return json(planPayload("free"));
+    const who = await sessionFrom(request, env);
+    const checkoutSession = url.searchParams.get("session_id") || "";
+    if (checkoutSession) {
+      const row = await env.DB.prepare("SELECT tier, status FROM shipsite_subscriptions WHERE checkout_session_id = ? AND user_id = ?")
+        .bind(checkoutSession, who?.sub || "").first();
+      return json({ status: row ? "paid" : "open", plan: row?.tier || null, paid: Boolean(row) });
+    }
+    return json(planPayload(await entitlementFor(env, who), who));
   }
 
   if (path === "/api/pay/checkout" && method === "GET") {
     const plan = url.searchParams.get("plan") || "";
-    if (salesPaused()) {
-      return htmlPage("Buying is paused", "Saving and WAV export are not for sale yet. Hearing the overlay stays free.");
-    }
     if (!PLANS[plan] || plan === "free") return err(400, "unknown_plan", "That plan is not for sale.");
-    return htmlPage("Checkout", "Checkout is not connected yet.");
+    const key = stripeKey(env);
+    let priceId = env[PRICE_VAR_OF_TIER[plan]];
+    if (!key) return err(503, "payments_not_connected", "Checkout is not connected yet.");
+    const sameProject = (id) => { const norm = (x) => String(x || "").replace(/-/g, "_"); return !env.SHIPSITE_PROJECT_ID || norm(id) === norm(env.SHIPSITE_PROJECT_ID); };
+    if (!priceId) {
+      // No id recorded for this environment: the tier's own tagged price on the account.
+      // Stripe's Search API is the one that filters by metadata; a list with a metadata query is not filtered.
+      const annual = plan.endsWith("-annual");
+      const found = await stripe(env, "GET", "/prices/search?query=" + encodeURIComponent(`metadata['shipsite_tier_id']:'${plan}'`) + "&active=true&limit=100");
+      priceId = !found || found.error ? "" : (found.data || []).find((p) => p.currency === "usd" && p.unit_amount > 0 && p.recurring?.interval === (annual ? "year" : "month") && sameProject(p.metadata?.shipsite_project_id))?.id || "";
+    }
+    if (!priceId) return err(503, "payments_not_connected", "Checkout is not connected yet.");
+    let who = await sessionFrom(request, env);
+    if (!who) return needSignIn(request, env, `/api/pay/checkout?plan=${encodeURIComponent(plan)}`);
+    const sfr = url.searchParams.get("sfr") || "";
+    const funnel = [
+      ["sfr", /^[0-9a-f]{16}$/.test(sfr) ? sfr : null],
+      ...["offer", "variant", "moment"].map((name) => [name, PLAIN_TAG.test(url.searchParams.get(name) || "") ? url.searchParams.get(name) : null]),
+    ];
+    const meta = { shipsite_project_id: env.SHIPSITE_PROJECT_ID || "", shipsite_tier_id: plan, shipsite_plan: plan };
+    for (const [name, value] of funnel) if (value) meta[`shipsite_${name}`] = value;
+    // Stripe takes metadata as key-value fields, not one JSON string (the 502 on preview).
+    const metaFields = (prefix) => Object.fromEntries(Object.entries(meta).map(([k, v]) => [`${prefix}${k}`, v]));
+    const customer = await env.DB.prepare("SELECT customer_id FROM shipsite_subscriptions WHERE user_id = ? AND customer_id IS NOT NULL ORDER BY updated_at DESC LIMIT 1").bind(who.sub).first();
+    const sessionOut = await stripe(env, "POST", "/checkout/sessions", {
+      mode: "subscription",
+      "line_items[0][price]": priceId,
+      "line_items[0][quantity]": "1",
+      ...(customer?.customer_id ? { customer: customer.customer_id } : { customer_email: who.email }),
+      client_reference_id: who.sub,
+      ...metaFields("metadata["),
+      ...metaFields("subscription_data[metadata]["),
+      success_url: `${originOf(request, env)}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${originOf(request, env)}/pricing/`,
+    });
+    if (!sessionOut || sessionOut.error) {
+      console.error("stripe_checkout_failed", JSON.stringify(sessionOut));
+      return err(502, "checkout_failed", "The payment platform did not open a checkout. Try again in a moment.");
+    }
+    await recordEvent(env, "checkout_started", { plan, moment: meta.shipsite_moment || "page" });
+    return new Response(null, { status: 303, headers: { location: sessionOut.url, "cache-control": "no-store" } });
   }
 
   if (path === "/api/pay/return" && method === "GET") {
-    return htmlPage("Back from checkout", "No purchase was completed. Hearing the overlay stays free.");
+    const checkoutSession = url.searchParams.get("session_id") || "";
+    if (!checkoutSession) return new Response(null, { status: 302, headers: { location: "/account/?checkout=cancelled", "cache-control": "no-store" } });
+    const out = await stripe(env, "GET", `/checkout/sessions/${encodeURIComponent(checkoutSession)}?expand[]=subscription`);
+    if (out && !out.error && out.payment_status === "paid") {
+      const tier = out.metadata?.shipsite_tier_id || TIER_OF_PRICE_VAR[Object.entries(envPriceIds(env)).find(([, id]) => id === out.price?.id)?.[0]];
+      const userSub = out.client_reference_id;
+      const periodEnd = out.subscription?.current_period_end || null;
+      const amount = out.amount_total != null ? out.amount_total / 100 : null;
+      if (userSub && PLANS[tier] && tier !== "free") {
+        await grantSubscription(env, userSub, tier, periodEnd, out.subscription?.id || out.id, out.id, out.customer || null);
+        await recordEvent(env, "checkout_completed", { plan: tier, amount_usd: amount, currency: out.currency || "usd" });
+        return new Response(null, { status: 302, headers: { location: "/account/?checkout=success", "cache-control": "no-store" } });
+      }
+    }
+    return new Response(null, { status: 302, headers: { location: "/account/?checkout=pending", "cache-control": "no-store" } });
   }
 
   if (path === "/api/pay/webhook" && method === "POST") {
-    return json({ received: true, applied: false, reason: "payments_not_connected" });
+    const key = stripeKey(env);
+    const signature = request.headers.get("stripe-signature") || "";
+    const payloadText = await request.text();
+    if (!env.STRIPE_WEBHOOK_SECRET || !signature || !(await verifyStripeSignature(payloadText, signature, env.STRIPE_WEBHOOK_SECRET))) {
+      return err(400, "invalid_signature", "The webhook signature did not verify.");
+    }
+    let event;
+    try { event = JSON.parse(payloadText); } catch { return err(400, "invalid_payload", "The webhook body is not JSON."); }
+    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO shipsite_webhook_events (id, created_at) VALUES (?, ?)").bind(String(event.id || randomHex(8)), Date.now()).run();
+    if (!inserted.meta.changes) return json({ received: true, applied: false, reason: "duplicate" });
+    await applyStripeEvent(env, event);
+    return json({ received: true, applied: true });
   }
 
   if (path === "/api/pay/portal" && method === "GET") {
-    return htmlPage("Billing", "There is no paid plan to manage yet. Buying is paused.");
+    const who = await sessionFrom(request, env);
+    if (!who) return needSignIn(request, env, "/account/");
+    const sub = await subscriptionFor(env, who.sub);
+    if (!sub?.customer_id) return htmlPage("Billing", "There is no paid plan to manage on this account.");
+    const out = await stripe(env, "POST", "/billing_portal/sessions", {
+      customer: sub.customer_id,
+      return_url: `${originOf(request, env)}/account/`,
+    });
+    if (!out || out.error) return err(502, "portal_failed", "The payment platform did not open the billing portal. Try again in a moment.");
+    return new Response(null, { status: 303, headers: { location: out.url, "cache-control": "no-store" } });
   }
 
   const session = await sessionFrom(request, env);
 
   if (path === "/api/entitlements" && method === "GET") {
     if (!session) return err(401, "unauthorized", "Sign in to continue.");
-    if (salesPaused()) return err(503, "payments_not_connected", "Payments are not set up.");
-    return json({
-      plan: "free",
-      saves_limit: 0,
-      saves_used: 0,
-      saves_remaining: 0,
-      exports_limit: 0,
-      exports_used: 0,
-      exports_remaining: 0,
-      batch_files: 2,
-    });
+    return json(planPayload(await entitlementFor(env, session), session));
   }
 
   if (path === "/api/mashups" && method === "GET") {
@@ -517,8 +762,12 @@ export async function handleApi(request, env) {
       if (existing.body_hash !== hash) return err(409, "idempotency_conflict", "That save key was already used with different settings.");
       return json(rowOut(existing), 200);
     }
-    if (salesPaused()) return err(503, "payments_not_connected", "Payments are not set up.");
-    return err(403, "plan_required", "A paid plan is required to save or export.");
+    const gate = await paidGate(env, session, "saves");
+    if (gate) return gate;
+    await env.DB.prepare(
+      "INSERT INTO mashups (id, user_id, mode, fwd, level, speed, pitch, file1_name, file2_name, duration_ms, body_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    ).bind(body.idempotency_key, session.sub, body.mode, body.fwd, level, speed, pitch, body.file1_name, body.file2_name, duration, hash, new Date().toISOString()).run();
+    return json(rowOut({ id: body.idempotency_key, mode: body.mode, fwd: body.fwd, level, speed, pitch, file1_name: body.file1_name, file2_name: body.file2_name, duration_ms: duration, created_at: new Date().toISOString() }), 201);
   }
 
   if (path === "/api/exports" && method === "POST") {
@@ -550,11 +799,58 @@ export async function handleApi(request, env) {
       ).bind(body.mashup_id, session.sub).first();
       if (!owned) return err(404, "not_found", "That mashup was not found.");
     }
-    if (salesPaused()) return err(503, "payments_not_connected", "Payments are not set up.");
-    return err(403, "plan_required", "A paid plan is required to save or export.");
+    const gate = await paidGate(env, session, "exports");
+    if (gate) return gate;
+    const createdAt = new Date().toISOString();
+    await env.DB.prepare(
+      "INSERT INTO export_events (id, user_id, mashup_id, body_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+    ).bind(body.idempotency_key, session.sub, body.mashup_id ?? null, hash, createdAt).run();
+    const firstPaid = Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM export_events WHERE user_id = ?").bind(session.sub).first())?.n || 0) === 1;
+    if (firstPaid) await recordEvent(env, "first_paid_use", { plan: (await subscriptionFor(env, session.sub))?.tier || null, action: "export" });
+    return json({ id: body.idempotency_key, mashup_id: body.mashup_id ?? null, created_at: createdAt }, 201);
   }
 
   return err(404, "not_found", "That address is not a page.");
+
+  // A paid action is released only against an active paid plan with room left this month.
+  async function paidGate(env, who, kind) {
+    const { tier, plan, used } = await entitlementFor(env, who);
+    if (tier === "free") return err(403, "plan_required", "A paid plan is required to save or export.");
+    if (used[kind] >= plan[`${kind}_limit`]) return err(403, "plan_limit", `This plan's ${kind} for the month are used. The count restarts next month.`);
+    return null;
+  }
+}
+
+async function applyStripeEvent(env, event) {
+  const type = event.type;
+  const object = event.data?.object || {};
+  if (type === "checkout.session.completed" && object.payment_status === "paid") {
+    const userSub = object.client_reference_id;
+    const tier = object.metadata?.shipsite_tier_id || TIER_OF_PRICE_VAR[object.metadata?.shipsite_price_var];
+    if (!userSub || !PLANS[tier] || tier === "free") return;
+    const subscriptionId = typeof object.subscription === "string" ? object.subscription : object.subscription?.id;
+    let periodEnd = null;
+    let customerId = object.customer || null;
+    if (subscriptionId) {
+      const sub = await stripe(env, "GET", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`);
+      periodEnd = sub.current_period_end || null;
+      if (typeof sub.customer === "string") customerId = sub.customer;
+    }
+    await grantSubscription(env, userSub, tier, periodEnd ? String(periodEnd) : null, subscriptionId || object.id, object.id, customerId);
+    const amount = object.amount_total != null ? object.amount_total / 100 : (PLANS[tier].amount_usd || 0);
+    await recordEvent(env, "checkout_completed", { plan: tier, amount_usd: amount });
+  } else if (type === "customer.subscription.updated" || type === "customer.subscription.deleted") {
+    const row = await env.DB.prepare("SELECT id, user_id FROM shipsite_subscriptions WHERE provider_id = ?").bind(object.id).first();
+    if (!row) return;
+    const status = type === "customer.subscription.deleted" || object.status === "canceled" || object.status === "incomplete_expired" ? "canceled" : object.status === "past_due" ? "past_due" : "active";
+    await env.DB.prepare("UPDATE shipsite_subscriptions SET status = ?, current_period_end = ?, updated_at = ? WHERE id = ?")
+      .bind(status, object.current_period_end ? String(object.current_period_end) : null, Date.now(), row.id).run();
+  } else if (type === "invoice.paid" && object.subscription) {
+    const tier = object.metadata?.shipsite_tier_id;
+    await recordEvent(env, "invoice_paid", { plan: tier || null, amount_usd: object.amount_paid ? object.amount_paid / 100 : 0 });
+  } else if (type === "charge.refunded") {
+    await recordEvent(env, "refund", { amount_usd: object.amount_refunded ? object.amount_refunded / 100 : 0 });
+  }
 }
 
 function rowOut(row) {

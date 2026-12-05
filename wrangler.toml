@@ -41,6 +41,12 @@ binding = "CF_VERSION_METADATA"
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-200b749f-3cb-song-mashup-mak.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
+# Stripe test prices of this site's four paid tiers (products tagged shipsite_project_id / shipsite_tier_id).
+STRIPE_PRICE_MAKER = "price_1UixrsRw4ltPabws69aZOf1K"
+STRIPE_PRICE_MAKER_ANNUAL = "price_1UixrsRw4ltPabwsmkXChoO5"
+STRIPE_PRICE_STUDIO = "price_1UixrsRw4ltPabwsewoCcbyW"
+STRIPE_PRICE_STUDIO_ANNUAL = "price_1UixrtRw4ltPabwsCuzvGmIr"
+SHIPSITE_PROJECT_ID = "prj-200b749f-3cb-song-mashup-mak"
 
 [[env.preview.d1_databases]]
 binding = "DB"
@@ -71,6 +77,8 @@ binding = "CF_VERSION_METADATA"
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-200b749f-3cb-song-mashup-mak.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+# Live prices are looked up by their shipsite_tier_id tag when no id is set here.
+SHIPSITE_PROJECT_ID = "prj-200b749f-3cb-song-mashup-mak"
 SHIPSITE_MAIL_FORWARD_SHA256 = "d4eef1c1183a1b0b59302642a66476856edae05c3eae428437587f4df2af0c84"
 
 [[env.production.d1_databases]]

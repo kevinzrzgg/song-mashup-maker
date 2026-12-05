@@ -358,6 +358,7 @@ select:active { background-color: #0c1826; }
   .guide .facts { grid-template-columns: 1fr; }
 }
 .guide .page-cta { margin-top: 20px; }
+.page-head p.page-updated { margin: 8px 0 0; font-size: 0.9rem; color: var(--ink-quiet, #c9d5df); }
 .pricing-sections .page-section h2 { font-size: var(--title-lg); line-height: 1.1; }
 .fresh { margin: 8px 0 0; font-size: var(--small); color: var(--ink-quiet); }
 .page-head h1 { font-size: var(--title); }

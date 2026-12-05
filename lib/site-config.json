@@ -720,9 +720,9 @@
       "Decode two rights-cleared audio files in the browser, overlay or sequence them so both still play in full, let the visitor set which file is louder, and apply manual tempo, pitch, and level without uploading the files."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1005,14 +1005,6 @@
   ],
   "footerNote": "Song Mashup Maker is an independent site. It is not affiliated with any label, RaveDJ, Musci, or Lacuna. A preview mix is a listen on your device, not a cleared release.",
   "attribution": false,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in",
-      "payment_platform"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-QVDC41R1PW",
     "clarity": "zn7onmlh2y",

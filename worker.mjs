@@ -132,7 +132,7 @@ export default {
     const originUrl = productionOriginRedirectFor(request.url, env);
     if (originUrl) return new Response(null, { status: 301, headers: { Location: originUrl, "Cache-Control": "public, max-age=3600" } });
     const url = new URL(request.url);
-    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/") || url.pathname === "/account/" || url.pathname === "/account") {
       const apiResponse = await handleApi(request, env, url);
       if (apiResponse) return apiResponse;
     }

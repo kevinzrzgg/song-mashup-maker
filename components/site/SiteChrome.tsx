@@ -16,6 +16,28 @@ function Brand({ config }: { config: SiteConfig }) {
   );
 }
 
+function SignInControl() {
+  const [state, setState] = useState<"loading" | "idle" | "out" | "in">("loading");
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      let next: "loading" | "idle" | "out" | "in" = "idle";
+      try {
+        const [cfg, me] = await Promise.all([fetch("/api/auth/config"), fetch("/api/auth/me")]);
+        const c = cfg.ok ? await cfg.json() : {};
+        const m = me.ok ? await me.json() : {};
+        if (m && m.signedIn) next = "in"; else if (c.sign_in_ready) next = "out";
+      } catch { next = "idle"; }
+      if (alive) setState(next);
+    })();
+    return () => { alive = false; };
+  }, []);
+  // The link is in the static markup (search engines and QA read it there); the page hides it
+  // until it knows sign-in is ready, and swaps it for Account once the visitor is signed in.
+  if (state === "in") return <a className="btn btn-ghost sign-in" href="/account/">Account</a>;
+  return <a className="btn btn-ghost sign-in" data-shipsite-google-login hidden={state !== "out"} href="/api/auth/google/start?return=%2Faccount%2F">Sign in with Google</a>;
+}
+
 export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath?: string }) {
   const t = uiStringsFor(config.language);
   const [open, setOpen] = useState(false);
@@ -37,6 +59,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             </a>
           ))}
         </nav>
+        <SignInControl />
         <button
           type="button"
           className="menu mobile-nav" aria-controls="site-menu"

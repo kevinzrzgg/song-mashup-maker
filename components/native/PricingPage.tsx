@@ -25,12 +25,12 @@ const TIERS = [
     id: "maker",
     name: "Maker",
     monthly: 9,
-    intro: 1,
     yearly: 90,
     blurb: "A handful of saved mixes a month, plus a WAV you can take home.",
     points: ["15 saved mashups", "30 WAV exports a month", "6 files in a batch"],
-    cta: "Coming soon",
-    href: "",
+    cta: "Get Maker",
+    href: "/api/pay/checkout?plan=maker",
+    annualHref: "/api/pay/checkout?plan=maker-annual",
     paid: true,
     popular: true,
   },
@@ -41,8 +41,9 @@ const TIERS = [
     yearly: 190,
     blurb: "For someone who keeps several mashups in progress.",
     points: ["60 saved mashups", "120 WAV exports a month", "20 files in a batch"],
-    cta: "Coming soon",
-    href: "",
+    cta: "Get Studio",
+    href: "/api/pay/checkout?plan=studio",
+    annualHref: "/api/pay/checkout?plan=studio-annual",
     paid: true,
     popular: false,
   },
@@ -77,8 +78,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
           </div>
           <div className="tier-row">
             {TIERS.map((tier) => {
-              const intro = "intro" in tier && tier.intro && !yearly;
-              const figure = intro ? 1 : yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly;
+              const figure = yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly;
               return (
                 <article key={tier.id} className={tier.popular ? "tier is-popular" : "tier"}>
                   {tier.popular ? (
@@ -89,12 +89,9 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                   <h2>{tier.name}</h2>
                   <p className="price">
                     <span className="price-figure">{money(figure)}</span>
-                    <span className="price-unit">{intro ? "first month" : tier.monthly === 0 ? "" : "/mo"}</span>
-                    {intro ? <span className="was">{money(tier.monthly)}/mo</span> : null}
+                    <span className="price-unit">{tier.monthly === 0 ? "" : "/mo"}</span>
                   </p>
-                  {intro ? (
-                    <p className="price-aside">Billed monthly from then on. Cancel before renewal.</p>
-                  ) : yearly && tier.yearly > 0 ? (
+                  {yearly && tier.yearly > 0 ? (
                     <p className="price-aside">Save ${tier.monthly * 12 - tier.yearly} a year. Billed {money(tier.yearly)} yearly.</p>
                   ) : (
                     <p className="price-aside">{tier.monthly === 0 ? "No charge." : "Billed monthly. Cancel before renewal."}</p>
@@ -104,7 +101,20 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                     {tier.points.map((point) => <li key={point}>{point}</li>)}
                   </ul>
                   {tier.paid ? (
-                    <button type="button" className="btn btn-secondary" disabled>{tier.cta}</button>
+                    [
+                      { product: tier.id, href: tier.href, on: !(yearly && tier.annualHref) },
+                      ...(tier.annualHref ? [{ product: tier.id + "-annual", href: tier.annualHref, on: yearly }] : []),
+                    ].map((link) => (
+                      <a
+                        key={link.product}
+                        className={tier.popular ? "btn btn-primary" : "btn btn-secondary"}
+                        data-shipsite-checkout
+                        data-product={link.product}
+                        href={link.href}
+                        hidden={!link.on}
+                        onClick={() => track("cta_click", { plan: link.product, funnel: "pricing" })}
+                      >{tier.cta}</a>
+                    ))
                   ) : (
                     <a className="btn btn-secondary" href={tier.href}>{tier.cta}</a>
                   )}
@@ -112,7 +122,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
               );
             })}
           </div>
-          <p className="trust">What a charge can return is on the <a href="/refunds/">refunds page</a>.</p>
+          <p className="trust">What a charge can return is on the <a href="/refunds/">refunds page</a>. Already subscribed? <a data-shipsite-billing-portal href="/api/pay/portal">Manage or cancel your plan</a>.</p>
           <div className="pricing-sections">
             <PageSections sections={planSections} />
             <PageFaq faq={content.faq} />
