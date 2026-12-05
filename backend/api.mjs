@@ -109,10 +109,34 @@ function needSignIn(request, env, back) {
 
 const SERVER_ONLY_EVENTS = new Set(["purchase", "refund", "checkout_started", "checkout_completed"]);
 
-async function recordEvent(env, name, props) {
+// The anonymous session id the browser sends with every event (lib/track.ts);
+// empty when the request carries none.
+function normalizeSid(value) {
+  const sid = typeof value === "string" ? value.trim().slice(0, 80) : "";
+  return /^[A-Za-z0-9_-]+$/.test(sid) ? sid : "";
+}
+
+function sidFromRequest(request) {
+  const cookie = request.headers.get("cookie")?.split(";").map((c) => c.trim()).find((c) => c.startsWith("shipsite.sid="));
+  let sid = "";
+  if (cookie) {
+    try { sid = decodeURIComponent(cookie.slice("shipsite.sid=".length)); } catch { sid = ""; }
+  }
+  return normalizeSid(sid);
+}
+
+// Adds the session column to an events table made before it existed.
+async function ensureEventColumns(env) {
+  const columns = await env.DB.prepare("PRAGMA table_info(shipsite_events)").all();
+  if (!(columns.results || []).some((c) => c.name === "sid")) {
+    await env.DB.prepare("ALTER TABLE shipsite_events ADD COLUMN sid TEXT").run();
+  }
+}
+
+async function recordEvent(env, name, props, sid = "") {
   try {
-    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?, ?, ?, ?, ?)")
-      .bind(`evs_${randomHex(8)}`, name, "/api/pay", JSON.stringify(props).slice(0, 4000), new Date().toISOString()).run();
+    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(`evs_${randomHex(8)}`, name, "/api/pay", JSON.stringify(props).slice(0, 4000), new Date().toISOString(), normalizeSid(sid)).run();
   } catch (error) {
     console.warn("event_failed", String(error));
   }
@@ -560,6 +584,7 @@ export async function handleApi(request, env) {
     await env.DB.prepare(
       "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT, path TEXT, props TEXT, occurred_at TEXT)",
     ).run();
+    await ensureEventColumns(env);
     const parsed = await readBody(request, 8192);
     if (parsed.tooLarge) return err(413, "body_too_large", "Request is too large.");
     if (parsed.invalid) return err(400, "invalid_body", "That event is not valid.");
@@ -568,9 +593,11 @@ export async function handleApi(request, env) {
     const props = parsed.body.props && typeof parsed.body.props === "object" ? parsed.body.props : {};
     if (!EVENT_NAME.test(name)) return err(400, "invalid_event", "That event name is not accepted.");
     if (SERVER_ONLY_EVENTS.has(name)) return err(400, "server_event", "That event is written by the server only.");
+    // The session id joins one visitor's page_view, task_start and task_complete
+    // into one funnel; a missing one is stored empty, never invented.
     await env.DB.prepare(
-      "INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?, ?, ?, ?, ?)",
-    ).bind(`evt_${randomHex(8)}`, name, page.slice(0, 200), JSON.stringify(props).slice(0, 4000), new Date().toISOString()).run();
+      "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
+    ).bind(`evt_${randomHex(8)}`, name, page.slice(0, 200), JSON.stringify(props).slice(0, 4000), new Date().toISOString(), normalizeSid(parsed.body.sid)).run();
     return json({ ok: true });
   }
 
@@ -636,7 +663,7 @@ export async function handleApi(request, env) {
       console.error("stripe_checkout_failed", JSON.stringify(sessionOut));
       return err(502, "checkout_failed", "The payment platform did not open a checkout. Try again in a moment.");
     }
-    await recordEvent(env, "checkout_started", { plan, moment: meta.shipsite_moment || "page" });
+    await recordEvent(env, "checkout_started", { plan, moment: meta.shipsite_moment || "page" }, sidFromRequest(request));
     return new Response(null, { status: 303, headers: { location: sessionOut.url, "cache-control": "no-store" } });
   }
 
@@ -806,7 +833,7 @@ export async function handleApi(request, env) {
       "INSERT INTO export_events (id, user_id, mashup_id, body_hash, created_at) VALUES (?, ?, ?, ?, ?)",
     ).bind(body.idempotency_key, session.sub, body.mashup_id ?? null, hash, createdAt).run();
     const firstPaid = Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM export_events WHERE user_id = ?").bind(session.sub).first())?.n || 0) === 1;
-    if (firstPaid) await recordEvent(env, "first_paid_use", { plan: (await subscriptionFor(env, session.sub))?.tier || null, action: "export" });
+    if (firstPaid) await recordEvent(env, "first_paid_use", { plan: (await subscriptionFor(env, session.sub))?.tier || null, action: "export" }, sidFromRequest(request));
     return json({ id: body.idempotency_key, mashup_id: body.mashup_id ?? null, created_at: createdAt }, 201);
   }
 

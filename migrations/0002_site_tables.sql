@@ -25,5 +25,6 @@ CREATE TABLE IF NOT EXISTS shipsite_events (
   name TEXT,
   path TEXT,
   props TEXT,
-  occurred_at TEXT
+  occurred_at TEXT,
+  sid TEXT
 );
