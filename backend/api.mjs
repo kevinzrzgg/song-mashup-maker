@@ -625,15 +625,17 @@ export async function handleApi(request, env) {
     const plan = url.searchParams.get("plan") || "";
     if (!PLANS[plan] || plan === "free") return err(400, "unknown_plan", "That plan is not for sale.");
     const key = stripeKey(env);
-    let priceId = env[PRICE_VAR_OF_TIER[plan]];
+    // The STRIPE_PRICE_* vars hold the preview's test price ids; production charges with the
+    // tier's own live price, found by its tag below, never with a test-mode price id.
+    let priceId = env.SHIPSITE_ENVIRONMENT === "production" ? "" : env[PRICE_VAR_OF_TIER[plan]];
     if (!key) return err(503, "payments_not_connected", "Checkout is not connected yet.");
     const sameProject = (id) => { const norm = (x) => String(x || "").replace(/-/g, "_"); return !env.SHIPSITE_PROJECT_ID || norm(id) === norm(env.SHIPSITE_PROJECT_ID); };
     if (!priceId) {
       // No id recorded for this environment: the tier's own tagged price on the account.
       // Stripe's Search API is the one that filters by metadata; a list with a metadata query is not filtered.
       const annual = plan.endsWith("-annual");
-      const found = await stripe(env, "GET", "/prices/search?query=" + encodeURIComponent(`metadata['shipsite_tier_id']:'${plan}'`) + "&active=true&limit=100");
-      priceId = !found || found.error ? "" : (found.data || []).find((p) => p.currency === "usd" && p.unit_amount > 0 && p.recurring?.interval === (annual ? "year" : "month") && sameProject(p.metadata?.shipsite_project_id))?.id || "";
+      const found = await stripe(env, "GET", "/prices/search?query=" + encodeURIComponent(`metadata['shipsite_tier_id']:'${plan}'`) + "&limit=100");
+      priceId = !found || found.error ? "" : (found.data || []).find((p) => p.active !== false && p.currency === "usd" && p.unit_amount > 0 && p.recurring?.interval === (annual ? "year" : "month") && sameProject(p.metadata?.shipsite_project_id))?.id || "";
     }
     if (!priceId) return err(503, "payments_not_connected", "Checkout is not connected yet.");
     let who = await sessionFrom(request, env);
