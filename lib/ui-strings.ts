@@ -25,6 +25,7 @@ const primary = {
   fileReady: "Ready",
 
   moreOptions: "More options",
+  knobsLabel: "Tempo, pitch and level",
   hideOptions: "Hide options",
   howTheyPlay: "How they play",
   modeOverlay: "Play both at once",

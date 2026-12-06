@@ -19,7 +19,7 @@
     {
       "id": "tool",
       "title": "Hear the overlay",
-      "body": "Two file wells and one Hear the preview mix. Mode and which song is louder stay under More options until you open them. Tempo, pitch, level, and start offsets appear beside the result, after you have heard the pair."
+      "body": "Two file wells and one Hear the preview mix. Mode and which song is louder stay under More options until you open them. Tempo, pitch and level stay open beside the wells. Start offsets appear beside the result once the pair is mixed."
     },
     {
       "id": "what-it-does",
@@ -86,7 +86,7 @@
         },
         {
           "title": "Nudge, then replay",
-          "body": "Tempo, Pitch, Level, and each start offset sit beside the player. Change one and hear the same pair again, without a new upload."
+          "body": "Tempo, Pitch, and Level sit open beside the file wells, and each start offset sits beside the player. Change one and hear the same pair again, without a new upload."
         }
       ]
     },

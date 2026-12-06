@@ -67,11 +67,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   });
   const modeRef = useRef<HTMLSelectElement>(null);
   const fwdRef = useRef<HTMLSelectElement>(null);
-  const levelRef = useRef<HTMLInputElement>(null);
-  const speedRef = useRef<HTMLInputElement>(null);
-  const pitchRef = useRef<HTMLInputElement>(null);
-  const offset1Ref = useRef<HTMLInputElement>(null);
-  const offset2Ref = useRef<HTMLInputElement>(null);
+  const knobRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<MixMode>(DEFAULTS.mode);
   const [lead, setLead] = useState<LeadId>(DEFAULTS.lead);
   const [level, setLevel] = useState(DEFAULTS.level);
@@ -314,13 +310,13 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     const started = Date.now();
     const modeNow = (modeRef.current?.value as MixMode) || mode;
     const leadNow = (fwdRef.current?.value as LeadId) || lead;
-    const levelNow = Number(levelRef.current?.value ?? level);
+    const levelNow = level;
     const speedRaw = Number(speed);
     // The field stores a playback rate. A hand-typed percent over 3 is still a percent.
     const speedNow = speedRaw > 3 ? speedRaw / 100 : speedRaw > 0 ? speedRaw : 1;
-    const pitchNow = Number(pitchRef.current?.value ?? pitch);
-    const offset1Now = Number(offset1Ref.current?.value ?? offset1);
-    const offset2Now = Number(offset2Ref.current?.value ?? offset2);
+    const pitchNow = pitch;
+    const offset1Now = offset1;
+    const offset2Now = offset2;
     setMode(modeNow);
     setLead(leadNow);
     setLevel(levelNow);
@@ -399,7 +395,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   // A typed value that is empty or not a number (e.g. "1 | 5") stops the run:
   // the field is named, highlighted and focused, and nothing is submitted.
   function checkNumberFields(): boolean {
-    const root = speedRef.current?.closest("form") ?? document;
+    const root = knobRef.current?.closest("form") ?? document;
     const fields = Array.from(root.querySelectorAll<HTMLInputElement>("input.rate-field"));
     for (const field of fields) {
       const raw = field.value.trim();
@@ -598,6 +594,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       data-operation="preview-mix"
       data-state={phase === "ready" ? "ready" : phase === "error" ? "error" : phase === "working" ? "working" : "idle"}
     >
+      <div className="mix-inputs">
       <div className="wells">
         <Well
           title={t.well1Title}
@@ -629,6 +626,12 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           onDrag={(over) => setDrag(over ? 2 : null)}
           onDrop={(event) => onDrop(2, event)}
         />
+      </div>
+      <div className="knobs" ref={knobRef} role="group" aria-label={t.knobsLabel}>
+        <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} invalid={badField?.id === "speed"} message={badField?.message} />
+        <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} invalid={badField?.id === "pitch"} message={badField?.message} />
+        <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} invalid={badField?.id === "level"} message={badField?.message} />
+      </div>
       </div>
 
       <button type="button" className="more" data-more-toggle aria-expanded={more} onClick={() => setMore((open) => !open)}>
@@ -667,27 +670,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             <option value="f2">{t.louderSecond}</option>
           </select>
         </label>
-        <label className="field" htmlFor={`${reactId}-speed`} hidden={!more}>
-          {t.tempo}
-          <span ref={speedRef}>
-            <RateBox
-              min={0.5}
-              max={2}
-              step={0.01}
-              value={speed}
-              label={t.tempo}
-              fieldId="speed"
-              errorId={`${reactId}-speed-error`}
-              invalid={badField?.id === "speed"}
-              onChange={(value) => onSpeed(value)}
-            />
-          </span>
-          {badField?.id === "speed" ? (
-            <span className="field-error" role="alert" id={`${reactId}-speed-error`} data-shipsite-field-error="speed">
-              {badField.message}
-            </span>
-          ) : null}
-        </label>
         <button type="button" data-swap onClick={() => setLead((current) => (current === "f1" ? "f2" : "f1"))}>
           {t.swap}
         </button>
@@ -713,28 +695,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           <span>{error}</span>
         </p>
       ) : null}
-
-      <div className="seed-values" hidden>
-        <label className="slider">
-          {t.level}
-          <input ref={levelRef} type="range" min={0} max={100} defaultValue={DEFAULTS.level} aria-label={t.level} data-tool-input="level" />
-          <output>{DEFAULTS.level}</output>
-        </label>
-        <output>{tempoShown}</output>
-        <label className="slider">
-          {t.pitch}
-          <input ref={pitchRef} type="range" min={PITCH_MIN} max={PITCH_MAX} step={1} defaultValue={0} aria-label={t.pitch} data-tool-input="pitch" />
-          <output>0</output>
-        </label>
-        <label className="slider">
-          {t.startFirst}
-          <input ref={offset1Ref} type="range" min={0} max={600} defaultValue={0} aria-label={t.startFirst} data-tool-input="offset1" />
-        </label>
-        <label className="slider">
-          {t.startSecond}
-          <input ref={offset2Ref} type="range" min={0} max={600} defaultValue={0} aria-label={t.startSecond} data-tool-input="offset2" />
-        </label>
-      </div>
 
       {phase === "working" ? (
         <div className="progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={stage}>
@@ -821,11 +781,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
               />
               <output>{formatClock(position)} / {formatClock(duration)}</output>
             </label>
-          </div>
-          <div className="row sliders">
-            <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} invalid={badField?.id === "speed"} message={badField?.message} />
-            <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} invalid={badField?.id === "pitch"} message={badField?.message} />
-            <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} invalid={badField?.id === "level"} message={badField?.message} />
           </div>
           <div className="row sliders">
             <Slider inputId="offset1" label={t.startFirst} min={0} max={Math.max(1, Math.floor(slot1?.song?.seconds ?? 1))} value={offset1} display={`${offset1}`} unit={t.seconds} onChange={setOffset1} invalid={badField?.id === "offset1"} message={badField?.message} />
