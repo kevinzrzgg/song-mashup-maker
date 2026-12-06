@@ -78,7 +78,7 @@
     {
       "id": "faq",
       "title": "Billing questions",
-      "body": "A paid plan is listed here. Buying opens when checkout is connected."
+      "body": "Maker and Studio are on sale. Choose one on this page and its button takes you to Stripe's own secure checkout. Card details go to Stripe, never to a form on this site."
     }
   ],
   "faq": [

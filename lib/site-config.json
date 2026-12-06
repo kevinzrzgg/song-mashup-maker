@@ -216,8 +216,8 @@
     {
       "path": "/checkout/",
       "contentKey": "checkout",
-      "title": "Checkout (coming soon) — Song Mashup Maker",
-      "description": "Song Mashup Maker checkout. Paid plans are coming soon; hearing the overlay stays free.",
+      "title": "Checkout — Song Mashup Maker",
+      "description": "Song Mashup Maker checkout for the Maker and Studio plans. Card details go to Stripe, never to a form on this site.",
       "index": false,
       "canonical": "/checkout/",
       "navLabel": "Checkout",
@@ -750,9 +750,9 @@
       "Decode two rights-cleared audio files in the browser, overlay or sequence them so both still play in full, let the visitor set which file is louder, and apply manual tempo, pitch, and level without uploading the files."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1043,12 +1043,6 @@
   ],
   "footerNote": "Song Mashup Maker is an independent site. It is not affiliated with any label, RaveDJ, Musci, or Lacuna. A preview mix is a listen on your device, not a cleared release.",
   "attribution": false,
-  "freeFirstLaunch": {
-    "reason": "live_keys_missing",
-    "deferred": [
-      "live_payment_keys"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-QVDC41R1PW",
     "clarity": "zn7onmlh2y",

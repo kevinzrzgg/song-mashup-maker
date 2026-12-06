@@ -1,8 +1,8 @@
 {
-  "title": "Checkout — Song Mashup Maker (plans coming soon)",
-  "description": "Song Mashup Maker checkout. Paid plans are coming soon; nothing can be bought today. The mashup tool is free to use now.",
+  "title": "Checkout — Song Mashup Maker",
+  "description": "Song Mashup Maker checkout for the Maker and Studio plans. Card details go to Stripe, never to a form on this site.",
   "h1": "Checkout",
-  "heroText": "Paid plans are coming soon, so nothing can be bought today. When buying opens, you choose a plan on pricing and this screen takes you to the checkout provider. Card details go to the provider, never to a form on this site.",
+  "heroText": "You chose a plan on the pricing page. This screen takes you to Stripe's secure checkout, where you confirm the plan name and price before you pay. Card details go to Stripe, never to a form on this site.",
   "ctas": [
     {
       "label": "Back to pricing",
@@ -28,7 +28,7 @@
           {
             "cells": [
               "Maker, monthly",
-              "Coming soon",
+              "On sale",
               "15",
               "30",
               "6"
@@ -39,7 +39,7 @@
           {
             "cells": [
               "Maker, yearly",
-              "Coming soon",
+              "On sale",
               "15",
               "30",
               "6"
@@ -50,7 +50,7 @@
           {
             "cells": [
               "Studio, monthly",
-              "Coming soon",
+              "On sale",
               "60",
               "120",
               "20"
@@ -61,7 +61,7 @@
           {
             "cells": [
               "Studio, yearly",
-              "Coming soon",
+              "On sale",
               "60",
               "120",
               "20"
@@ -109,9 +109,9 @@
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Checkout — Song Mashup Maker (plans coming soon)",
+    "name": "Checkout — Song Mashup Maker",
     "url": "https://song-mashup-maker.com/checkout/",
-    "description": "Paid plans are coming soon. Nothing can be bought today.",
+    "description": "Song Mashup Maker checkout for the Maker and Studio plans, paid through Stripe's secure checkout.",
     "isPartOf": {
       "@type": "WebSite",
       "name": "Song Mashup Maker",
