@@ -30,6 +30,8 @@ const PITCH_MAX = 1200;
 import { track } from "@/lib/track";
 const MACLEOD = (titles: string) =>
   `“${titles}” by Kevin MacLeod (incompetech.com), licensed under CC BY 3.0, via Wikimedia Commons`;
+const MACLEOD4 = (titles: string) =>
+  `“${titles}” by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0`;
 const EXAMPLE_PAIRS = [
   {
     id: "somewhere-basic",
@@ -51,6 +53,24 @@ const EXAMPLE_PAIRS = [
     credit: MACLEOD("Bit Shift” and “Echoes of Time"),
     a: { url: "/examples/bit-shift.mp3", file: "bit-shift.mp3" },
     b: { url: "/examples/echoes-of-time.mp3", file: "echoes-of-time.mp3" },
+  },
+  {
+    id: "fluffing-monkeys",
+    title: "Fluffing a Duck + Monkeys Spinning Monkeys",
+    credit: MACLEOD4("“Fluffing a Duck” and “Monkeys Spinning Monkeys”"),
+    licence: "https://creativecommons.org/licenses/by/4.0/",
+    licenceName: "CC BY 4.0",
+    a: { url: "/examples/fluffing-a-duck.mp3", file: "fluffing-a-duck.mp3" },
+    b: { url: "/examples/monkeys-spinning-monkeys.mp3", file: "monkeys-spinning-monkeys.mp3" },
+  },
+  {
+    id: "carefree-forecast",
+    title: "Carefree + Local Forecast",
+    credit: MACLEOD4("“Carefree” and “Local Forecast”"),
+    licence: "https://creativecommons.org/licenses/by/4.0/",
+    licenceName: "CC BY 4.0",
+    a: { url: "/examples/carefree.mp3", file: "carefree.mp3" },
+    b: { url: "/examples/local-forecast.mp3", file: "local-forecast.mp3" },
   },
 ];
 
@@ -815,7 +835,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             <span data-shipsite-example-credit={pair.credit}>
               {pair.credit} — source:{" "}
               <a href="https://incompetech.com/" target="_blank" rel="noopener">incompetech.com</a>;{" "}
-              <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener license">CC BY 3.0</a>.
+              <a href={pair.licence ?? "https://creativecommons.org/licenses/by/3.0/"} target="_blank" rel="noopener license">{pair.licenceName ?? "CC BY 3.0"}</a>.
             </span>
           </li>
         ))}
