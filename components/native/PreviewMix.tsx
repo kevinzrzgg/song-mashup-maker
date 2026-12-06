@@ -978,6 +978,7 @@ function Slider({
           step={step ?? 1}
           value={value}
           label={label}
+          display={display}
           invalid={invalid}
           errorId={errorId}
           fieldId={inputId}
@@ -998,19 +999,24 @@ function Slider({
 // can see it, and the submit then ran with no word to the visitor. Here the
 // typed text stays, a clean number moves the slider at once, and anything else
 // is caught by the form's own check on submit.
-function RateBox({ min, max, step, value, label, invalid, errorId, fieldId, onChange }: {
+function RateBox({ min, max, step, value, label, display, invalid, errorId, fieldId, onChange }: {
   min: number; max: number; step: number; value: number; label: string;
+  display: string;
   invalid?: boolean; errorId: string; fieldId: string; onChange: (value: number) => void;
 }) {
-  const [text, setText] = useState(String(value));
-  useEffect(() => { setText(String(value)); }, [value]);
+  // The box shows the same reading the slider does ("1.00×"), never a bare
+  // number that could be mistaken for BPM. While the visitor edits it, the raw
+  // digits come back so typing is not fought by the suffix.
+  const [text, setText] = useState(display);
+  const [focused, setFocused] = useState(false);
+  useEffect(() => { if (!focused) setText(display); }, [display, focused]);
   return (
     <input
       className="rate-field"
       type="text"
       inputMode="decimal"
       autoComplete="off"
-      aria-label={label}
+      aria-label={`${label} ${display}`}
       aria-invalid={invalid ? true : undefined}
       aria-describedby={invalid ? errorId : undefined}
       data-tool-input={`${fieldId}-text`}
@@ -1019,10 +1025,12 @@ function RateBox({ min, max, step, value, label, invalid, errorId, fieldId, onCh
       data-max={max}
       data-step={step}
       value={text}
+      onFocus={() => { setFocused(true); setText(String(value)); }}
+      onBlur={() => { setFocused(false); setText(display); }}
       onChange={(event) => {
         const raw = event.target.value;
         setText(raw);
-        const number = Number(raw.trim());
+        const number = Number(raw.replace(/[^0-9.]/g, ""));
         // A clean number moves the slider now; a half-typed one ("1.") that still
         // reads as the slider's own value is left alone so the dot is not eaten.
         if (raw.trim() !== "" && Number.isFinite(number) && number >= min && number <= max && number !== value) {
