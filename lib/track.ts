@@ -28,7 +28,15 @@ function push(name: string, props: TrackProps) {
 export function track(name: string, props: TrackProps = {}) {
   if (typeof window === "undefined") return;
   push(name, props);
-  const body = JSON.stringify({ name, path: location.pathname, props, sid: sessionId() });
+  const sid = sessionId();
+  // The same id also rides in a cookie, so an event the server writes on this
+  // visitor's request (a checkout, a paid export) joins the same funnel.
+  try {
+    document.cookie = `shipsite.sid=${sid}; path=/; max-age=31536000; SameSite=Lax`;
+  } catch {
+    // cookies unavailable: the event body still carries the id
+  }
+  const body = JSON.stringify({ name, path: location.pathname, props, sid });
   const send = () =>
     fetch("/api/_site/events", { method: "POST", body, headers: { "content-type": "application/json" }, keepalive: true }).catch(() => undefined);
   const beaconed = document.visibilityState === "hidden" && navigator.sendBeacon("/api/_site/events", new Blob([body], { type: "application/json" }));

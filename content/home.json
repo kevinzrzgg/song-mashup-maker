@@ -138,6 +138,11 @@
           "body": "When plans are on sale, a saved mashup stores the mode, levels, tempo, pitch, offsets, and the two file names. The original files stay on your computer."
         }
       ]
+    },
+    {
+      "id": "learn-more",
+      "title": "Learn more about mashups",
+      "body": "New to the idea? [What is a song mashup](/what-is-a-song-mashup/) explains it in plain words and tells a mashup from a remix or a medley. Ready to try: the [step-by-step guide](/how-to-make-a-song-mashup/) walks through it, and [Song Mashup Maker vs Lacuna](/song-mashup-maker-vs-lacuna/) compares this tool with another mashup maker. Plans are on the [pricing page](/pricing/)."
     }
   ],
   "faq": [

@@ -34,7 +34,11 @@ export function CheckoutPage({ route, content, config }: NativeRouteProps) {
           </header>
           <section className="checkout-card">
             <h2>{t.planLabel}: {chosen.name}</h2>
-            <a className="btn btn-primary" data-shipsite-checkout href={"/api/pay/checkout?plan=" + plan}>{t.buyPlan}</a>
+            {config.publicSalesAllowed ? (
+              <a className="btn btn-primary" data-shipsite-checkout href={"/api/pay/checkout?plan=" + plan}>{t.buyPlan}</a>
+            ) : (
+              <p className="coming-soon">Buying is not open yet. This plan will be {chosen.name} when it is.</p>
+            )}
             <p><a href="/pricing/">{t.seePlans}</a></p>
             <p><a href="/refunds/">{t.refunds}</a></p>
           </section>

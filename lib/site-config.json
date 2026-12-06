@@ -251,6 +251,28 @@
       "navLabel": "How to make a mashup",
       "lastModified": "2026-12-04",
       "canonical": "/how-to-make-a-song-mashup/"
+    },
+    {
+      "path": "/what-is-a-song-mashup/",
+      "contentKey": "what-is-a-song-mashup",
+      "role": "guide",
+      "title": "What Is a Song Mashup? Definition and How It Differs from a Remix",
+      "description": "What is a song mashup: one song's vocal over another song's backing, made from two rights-cleared recordings. What it is made of, how it differs from a remix or a medley, and when a pair will not fit.",
+      "index": true,
+      "navLabel": "What is a mashup",
+      "lastModified": "2026-12-05",
+      "canonical": "/what-is-a-song-mashup/"
+    },
+    {
+      "path": "/song-mashup-maker-vs-lacuna/",
+      "contentKey": "song-mashup-maker-vs-lacuna",
+      "role": "guide",
+      "title": "Song Mashup Maker vs Lacuna: Which Mashup Maker Fits You",
+      "description": "Looking for a mashup maker? Song Mashup Maker and Lacuna's Mashup Maker compared: inputs, sign-in, price and export, and who each fits.",
+      "index": true,
+      "navLabel": "Vs Lacuna",
+      "lastModified": "2026-12-05",
+      "canonical": "/song-mashup-maker-vs-lacuna/"
     }
   ],
   "nav": [
@@ -265,6 +287,14 @@
     {
       "label": "How to make a mashup",
       "href": "/how-to-make-a-song-mashup/"
+    },
+    {
+      "label": "What is a mashup",
+      "href": "/what-is-a-song-mashup/"
+    },
+    {
+      "label": "Vs Lacuna",
+      "href": "/song-mashup-maker-vs-lacuna/"
     }
   ],
   "navGroups": [],
@@ -720,9 +750,9 @@
       "Decode two rights-cleared audio files in the browser, overlay or sequence them so both still play in full, let the visitor set which file is louder, and apply manual tempo, pitch, and level without uploading the files."
     ],
     "requiresAuth": true,
-    "requiresBilling": true
+    "requiresBilling": false
   },
-  "publicSalesAllowed": true,
+  "publicSalesAllowed": false,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -965,6 +995,14 @@
         {
           "label": "How to make a mashup",
           "href": "/how-to-make-a-song-mashup/"
+        },
+        {
+          "label": "What is a mashup",
+          "href": "/what-is-a-song-mashup/"
+        },
+        {
+          "label": "Vs Lacuna",
+          "href": "/song-mashup-maker-vs-lacuna/"
         }
       ]
     },
@@ -1005,6 +1043,12 @@
   ],
   "footerNote": "Song Mashup Maker is an independent site. It is not affiliated with any label, RaveDJ, Musci, or Lacuna. A preview mix is a listen on your device, not a cleared release.",
   "attribution": false,
+  "freeFirstLaunch": {
+    "reason": "live_keys_missing",
+    "deferred": [
+      "live_payment_keys"
+    ]
+  },
   "analyticsTags": {
     "ga4": "G-QVDC41R1PW",
     "clarity": "zn7onmlh2y",
