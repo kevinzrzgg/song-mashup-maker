@@ -345,7 +345,7 @@ function planPayload(tier, used, env) {
   const limits = limitsOf(plan);
   const tierPrice = (item) => (item.id.endsWith("-annual") ? `${item.amount_usd} a year` : `${item.amount_usd} a month`);
   const intro = (item) =>
-    item.id === "maker" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
+    item.id === "maker"
       ? { first_period_amount_usd: 1, then_amount_usd: item.amount_usd, interval: "month", label: "$1 for the first month, then $9 a month" }
       : null;
   const plans = Object.values(PLANS).map((item) => ({
@@ -613,7 +613,7 @@ export async function handleApi(request, env) {
 
   if (path === "/api/pay/plans" && method === "GET") {
     const intro = (item) =>
-      item.id === "maker" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
+      item.id === "maker"
         ? { first_period_amount_usd: 1, then_amount_usd: item.amount_usd, interval: "month", label: "$1 for the first month, then $9 a month" }
         : null;
     return json({
@@ -679,7 +679,8 @@ export async function handleApi(request, env) {
       client_reference_id: who.sub,
       // The owner's intro price on the Maker monthly plan: the first period is $1,
       // then $9 a month. The coupon sits behind a first-time-customer promotion code
-      // (STRIPE_PROMO_MAKER_FIRST_MONTH, live only), so a returning buyer pays full price.
+      // (STRIPE_PROMO_MAKER_FIRST_MONTH, bound in both environments), so a returning
+      // buyer pays full price. The visitor never types a code.
       ...(plan === "maker" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
         ? { "discounts[0][promotion_code]": env.STRIPE_PROMO_MAKER_FIRST_MONTH }
         : {}),

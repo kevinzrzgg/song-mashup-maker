@@ -22,7 +22,7 @@
         },
         {
           "title": "Maker",
-          "body": "The middle plan, marked for a few saved mixes a month at $9 a month, or $90 a year."
+          "body": "The middle plan, marked for a few saved mixes a month. The first month costs a dollar; the renewal price is on the card."
         },
         {
           "title": "Maker, billed yearly",
@@ -84,7 +84,7 @@
   "faq": [
     {
       "question": "When does a paid plan start?",
-      "answer": "A paid plan starts when checkout succeeds. A monthly plan bills that day and again each month. A yearly plan bills once that day and again each year."
+      "answer": "A paid plan starts when checkout succeeds. A monthly plan bills that day and again each month. A yearly plan bills once that day and again each year. Maker monthly is $1 for the first month, then $9 a month from the second month on."
     },
     {
       "question": "How do I cancel?",
@@ -124,7 +124,7 @@
             "name": "When does a paid plan start?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A paid plan starts when checkout succeeds. Monthly plans bill that day and again each month. Yearly plans bill once that day and again each year. Each plan's price is on its card above."
+              "text": "A paid plan starts when checkout succeeds. Monthly plans bill that day and again each month. Yearly plans bill once that day and again each year. Maker monthly is $1 for the first month, then $9 a month from the second month on."
             }
           },
           {

@@ -26,6 +26,9 @@ const TIERS = [
     name: "Maker",
     monthly: 9,
     yearly: 90,
+    // The owner's intro offer, shown on the card no matter which secrets are bound:
+    // first month $1 (a first-customer $8-off coupon applied automatically at checkout), then $9/mo.
+    intro: 1,
     blurb: "A handful of saved mixes a month, plus a WAV you can take home.",
     points: ["15 saved mashups", "30 WAV exports a month", "6 files in a batch"],
     cta: "Get Maker",
@@ -56,31 +59,16 @@ function money(value: number) {
 export function PricingPage({ route, content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
   const [yearly, setYearly] = useState(false);
-  const [intros, setIntros] = useState<Record<string, string>>({});
   useEffect(() => { track("price_view", { page: "pricing", period: yearly ? "yearly" : "monthly" }); }, [yearly]);
-  useEffect(() => {
-    fetch("/api/pay/plans")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        const list = (data && Array.isArray(data.plans) ? data.plans : []) as { id?: string; intro?: { label?: string } | string | null }[];
-        const next: Record<string, string> = {};
-        for (const item of list) {
-          const label = typeof item.intro === "string" ? item.intro : item.intro && item.intro.label;
-          if (item.id && label) next[item.id] = label;
-        }
-        setIntros(next);
-      })
-      .catch(() => {});
-  }, []);
   const planSections = content.sections.filter((section) => section.id !== "faq");
   return (
     <>
       <SkipLink t={t} />
       <SiteHeader config={config} currentPath={route.path} />
       <main id="content">
-        <article className="page">
+        <article className="page pricing-page">
           <header className="page-head">
-            <h1 className="text-display">{content.h1}</h1>
+            <h1>{content.h1}</h1>
             {content.heroText ? <RichText className="lede" text={content.heroText} /> : null}
           </header>
           <div className="bill-toggle" role="group" aria-label="Billing period">
@@ -93,25 +81,28 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
           </div>
           <div className="tier-row">
             {TIERS.map((tier) => {
-              const figure = yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly;
+              const intro = "intro" in tier && tier.intro && !yearly;
+              const figure = intro ? 1 : yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly;
               return (
                 <article key={tier.id} className={tier.popular ? "tier is-popular" : "tier"}>
                   {tier.popular ? (
                     <>
+                      {intro ? <span className="tier-flag">First month $1</span> : null}
                       <span className="tier-badge">Most popular</span>
                     </>
                   ) : null}
                   <h2>{tier.name}</h2>
                   <p className="price">
                     <span className="price-figure">{money(figure)}</span>
-                    <span className="price-unit">{tier.monthly === 0 ? "" : "/mo"}</span>
+                    <span className="price-unit">{intro ? "first month" : tier.monthly === 0 ? "" : "/mo"}</span>
+                    {intro ? <span className="was">{money(tier.monthly)}/mo</span> : null}
                   </p>
-                  {yearly && tier.yearly > 0 ? (
+                  {intro ? (
+                    <p className="price-aside">Then $9/mo. Cancel before renewal.</p>
+                  ) : yearly && tier.yearly > 0 ? (
                     <p className="price-aside">Save ${tier.monthly * 12 - tier.yearly} a year. Billed {money(tier.yearly)} yearly.</p>
                   ) : (
-                    <p className="price-aside">
-                      {tier.monthly === 0 ? "No charge." : intros[tier.id] ? intros[tier.id] : "Billed monthly. Cancel before renewal."}
-                    </p>
+                    <p className="price-aside">{tier.monthly === 0 ? "No charge." : "Billed monthly. Cancel before renewal."}</p>
                   )}
                   <p className="tier-blurb">{tier.blurb}</p>
                   <ul>

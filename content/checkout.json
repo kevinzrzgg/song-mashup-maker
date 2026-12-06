@@ -2,7 +2,7 @@
   "title": "Checkout — Song Mashup Maker",
   "description": "Pay for Maker or Studio on Song Mashup Maker. The figure you confirm is the price for this period. Cancel later from your account.",
   "h1": "Checkout",
-  "heroText": "You chose a plan on the pricing page. This screen takes you to Stripe's secure checkout, where you confirm the plan name and price before you pay. Card details go to Stripe, never to a form on this site.",
+  "heroText": "You chose a plan on the pricing page. This screen takes you to Stripe's secure checkout, where you confirm the plan name and price before you pay. Maker monthly is $1 for its first month, then $9 a month. Card details go to Stripe, never to a form on this site.",
   "ctas": [
     {
       "label": "Back to pricing",
