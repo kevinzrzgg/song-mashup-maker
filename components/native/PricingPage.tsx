@@ -56,7 +56,22 @@ function money(value: number) {
 export function PricingPage({ route, content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
   const [yearly, setYearly] = useState(false);
+  const [intros, setIntros] = useState<Record<string, string>>({});
   useEffect(() => { track("price_view", { page: "pricing", period: yearly ? "yearly" : "monthly" }); }, [yearly]);
+  useEffect(() => {
+    fetch("/api/pay/plans")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const list = (data && Array.isArray(data.plans) ? data.plans : []) as { id?: string; intro?: { label?: string } | string | null }[];
+        const next: Record<string, string> = {};
+        for (const item of list) {
+          const label = typeof item.intro === "string" ? item.intro : item.intro && item.intro.label;
+          if (item.id && label) next[item.id] = label;
+        }
+        setIntros(next);
+      })
+      .catch(() => {});
+  }, []);
   const planSections = content.sections.filter((section) => section.id !== "faq");
   return (
     <>
@@ -94,7 +109,9 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                   {yearly && tier.yearly > 0 ? (
                     <p className="price-aside">Save ${tier.monthly * 12 - tier.yearly} a year. Billed {money(tier.yearly)} yearly.</p>
                   ) : (
-                    <p className="price-aside">{tier.monthly === 0 ? "No charge." : "Billed monthly. Cancel before renewal."}</p>
+                    <p className="price-aside">
+                      {tier.monthly === 0 ? "No charge." : intros[tier.id] ? intros[tier.id] : "Billed monthly. Cancel before renewal."}
+                    </p>
                   )}
                   <p className="tier-blurb">{tier.blurb}</p>
                   <ul>

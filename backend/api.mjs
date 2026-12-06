@@ -339,11 +339,15 @@ async function contactLimit(env, request) {
   return false;
 }
 
-function planPayload(tier, used) {
+function planPayload(tier, used, env) {
   const plan = PLANS[tier] || PLANS.free;
   const spent = used || { saves: 0, exports: 0 };
   const limits = limitsOf(plan);
   const tierPrice = (item) => (item.id.endsWith("-annual") ? `${item.amount_usd} a year` : `${item.amount_usd} a month`);
+  const intro = (item) =>
+    item.id === "maker" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
+      ? { first_period_amount_usd: 1, then_amount_usd: item.amount_usd, interval: "month", label: "$1 for the first month, then $9 a month" }
+      : null;
   const plans = Object.values(PLANS).map((item) => ({
     id: item.id,
     name: item.name,
@@ -352,6 +356,7 @@ function planPayload(tier, used) {
     billing_period: item.interval || "none",
     yearly_amount_usd: item.yearly_amount_usd ?? null,
     price_label: item.amount_usd === 0 ? "Free" : tierPrice(item),
+    intro: intro(item),
     ...limitsOf(item),
     saves_limit: item.saves_limit,
     exports_limit: item.exports_limit,
@@ -607,7 +612,22 @@ export async function handleApi(request, env) {
   }
 
   if (path === "/api/pay/plans" && method === "GET") {
-    return json({ plans: Object.values(PLANS).map((plan) => ({ ...planPayload(plan), plan: plan.id })) });
+    const intro = (item) =>
+      item.id === "maker" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
+        ? { first_period_amount_usd: 1, then_amount_usd: item.amount_usd, interval: "month", label: "$1 for the first month, then $9 a month" }
+        : null;
+    return json({
+      plans: Object.values(PLANS).map((item) => ({
+        id: item.id,
+        name: item.name,
+        amount_usd: item.amount_usd,
+        interval: item.interval,
+        price_label: item.amount_usd === 0 ? "Free" : item.id.endsWith("-annual") ? `${item.amount_usd} a year` : `${item.amount_usd} a month`,
+        intro: intro(item),
+        ...limitsOf(item),
+        features: item.features,
+      })),
+    });
   }
 
   if (path === "/api/pay/plan" && method === "GET") {
@@ -618,16 +638,17 @@ export async function handleApi(request, env) {
         .bind(checkoutSession, who?.sub || "").first();
       return json({ status: row ? "paid" : "open", plan: row?.tier || null, paid: Boolean(row) });
     }
-    return json(planPayload(await entitlementFor(env, who), who));
+    return json(planPayload(await entitlementFor(env, who), who, env));
   }
 
   if (path === "/api/pay/checkout" && method === "GET") {
     const plan = url.searchParams.get("plan") || "";
     if (!PLANS[plan] || plan === "free") return err(400, "unknown_plan", "That plan is not for sale.");
     const key = stripeKey(env);
-    // The STRIPE_PRICE_* vars hold the preview's test price ids; production charges with the
-    // tier's own live price, found by its tag below, never with a test-mode price id.
-    let priceId = env.SHIPSITE_ENVIRONMENT === "production" ? "" : env[PRICE_VAR_OF_TIER[plan]];
+    // The STRIPE_PRICE_* vars hold this environment's own price ids (test ids on the
+    // preview, live ids in [env.production.vars]); production never falls back to the
+    // preview's price id — a tier with no recorded id is found by its tag below.
+    let priceId = env[PRICE_VAR_OF_TIER[plan]] || "";
     if (!key) return err(503, "payments_not_connected", "Checkout is not connected yet.");
     const sameProject = (id) => { const norm = (x) => String(x || "").replace(/-/g, "_"); return !env.SHIPSITE_PROJECT_ID || norm(id) === norm(env.SHIPSITE_PROJECT_ID); };
     if (!priceId) {
@@ -656,6 +677,12 @@ export async function handleApi(request, env) {
       "line_items[0][quantity]": "1",
       ...(customer?.customer_id ? { customer: customer.customer_id } : { customer_email: who.email }),
       client_reference_id: who.sub,
+      // The owner's intro price on the Maker monthly plan: the first period is $1,
+      // then $9 a month. The coupon sits behind a first-time-customer promotion code
+      // (STRIPE_PROMO_MAKER_FIRST_MONTH, live only), so a returning buyer pays full price.
+      ...(plan === "maker" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
+        ? { "discounts[0][promotion_code]": env.STRIPE_PROMO_MAKER_FIRST_MONTH }
+        : {}),
       ...metaFields("metadata["),
       ...metaFields("subscription_data[metadata]["),
       success_url: `${originOf(request, env)}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
