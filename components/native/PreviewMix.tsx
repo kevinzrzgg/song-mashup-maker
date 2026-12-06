@@ -887,7 +887,7 @@ function Well({
         data-tool-input={inputId.endsWith("-f1") ? "f1" : "f2"}
         onChange={(event) => onPick(event.target.files?.[0])}
       />
-      <label htmlFor={inputId} className="btn btn-secondary choose">{choose}</label>
+      <button type="button" className="btn btn-secondary choose" aria-label={choose} onClick={() => inputRef.current?.click()}>{choose}</button>
     </div>
   );
 }

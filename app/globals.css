@@ -460,7 +460,7 @@ select:active { background-color: #0c1826; }
   .drop strong { font-size: 15px; }
   .drop .hint, .hint { display: none; }
   .drop .hint.loaded { display: block; }
-  .choose, .drop .btn-secondary { min-height: 36px; padding: 0 12px; }
+  .choose, .drop .btn-secondary { min-height: 44px; padding: 0 12px; }
   .go, #go { min-height: 44px; }
   .mix-card { padding: 10px; gap: 8px; }
   .wells { grid-template-columns: 1fr; gap: 8px; }
