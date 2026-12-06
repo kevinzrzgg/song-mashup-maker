@@ -437,7 +437,12 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     const fields = Array.from(root.querySelectorAll<HTMLInputElement>("input.rate-field"));
     for (const field of fields) {
       const raw = field.value.trim();
-      const number = Number(raw);
+      // The box shows the value with its unit ("1.00×", "80 %"); a bare number
+      // stays valid too, so a visitor can type either reading.
+      const stripped = raw.replace(/×/g, "");
+      const percent = stripped.trim().endsWith("%");
+      const digits = percent ? stripped.trim().slice(0, -1) : stripped;
+      const number = Number(digits.trim());
       const min = Number(field.dataset.min);
       const max = Number(field.dataset.max);
       const bad = raw === "" || !Number.isFinite(number) || number < min || number > max;
