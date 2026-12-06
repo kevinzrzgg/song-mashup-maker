@@ -881,6 +881,7 @@ function Well({
       <input
         ref={inputRef}
         id={inputId}
+        aria-label={title}
         className="file-input"
         type="file"
         accept="audio/mpeg,audio/wav,audio/wave,.mp3,.wav"
