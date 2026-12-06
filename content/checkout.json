@@ -1,6 +1,6 @@
 {
   "title": "Checkout — Song Mashup Maker",
-  "description": "Song Mashup Maker checkout for the Maker and Studio plans. Card details go to Stripe, never to a form on this site.",
+  "description": "Pay for Maker or Studio on Song Mashup Maker. The figure you confirm is the price for this period. Cancel later from your account.",
   "h1": "Checkout",
   "heroText": "You chose a plan on the pricing page. This screen takes you to Stripe's secure checkout, where you confirm the plan name and price before you pay. Card details go to Stripe, never to a form on this site.",
   "ctas": [
