@@ -246,3 +246,151 @@ export function formatClock(seconds: number): string {
 export function creditLine(firstName: string, secondName: string): string {
   return `Preview mix made with Song Mashup Maker. Files: ${firstName} and ${secondName}.`;
 }
+
+// ---------- Pair check ----------
+// Before any mix is rendered, overlay pairs are checked for three reasons a
+// pair cannot sit together: no steady beat in either song, a wide tempo gap,
+// or distant keys. The thresholds are deliberately loose — a real pair the
+// visitor chose must never be refused by mistake.
+
+export type PairCheck = { reason: "beat" | "tempo" | "key" } | null;
+
+type BeatProfile = { bpm: number | null; steady: boolean };
+
+const GOERTZEL_WIN = 4096;
+const KEY_BASE_HZ = 130.813; // C3
+const KEY_SEMITONES = 36; // C3..B5
+
+/** Autocorrelation peak of the energy envelope, at 100 windows a second. */
+function beatProfile(buffer: AudioBuffer): BeatProfile | null {
+  const rate = buffer.sampleRate;
+  const data = buffer.getChannelData(0);
+  const win = Math.max(1, Math.round(rate / 100));
+  const maxFrames = 100 * 90; // at most 90 seconds
+  const frames = Math.min(Math.floor(data.length / win), maxFrames);
+  if (frames < 300) return null;
+  const energy = new Float64Array(frames);
+  for (let f = 0; f < frames; f += 1) {
+    const start = f * win;
+    let sum = 0;
+    for (let i = 0; i < win; i += 1) {
+      const s = data[start + i];
+      sum += s * s;
+    }
+    energy[f] = sum;
+  }
+  let mean = 0;
+  for (let f = 0; f < frames; f += 1) mean += energy[f];
+  mean /= frames;
+  if (!(mean > 0)) return null;
+  for (let f = 0; f < frames; f += 1) energy[f] -= mean;
+
+  const normPeak = (lag: number): number => {
+    let s0 = 0;
+    let s1 = 0;
+    let sum = 0;
+    for (let f = 0; f + lag < frames; f += 1) {
+      s0 += energy[f] * energy[f];
+      s1 += energy[f + lag] * energy[f + lag];
+      sum += energy[f] * energy[f + lag];
+    }
+    const denom = Math.sqrt(s0 * s1);
+    return denom > 0 ? sum / denom : 0;
+  };
+
+  const lagMin = Math.max(2, Math.round(6000 / 180)); // 100 windows/s
+  const lagMax = Math.min(frames - 2, Math.round(6000 / 60));
+  if (lagMax <= lagMin) return null;
+  let bestLag = 0;
+  let best = 0;
+  for (let lag = lagMin; lag <= lagMax; lag += 1) {
+    const v = normPeak(lag);
+    if (v > best) {
+      best = v;
+      bestLag = lag;
+    }
+  }
+  let bpm: number | null = null;
+  if (bestLag > 0) {
+    bpm = 6000 / bestLag;
+    while (bpm < 60) bpm *= 2;
+    while (bpm >= 120) bpm /= 2;
+    bpm = Math.round(bpm * 10) / 10;
+  }
+  // Steady means a clear periodic peak, not silence or speech-like energy.
+  return { bpm: best >= 0.12 ? bpm : null, steady: best >= 0.12 };
+}
+
+/** One Goertzel power reading of one frequency over one window. */
+function goertzel(data: Float32Array, start: number, len: number, freq: number, rate: number): number {
+  const k = (2 * Math.PI * freq) / rate;
+  const coeff = 2 * Math.cos(k);
+  let s1 = 0;
+  let s2 = 0;
+  for (let i = 0; i < len; i += 1) {
+    const s0 = data[start + i] + coeff * s1 - s2;
+    s2 = s1;
+    s1 = s0;
+  }
+  return s1 * s1 + s2 * s2 - coeff * s1 * s2;
+}
+
+/** Coarse 12-class chroma profile over C3..B5, normalized to sum 1. */
+function keyProfile(buffer: AudioBuffer): Float64Array | null {
+  const data = buffer.getChannelData(0);
+  const rate = buffer.sampleRate;
+  const usable = Math.min(data.length, Math.floor(rate * 90));
+  if (usable < GOERTZEL_WIN * 2) return null;
+  const profile = new Float64Array(12);
+  const windows = 6;
+  for (let w = 0; w < windows; w += 1) {
+    const start = Math.floor(((w + 0.5) / windows) * (usable - GOERTZEL_WIN));
+    for (let s = 0; s < KEY_SEMITONES; s += 1) {
+      const freq = KEY_BASE_HZ * Math.pow(2, s / 12);
+      profile[s % 12] += goertzel(data, start, GOERTZEL_WIN, freq, rate);
+    }
+  }
+  let total = 0;
+  for (let i = 0; i < 12; i += 1) total += profile[i];
+  if (!(total > 0)) return null;
+  for (let i = 0; i < 12; i += 1) profile[i] /= total;
+  return profile;
+}
+
+export function analyzePair(a: DecodedSong, b: DecodedSong): PairCheck {
+  const beatA = beatProfile(a.buffer);
+  const beatB = beatProfile(b.buffer);
+  if (beatA && beatB && !beatA.steady && !beatB.steady) {
+    return { reason: "beat" };
+  }
+  if (beatA?.bpm && beatB?.bpm) {
+    const hi = Math.max(beatA.bpm, beatB.bpm);
+    const lo = Math.min(beatA.bpm, beatB.bpm);
+    // A ratio the visitor cannot hear as one shared tempo (half or double
+    // speed folds back inside, so a true 1.9×+ gap is left).
+    if (lo > 0 && hi / lo > 1.9) return { reason: "tempo" };
+  }
+  const keyA = keyProfile(a.buffer);
+  const keyB = keyProfile(b.buffer);
+  if (keyA && keyB) {
+    let best = 0;
+    for (let rotate = 0; rotate < 12; rotate += 1) {
+      let dot = 0;
+      let na = 0;
+      let nb = 0;
+      for (let i = 0; i < 12; i += 1) {
+        const va = keyA[i];
+        const vb = keyB[(i + rotate) % 12];
+        dot += va * vb;
+        na += va * va;
+        nb += vb * vb;
+      }
+      const cos = dot / (Math.sqrt(na * nb) || 1);
+      if (cos > best) best = cos;
+    }
+    // Even the best rotation far below ~0.5 similarity: distant keys.
+    if (best < 0.35) return { reason: "key" };
+  }
+  return null;
+}
+

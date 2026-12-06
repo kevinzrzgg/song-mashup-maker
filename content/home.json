@@ -51,7 +51,7 @@
       "items": [
         {
           "title": "Two files, not a search",
-          "body": "There is no YouTube or Spotify box. You bring an MP3 or WAV you have the rights to use, up to 50 MB and 10 minutes each."
+          "body": "There is no YouTube or Spotify box. You bring two files you have the rights to use from your own computer; the wells name any file they cannot take."
         },
         {
           "title": "No stem split",
@@ -74,7 +74,7 @@
       "steps": [
         {
           "title": "Add song 1 and song 2",
-          "body": "Each well takes an MP3 or WAV, 50 MB and 10 minutes. A file that fails to decode is named in that well."
+          "body": "A file that fails to decode is named in that well."
         },
         {
           "title": "Open More options if you need them",
@@ -140,9 +140,14 @@
       ]
     },
     {
+      "id": "hand-back",
+      "title": "Ready to hear yours?",
+      "body": "Bring your two files, or load the example pair, and hear the overlay right on this page — [add both songs and make a preview mix](#mix-tool)."
+    },
+    {
       "id": "learn-more",
       "title": "Learn more about mashups",
-      "body": "New to the idea? [What is a song mashup](/what-is-a-song-mashup/) explains it in plain words and tells a mashup from a remix or a medley. Ready to try: the [step-by-step guide](/how-to-make-a-song-mashup/) walks through it, and [Song Mashup Maker vs Lacuna](/song-mashup-maker-vs-lacuna/) compares this tool with another mashup maker. Plans are on the [pricing page](/pricing/)."
+      "body": "New to the idea? [What is a song mashup](/what-is-a-song-mashup/) explains it in plain words and tells a mashup from a remix or a medley. The [step-by-step guide](/how-to-make-a-song-mashup/) walks through it, and [Song Mashup Maker vs Lacuna](/song-mashup-maker-vs-lacuna/) compares this tool with another mashup maker. Plans are on the [pricing page](/pricing/). Ready to hear yours: add both songs above and press Hear the preview mix."
     }
   ],
   "faq": [

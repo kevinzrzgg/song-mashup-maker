@@ -15,9 +15,11 @@ import {
   type LeadId,
   type MixMode,
   type MixResult,
+  analyzePair,
+  type PairCheck,
 } from "./mix-engine";
 
-type Phase = "idle" | "working" | "ready" | "error";
+type Phase = "idle" | "working" | "ready" | "error" | "stopped";
 
 type SongSlot = {
   file: File;
@@ -99,6 +101,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const [stage, setStage] = useState(t.stageDecode);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
+  const [stopReason, setStopReason] = useState("");
   const [result, setResult] = useState<MixResult | null>(null);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
@@ -364,6 +367,21 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setSlot1({ file: fileA, song: songA });
       setSlot2({ file: fileB, song: songB });
       setProgress(28);
+      if (modeNow === "overlay") {
+        // A pair that cannot sit together stops here, with a named reason,
+        // instead of rendering a mix no one can use.
+        const mismatch = analyzePair(songA, songB);
+        if (mismatch) {
+          setStopReason(mismatch.reason === "beat" ? t.stopBeat : mismatch.reason === "tempo" ? t.stopTempo : t.stopKey);
+          setResult(null);
+          setProgress(100);
+          setPhase("stopped");
+          track("task_error", { reason: `pair_mismatch:${mismatch.reason}` });
+          const jm = jobMeta.current as { started: number; ms: number; outcome: string; reason: string } | null;
+          if (jm) { jm.ms = Date.now() - jm.started; jm.outcome = "error"; jm.reason = "pair_mismatch"; }
+          return;
+        }
+      }
       setStage(t.stageMix);
       const rendered = await renderMix(songA, songB, {
         mode: modeNow, lead: leadNow, level: levelNow, speed: speedNow, pitch: pitchNow, offset1: offset1Now, offset2: offset2Now,
@@ -600,7 +618,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
 
   const leadName = lead === "f1" ? t.louderFirst : t.louderSecond;
   const shownLevel = Math.round(level);
-  const tempoShown = Math.round(speed * 100);
+  const tempoShown = `${speed.toFixed(2)}×`;
   const tempoLine = `${t.tempo} ${tempoShown}. ${t.pitch} ${Math.round(pitch)} ${t.cents}.`;
   const duration = result?.duration ?? 0;
 
@@ -612,7 +630,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       data-tool="preview-mix" onInputCapture={() => jobNext("adjust")} onChangeCapture={() => jobNext("adjust")}
       data-capability="preview-mix"
       data-operation="preview-mix"
-      data-state={phase === "ready" ? "ready" : phase === "error" ? "error" : phase === "working" ? "working" : "idle"}
+      data-state={phase === "ready" ? "ready" : phase === "error" ? "error" : phase === "working" ? "working" : phase === "stopped" ? "stopped" : "idle"}
     >
       <div className="mix-inputs">
       <div className="wells">
@@ -714,6 +732,15 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           <span className="err-mark" aria-hidden="true">!</span>
           <span>{error}</span>
         </p>
+      ) : null}
+
+      {phase === "stopped" ? (
+        <div className="result capability-output" data-tool-output data-state="stopped" role="alert">
+          <p className="err">
+            <span className="err-mark" aria-hidden="true">!</span>
+            <span>{stopReason}</span>
+          </p>
+        </div>
       ) : null}
 
       {phase === "working" ? (
@@ -986,7 +1013,7 @@ function RateBox({ min, max, step, value, label, invalid, errorId, fieldId, onCh
       aria-label={label}
       aria-invalid={invalid ? true : undefined}
       aria-describedby={invalid ? errorId : undefined}
-      data-tool-input={fieldId}
+      data-tool-input={`${fieldId}-text`}
       data-field-name={fieldId}
       data-min={min}
       data-max={max}

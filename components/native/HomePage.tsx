@@ -13,10 +13,12 @@ export function HomePage({ route, content, config }: NativeRouteProps) {
       <main id="content" className="wrap hero">
         <h1>{content.h1}</h1>
         <RichText className="lede" text={content.heroText} />
-        <PreviewMix t={t} paid={false} />
+        <div id="mix-tool">
+          <PreviewMix t={t} paid={false} />
+        </div>
         <p className="fresh"><time dateTime="2026-11-28">Updated 28 November 2026</time></p>
         <div className="below">
-          {(content.sections ?? []).map((section) => (
+          {(content.sections ?? []).filter((section) => section.id !== "hand-back").map((section) => (
             <section key={section.id} id={section.id} className="block">
               <h2>{section.title}</h2>
               {section.body ? <RichText text={section.body} className="prose" /> : null}
@@ -61,6 +63,16 @@ export function HomePage({ route, content, config }: NativeRouteProps) {
               </div>
             </section>
           ) : null}
+          {(() => {
+            const handBack = (content.sections ?? []).find((section) => section.id === "hand-back");
+            if (!handBack) return null;
+            return (
+              <section className="block" id={handBack.id}>
+                <h2>{handBack.title}</h2>
+                <RichText className="prose hand-back" text={handBack.body} />
+              </section>
+            );
+          })()}
         </div>
       </main>
       <SiteFooter config={config} />
