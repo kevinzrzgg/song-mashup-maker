@@ -168,6 +168,44 @@ h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0;
   justify-self: start;
 }
 .more-panel { display: grid; gap: 8px; }
+
+/* Free batch limit card: inline at the control that hit the limit, or a bottom
+   sheet on a narrow screen, one entry offer with one large filled button. */
+.limit-card {
+  margin: 12px 0 0;
+  padding: 18px;
+  display: grid;
+  gap: 10px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  max-width: 100%;
+}
+.limit-card h3 { margin: 0; font-size: 19px; }
+.limit-card ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.limit-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  font-size: 17px;
+  text-decoration: none;
+}
+.limit-aside { margin: 0; color: var(--ink-quiet); font-size: var(--small); }
+.limit-card.is-sheet {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 24px));
+  z-index: 40;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Pricing: each tier's checkout control is the card's one large primary button,
+   full width, in both billing states. */
+.tier .btn, .tier .btn-secondary { width: 100%; display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .more-panel label, .field { display: grid; gap: 4px; font-size: var(--small); }
 .options {
   display: flex;

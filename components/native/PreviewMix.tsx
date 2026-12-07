@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { formatMessage, type UiStrings } from "../../lib/ui-strings";
+import { LimitCard } from "../Paywall";
 import {
   bufferToWav,
   checkFile,
@@ -157,6 +158,44 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     void takeFile(which, file);
   }
 
+  // The plan's batch limit (free 2 files, Maker 6) is enforced at the control
+  // the visitor just used: a pick or drop that would take the batch past the
+  // limit keeps the files that fit and shows the entry-offer card there.
+  const batchLimit = paid ? 6 : 2;
+  const [missing, setMissing] = useState<0 | 1 | 2 | 3>(0);
+  const [limitWell, setLimitWell] = useState<1 | 2 | null>(null);
+
+  function showLimitCard(which: 1 | 2) {
+    let shown = false;
+    try { shown = sessionStorage.getItem("shipsite.paywall.limit") === "1"; } catch { /* no storage: still show */ }
+    if (shown) return; // at most once per session per moment
+    setLimitWell(which);
+  }
+
+  async function takeFiles(which: 1 | 2, files: File[]) {
+    if (files.length === 0) return;
+    const used = (slot1Ref.current ? 1 : 0) + (slot2Ref.current ? 1 : 0);
+    if (used + files.length > batchLimit) showLimitCard(which);
+    const room = Math.max(0, batchLimit - used);
+    const kept = files.slice(0, room);
+    // Mark every picked file as handled so the change watcher never replays
+    // it; the kept ones are unmarked as the batch handler takes them itself.
+    for (const file of files) ownFiles.current.add(file.name + ':' + file.size);
+    const targets: Array<1 | 2> = [];
+    const other: 1 | 2 = which === 1 ? 2 : 1;
+    const filled = (w: 1 | 2) => (w === 1 ? slot1Ref.current : slot2Ref.current);
+    if (!filled(which)) targets.push(which);
+    if (!filled(other)) targets.push(other);
+    for (let i = 0; i < kept.length && i < targets.length; i++) {
+      ownFiles.current.delete(kept[i].name + ':' + kept[i].size);
+      await takeFile(targets[i], kept[i]);
+    }
+    if (kept.length < files.length) {
+      // Files the plan does not allow never sit in the inputs.
+      for (const input of [file1.current, file2.current]) if (input) input.value = "";
+    }
+  }
+
   function assignPickedFile(input: HTMLInputElement | null, file: File) {
     if (!input) return;
     const bag = new DataTransfer();
@@ -271,17 +310,13 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   }
 
   function onDrop(which: 1 | 2, event: React.DragEvent) {
-    event.preventDefault();
-    setDrag(null);
-    const file = event.dataTransfer.files?.[0];
-    void takeFile(which, file);
+    const files = Array.from(event.dataTransfer?.files ?? []);
+    if (files.length > 1) { event.preventDefault(); void takeFiles(which, files); return; }
+    void takeFile(which, files[0]);
   }
 
   const ready = Boolean(slot1 && slot2);
   const primaryLabel = phase === "working" ? t.workingLabel : ready ? t.hearMix : t.addBoth;
-
-  const [missing, setMissing] = useState<0 | 1 | 2 | 3>(0);
-
   function pointAtEmpty() {
     if (!slot1) file1.current?.click();
     else if (!slot2) file2.current?.click();
@@ -650,7 +685,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           missing={Boolean(missing & 1)}
           inputId={`${reactId}-f1`}
           inputRef={file1}
-          onPick={(file) => void takeFile(1, file)}
+          onPick={(files) => void takeFiles(1, files)}
           onDrag={(over) => setDrag(over ? 1 : null)}
           onDrop={(event) => onDrop(1, event)}
         />
@@ -665,11 +700,12 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           missing={Boolean(missing & 2)}
           inputId={`${reactId}-f2`}
           inputRef={file2}
-          onPick={(file) => void takeFile(2, file)}
+          onPick={(files) => void takeFiles(2, files)}
           onDrag={(over) => setDrag(over ? 2 : null)}
           onDrop={(event) => onDrop(2, event)}
         />
       </div>
+      {limitWell ? <LimitCard which={limitWell} /> : null}
       <div className="knobs" ref={knobRef} role="group" aria-label={t.knobsLabel}>
         <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} invalid={badField?.id === "speed"} message={badField?.message} />
         <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} invalid={badField?.id === "pitch"} message={badField?.message} />
@@ -916,7 +952,7 @@ function Well({
   missing?: boolean;
   inputId: string;
   inputRef: React.RefObject<HTMLInputElement | null>;
-  onPick: (file: File | undefined) => void;
+  onPick: (files: File[]) => void;
   onDrag: (over: boolean) => void;
   onDrop: (event: React.DragEvent) => void;
 }) {
@@ -938,7 +974,8 @@ function Well({
         type="file"
         accept="audio/mpeg,audio/wav,audio/wave,.mp3,.wav"
         data-tool-input={inputId.endsWith("-f1") ? "f1" : "f2"}
-        onChange={(event) => onPick(event.target.files?.[0])}
+        multiple
+        onChange={(event) => onPick(Array.from(event.target.files ?? []))}
       />
       <button type="button" className="btn btn-secondary choose" aria-label={choose} onClick={() => inputRef.current?.click()}>{choose}</button>
     </div>
@@ -1014,7 +1051,16 @@ function RateBox({ min, max, step, value, label, display, invalid, errorId, fiel
   // digits come back so typing is not fought by the suffix.
   const [text, setText] = useState(display);
   const [focused, setFocused] = useState(false);
-  useEffect(() => { if (!focused) setText(display); }, [display, focused]);
+  useEffect(() => {
+    if (focused) return;
+    // A value that does not read as a number (or is out of range) stays in the
+    // box through the blur, so pressing the run button reports it ("is not a
+    // valid number") and highlights the field instead of quietly restoring the
+    // slider's own value and looking like the press did nothing.
+    const number = Number(text.replace(/[^0-9.]/g, ""));
+    if (text.trim() === "" || !Number.isFinite(number) || number < min || number > max) return;
+    setText(display);
+  }, [display, focused, text, min, max]);
   return (
     <input
       className="rate-field"
@@ -1031,7 +1077,9 @@ function RateBox({ min, max, step, value, label, display, invalid, errorId, fiel
       data-step={step}
       value={text}
       onFocus={() => { setFocused(true); setText(String(value)); }}
-      onBlur={() => { setFocused(false); setText(display); }}
+      onBlur={() => {
+        setFocused(false);
+      }}
       onChange={(event) => {
         const raw = event.target.value;
         setText(raw);
