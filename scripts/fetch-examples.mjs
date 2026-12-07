@@ -24,19 +24,20 @@ export async function fetchExamples(distDir = "dist") {
       if (sha(readFileSync(out)) === hash) continue;
     } catch {}
     let bytes;
-    for (let attempt = 1; attempt <= 4 && !bytes; attempt++) {
+    for (let attempt = 1; attempt <= 8 && !bytes; attempt++) {
       try {
         const res = await fetch(BASE + remote, {
           headers: { "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36" },
-          signal: AbortSignal.timeout(90000),
+          signal: AbortSignal.timeout(120000),
         });
         if (!res.ok) throw new Error(`${name}: ${res.status}`);
         bytes = Buffer.from(await res.arrayBuffer());
       } catch (error) {
         console.warn(`examples: ${name} attempt ${attempt} failed: ${error.message}`);
+        if (attempt < 8) await new Promise((r) => setTimeout(r, 3000 * attempt));
       }
     }
-    if (!bytes) throw new Error(`${name}: could not download`);
+    if (!bytes) throw new Error(`${name}: could not download after 8 attempts`);
     if (sha(bytes) !== hash) throw new Error(`${name}: checksum mismatch`);
     writeFileSync(out, bytes);
   }
