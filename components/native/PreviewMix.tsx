@@ -386,7 +386,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     setStage(t.stageDecode);
       track("task_start", { source: "upload" });
       jobMeta.current = { started: Date.now(), ms: 0, reported: false, outcome: "error", reason: "unknown", dur: 0 };
-    jobMeta.current = { started: Date.now(), ms: 0, reported: false } as never;
 
     setProgress(8);
     setError("");
