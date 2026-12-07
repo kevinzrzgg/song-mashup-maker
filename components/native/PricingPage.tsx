@@ -29,7 +29,7 @@ const TIERS = [
     // The owner's intro offer, shown on the card no matter which secrets are bound:
     // first month $1 (a first-customer $8-off coupon applied automatically at checkout), then $9/mo.
     intro: 1,
-    blurb: "A handful of saved mixes a month, plus a WAV you can take home.",
+    blurb: "First month $1, then $9 a month. A handful of saved mixes a month, plus a WAV you can take home.",
     points: ["15 saved mashups", "30 WAV exports a month", "6 files in a batch"],
     cta: "Get Maker",
     href: "/api/pay/checkout?plan=maker",

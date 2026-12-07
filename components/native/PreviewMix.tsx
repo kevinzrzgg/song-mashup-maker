@@ -1031,7 +1031,15 @@ function RateBox({ min, max, step, value, label, display, invalid, errorId, fiel
       data-step={step}
       value={text}
       onFocus={() => { setFocused(true); setText(String(value)); }}
-      onBlur={() => { setFocused(false); setText(display); }}
+      onBlur={() => {
+        setFocused(false);
+        // A typed value that is not a valid number stays in the box instead of
+        // being silently replaced by the display reading: the form's submit
+        // check has to be able to see it to name and highlight it.
+        const number = Number(text.replace(/[^0-9.]/g, ""));
+        if (text.trim() === "" || !Number.isFinite(number) || number < min || number > max) return;
+        setText(display);
+      }}
       onChange={(event) => {
         const raw = event.target.value;
         setText(raw);
