@@ -35,7 +35,7 @@ function SignInControl() {
   // The link is always visible in the header at every width (no script or menu needed to show it); the page
   // swaps it for Account once the visitor is signed in.
   if (state === "in") return <a className="btn-secondary signin" href="/account/">Account</a>;
-  return <a className="btn-secondary signin" data-shipsite-google-login href="/api/auth/google/start?return=%2Faccount%2F">Sign in with Google</a>;
+  return <a className="btn-secondary signin" data-shipsite-google-login href="/api/auth/google/start?return=%2Faccount%2F">Sign in</a>;
 }
 
 export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath?: string }) {
