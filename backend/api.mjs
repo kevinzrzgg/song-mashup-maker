@@ -451,8 +451,15 @@ export async function handleApi(request, env) {
     const dot = oauthCookie.indexOf(".");
     const cookieState = dot === -1 ? "" : oauthCookie.slice(0, dot);
     const cookieReturn = dot === -1 ? "" : oauthCookie.slice(dot + 1);
+    // A cancelled or failed sign-in never shows the visitor a raw JSON error:
+    // send them back to the pricing page with a reason they can read.
+    const backTo = (why) => new Response(null, {
+      status: 302,
+      headers: { location: `${originOf(request, env)}/pricing/?signin=${why}`, "cache-control": "no-store" },
+    });
+    if (url.searchParams.get("error")) return backTo("cancelled");
     if (!code || !state || state !== cookieState) {
-      return err(400, "invalid_oauth", "Sign-in could not be confirmed.");
+      return backTo("failed");
     }
     let returnTo = "/account/";
     try {
@@ -471,12 +478,12 @@ export async function handleApi(request, env) {
         grant_type: "authorization_code",
       }),
     });
-    if (!tokenRes.ok) return err(502, "google_token_failed", "Google did not confirm the sign-in.");
+    if (!tokenRes.ok) return backTo("failed");
     const token = await tokenRes.json();
     const infoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
       headers: { authorization: `Bearer ${token.access_token}` },
     });
-    if (!infoRes.ok) return err(502, "google_profile_failed", "Google did not return a profile.");
+    if (!infoRes.ok) return backTo("failed");
     const info = await infoRes.json();
     const sessionToken = randomHex(32);
     const hash = await sha256(sessionToken);
