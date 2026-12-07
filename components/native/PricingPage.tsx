@@ -26,7 +26,10 @@ const TIERS = [
     name: "Maker",
     monthly: 9,
     yearly: 90,
-    blurb: "A handful of saved mixes a month, plus a WAV you can take home.",
+    // The owner's intro offer, shown on the card no matter which secrets are bound:
+    // first month $1 (a first-customer $8-off coupon applied automatically at checkout), then $9/mo.
+    intro: 1,
+    blurb: "First month $1, then $9 a month. A handful of saved mixes a month, plus a WAV you can take home.",
     points: ["15 saved mashups", "30 WAV exports a month", "6 files in a batch"],
     cta: "Get Maker",
     href: "/api/pay/checkout?plan=maker",
@@ -63,9 +66,9 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
       <SkipLink t={t} />
       <SiteHeader config={config} currentPath={route.path} />
       <main id="content">
-        <article className="page">
+        <article className="page pricing-page">
           <header className="page-head">
-            <h1 className="text-display">{content.h1}</h1>
+            <h1>{content.h1}</h1>
             {content.heroText ? <RichText className="lede" text={content.heroText} /> : null}
           </header>
           <div className="bill-toggle" role="group" aria-label="Billing period">
@@ -78,20 +81,25 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
           </div>
           <div className="tier-row">
             {TIERS.map((tier) => {
-              const figure = yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly;
+              const intro = "intro" in tier && tier.intro && !yearly;
+              const figure = intro ? 1 : yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly;
               return (
                 <article key={tier.id} className={tier.popular ? "tier is-popular" : "tier"}>
                   {tier.popular ? (
                     <>
+                      {intro ? <span className="tier-flag">First month $1</span> : null}
                       <span className="tier-badge">Most popular</span>
                     </>
                   ) : null}
                   <h2>{tier.name}</h2>
                   <p className="price">
                     <span className="price-figure">{money(figure)}</span>
-                    <span className="price-unit">{tier.monthly === 0 ? "" : "/mo"}</span>
+                    <span className="price-unit">{intro ? "first month" : tier.monthly === 0 ? "" : "/mo"}</span>
+                    {intro ? <span className="was">{money(tier.monthly)}/mo</span> : null}
                   </p>
-                  {yearly && tier.yearly > 0 ? (
+                  {intro ? (
+                    <p className="price-aside">Then $9/mo. Cancel before renewal.</p>
+                  ) : yearly && tier.yearly > 0 ? (
                     <p className="price-aside">Save ${tier.monthly * 12 - tier.yearly} a year. Billed {money(tier.yearly)} yearly.</p>
                   ) : (
                     <p className="price-aside">{tier.monthly === 0 ? "No charge." : "Billed monthly. Cancel before renewal."}</p>

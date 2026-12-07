@@ -17,8 +17,8 @@ const primary = {
 
   well1Title: "First song",
   well2Title: "Second song",
-  well1Hint: "In front. MP3 or WAV.",
-  well2Hint: "Under it. Same cap: 50 MB and 10 minutes.",
+  well1Hint: "In front. MP3 or WAV, up to 50 MB and 10 minutes.",
+  well2Hint: "Under it.",
   chooseFile: "Choose file",
   replaceFile: "Replace file",
   dropHere: "Drop the file",
@@ -63,7 +63,7 @@ const primary = {
   startSecond: "Start of second song",
   seconds: "s",
   cents: "cents",
-  tempoNote: "Tempo changes the playback speed. Pitch moves with speed.",
+  tempoNote: "Tempo is the playback rate: 1.00× is the original speed. Pitch moves with speed.",
   pitchNote: "Pitch is a separate shift in cents, not a key match.",
   offsetNote: "Start offset skips into that file. Both files still play through.",
 
@@ -79,6 +79,9 @@ const primary = {
   errSize: "This file is over 50 MB. Choose a shorter MP3 or WAV.",
   errLength: "This file is over 10 minutes. Choose a shorter MP3 or WAV.",
   errStopped: "Stopped. The pair was not marked complete.",
+  stopBeat: "Stopped before the mix: no steady beat. This pair has no clear beat to line up, so no preview was made. Try a pair with a steadier rhythm.",
+  stopTempo: "Stopped before the mix: tempo gap. The two songs' tempos sit too far apart for one listenable overlay. Move the Tempo control toward the middle and try again.",
+  stopKey: "Stopped before the mix: key distance. The two songs sit in distant keys. Pull the Pitch control by ear, or try another pair.",
   errGeneric: "The mix did not finish. Try the pair again.",
   errMissing: "Choose both songs first: the highlighted well is still empty.",
 

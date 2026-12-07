@@ -15,9 +15,11 @@ import {
   type LeadId,
   type MixMode,
   type MixResult,
+  analyzePair,
+  type PairCheck,
 } from "./mix-engine";
 
-type Phase = "idle" | "working" | "ready" | "error";
+type Phase = "idle" | "working" | "ready" | "error" | "stopped";
 
 type SongSlot = {
   file: File;
@@ -30,6 +32,8 @@ const PITCH_MAX = 1200;
 import { track } from "@/lib/track";
 const MACLEOD = (titles: string) =>
   `“${titles}” by Kevin MacLeod (incompetech.com), licensed under CC BY 3.0, via Wikimedia Commons`;
+const MACLEOD4 = (titles: string) =>
+  `“${titles}” by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0`;
 const EXAMPLE_PAIRS = [
   {
     id: "somewhere-basic",
@@ -51,6 +55,24 @@ const EXAMPLE_PAIRS = [
     credit: MACLEOD("Bit Shift” and “Echoes of Time"),
     a: { url: "/examples/bit-shift.mp3", file: "bit-shift.mp3" },
     b: { url: "/examples/echoes-of-time.mp3", file: "echoes-of-time.mp3" },
+  },
+  {
+    id: "fluffing-monkeys",
+    title: "Fluffing a Duck + Monkeys Spinning Monkeys",
+    credit: MACLEOD4("“Fluffing a Duck” and “Monkeys Spinning Monkeys”"),
+    licence: "https://creativecommons.org/licenses/by/4.0/",
+    licenceName: "CC BY 4.0",
+    a: { url: "/examples/fluffing-a-duck.mp3", file: "fluffing-a-duck.mp3" },
+    b: { url: "/examples/monkeys-spinning-monkeys.mp3", file: "monkeys-spinning-monkeys.mp3" },
+  },
+  {
+    id: "carefree-forecast",
+    title: "Carefree + Local Forecast",
+    credit: MACLEOD4("“Carefree” and “Local Forecast”"),
+    licence: "https://creativecommons.org/licenses/by/4.0/",
+    licenceName: "CC BY 4.0",
+    a: { url: "/examples/carefree.mp3", file: "carefree.mp3" },
+    b: { url: "/examples/local-forecast.mp3", file: "local-forecast.mp3" },
   },
 ];
 
@@ -79,6 +101,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const [stage, setStage] = useState(t.stageDecode);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
+  const [stopReason, setStopReason] = useState("");
   const [result, setResult] = useState<MixResult | null>(null);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
@@ -344,6 +367,21 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setSlot1({ file: fileA, song: songA });
       setSlot2({ file: fileB, song: songB });
       setProgress(28);
+      if (modeNow === "overlay") {
+        // A pair that cannot sit together stops here, with a named reason,
+        // instead of rendering a mix no one can use.
+        const mismatch = analyzePair(songA, songB);
+        if (mismatch) {
+          setStopReason(mismatch.reason === "beat" ? t.stopBeat : mismatch.reason === "tempo" ? t.stopTempo : t.stopKey);
+          setResult(null);
+          setProgress(100);
+          setPhase("stopped");
+          track("task_error", { reason: `pair_mismatch:${mismatch.reason}` });
+          const jm = jobMeta.current as { started: number; ms: number; outcome: string; reason: string } | null;
+          if (jm) { jm.ms = Date.now() - jm.started; jm.outcome = "error"; jm.reason = "pair_mismatch"; }
+          return;
+        }
+      }
       setStage(t.stageMix);
       const rendered = await renderMix(songA, songB, {
         mode: modeNow, lead: leadNow, level: levelNow, speed: speedNow, pitch: pitchNow, offset1: offset1Now, offset2: offset2Now,
@@ -399,7 +437,12 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     const fields = Array.from(root.querySelectorAll<HTMLInputElement>("input.rate-field"));
     for (const field of fields) {
       const raw = field.value.trim();
-      const number = Number(raw);
+      // The box shows the value with its unit ("1.00×", "80 %"); a bare number
+      // stays valid too, so a visitor can type either reading.
+      const stripped = raw.replace(/×/g, "");
+      const percent = stripped.trim().endsWith("%");
+      const digits = percent ? stripped.trim().slice(0, -1) : stripped;
+      const number = Number(digits.trim());
       const min = Number(field.dataset.min);
       const max = Number(field.dataset.max);
       const bad = raw === "" || !Number.isFinite(number) || number < min || number > max;
@@ -580,7 +623,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
 
   const leadName = lead === "f1" ? t.louderFirst : t.louderSecond;
   const shownLevel = Math.round(level);
-  const tempoShown = Math.round(speed * 100);
+  const tempoShown = `${speed.toFixed(2)}×`;
   const tempoLine = `${t.tempo} ${tempoShown}. ${t.pitch} ${Math.round(pitch)} ${t.cents}.`;
   const duration = result?.duration ?? 0;
 
@@ -592,7 +635,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       data-tool="preview-mix" onInputCapture={() => jobNext("adjust")} onChangeCapture={() => jobNext("adjust")}
       data-capability="preview-mix"
       data-operation="preview-mix"
-      data-state={phase === "ready" ? "ready" : phase === "error" ? "error" : phase === "working" ? "working" : "idle"}
+      data-state={phase === "ready" ? "ready" : phase === "error" ? "error" : phase === "working" ? "working" : phase === "stopped" ? "stopped" : "idle"}
     >
       <div className="mix-inputs">
       <div className="wells">
@@ -694,6 +737,15 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           <span className="err-mark" aria-hidden="true">!</span>
           <span>{error}</span>
         </p>
+      ) : null}
+
+      {phase === "stopped" ? (
+        <div className="result capability-output" data-tool-output data-state="stopped" role="alert">
+          <p className="err">
+            <span className="err-mark" aria-hidden="true">!</span>
+            <span>{stopReason}</span>
+          </p>
+        </div>
       ) : null}
 
       {phase === "working" ? (
@@ -815,7 +867,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             <span data-shipsite-example-credit={pair.credit}>
               {pair.credit} — source:{" "}
               <a href="https://incompetech.com/" target="_blank" rel="noopener">incompetech.com</a>;{" "}
-              <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener license">CC BY 3.0</a>.
+              <a href={pair.licence ?? "https://creativecommons.org/licenses/by/3.0/"} target="_blank" rel="noopener license">{pair.licenceName ?? "CC BY 3.0"}</a>.
             </span>
           </li>
         ))}
@@ -931,6 +983,7 @@ function Slider({
           step={step ?? 1}
           value={value}
           label={label}
+          display={display}
           invalid={invalid}
           errorId={errorId}
           fieldId={inputId}
@@ -951,31 +1004,46 @@ function Slider({
 // can see it, and the submit then ran with no word to the visitor. Here the
 // typed text stays, a clean number moves the slider at once, and anything else
 // is caught by the form's own check on submit.
-function RateBox({ min, max, step, value, label, invalid, errorId, fieldId, onChange }: {
+function RateBox({ min, max, step, value, label, display, invalid, errorId, fieldId, onChange }: {
   min: number; max: number; step: number; value: number; label: string;
+  display: string;
   invalid?: boolean; errorId: string; fieldId: string; onChange: (value: number) => void;
 }) {
-  const [text, setText] = useState(String(value));
-  useEffect(() => { setText(String(value)); }, [value]);
+  // The box shows the same reading the slider does ("1.00×"), never a bare
+  // number that could be mistaken for BPM. While the visitor edits it, the raw
+  // digits come back so typing is not fought by the suffix.
+  const [text, setText] = useState(display);
+  const [focused, setFocused] = useState(false);
+  useEffect(() => { if (!focused) setText(display); }, [display, focused]);
   return (
     <input
       className="rate-field"
       type="text"
       inputMode="decimal"
       autoComplete="off"
-      aria-label={label}
+      aria-label={`${label} ${display}`}
       aria-invalid={invalid ? true : undefined}
       aria-describedby={invalid ? errorId : undefined}
-      data-tool-input={fieldId}
+      data-tool-input={`${fieldId}-text`}
       data-field-name={fieldId}
       data-min={min}
       data-max={max}
       data-step={step}
       value={text}
+      onFocus={() => { setFocused(true); setText(String(value)); }}
+      onBlur={() => {
+        setFocused(false);
+        // A typed value that is not a valid number stays in the box instead of
+        // being silently replaced by the display reading: the form's submit
+        // check has to be able to see it to name and highlight it.
+        const number = Number(text.replace(/[^0-9.]/g, ""));
+        if (text.trim() === "" || !Number.isFinite(number) || number < min || number > max) return;
+        setText(display);
+      }}
       onChange={(event) => {
         const raw = event.target.value;
         setText(raw);
-        const number = Number(raw.trim());
+        const number = Number(raw.replace(/[^0-9.]/g, ""));
         // A clean number moves the slider now; a half-typed one ("1.") that still
         // reads as the slider's own value is left alone so the dot is not eaten.
         if (raw.trim() !== "" && Number.isFinite(number) && number >= min && number <= max && number !== value) {
