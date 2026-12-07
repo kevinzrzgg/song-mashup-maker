@@ -204,6 +204,7 @@ export type SiteConfig = {
     ga4?: string;
     clarity?: string;
     cloudflare?: string;
+    gtm?: string;
     plausible?: { src: string; domain?: string };
   };
 };
