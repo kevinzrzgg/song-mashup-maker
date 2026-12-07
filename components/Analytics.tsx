@@ -27,6 +27,11 @@ export default function Analytics() {
     if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production") return;
     const tags = siteConfig.analyticsTags;
     if (!tags) return;
+    if (tags.gtm) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+      appendScript(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(tags.gtm)}`, {});
+    }
     if (tags.ga4) {
       window.dataLayer = window.dataLayer || [];
       window.gtag = function (...args: unknown[]) { window.dataLayer.push(args); };
