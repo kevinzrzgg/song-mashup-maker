@@ -432,6 +432,7 @@ export async function handleApi(request, env) {
     start.searchParams.set("response_type", "code");
     start.searchParams.set("scope", "openid email profile");
     start.searchParams.set("state", state);
+    start.searchParams.set("prompt", "select_account");
     return new Response(null, {
       status: 302,
       headers: {
@@ -502,7 +503,7 @@ export async function handleApi(request, env) {
 
   if ((path === "/account/" || path === "/account") && method === "GET") {
     const session = await sessionFrom(request, env);
-    if (!session) return new Response(null, { status: 302, headers: { location: "/api/auth/google/start?return=%2Faccount%2F", "cache-control": "no-store" } });
+    if (!session) return new Response(null, { status: 302, headers: { location: "/", "cache-control": "no-store", "set-cookie": "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" } });
     const ent = await entitlementFor(env, session);
     const plan = { ...planPayload(ent.tier, ent.used), plan: ent.tier === "free" ? null : ent.tier };
     const esc = (v) => String(v).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
