@@ -658,9 +658,17 @@ export async function handleApi(request, env) {
       priceId = !found || found.error ? "" : (found.data || []).find((p) => p.active !== false && p.currency === "usd" && p.unit_amount > 0 && p.recurring?.interval === (annual ? "year" : "month") && sameProject(p.metadata?.shipsite_project_id))?.id || "";
     }
     if (!priceId) return htmlPage("Checkout", "Checkout is not connected yet. Please try again later.");
-    // Checkout does not require a site account: Stripe collects the customer's email
-    // itself. Sign-in stays only where it is truly needed (billing portal, saved mashups).
+    // A purchase belongs to the buyer's account, so a signed-out visitor signs in
+    // first; the callback then lands straight back on this same checkout URL (same
+    // plan, same funnel tags) and the Stripe session opens with no second press.
     const who = await sessionFrom(request, env);
+    if (!who) {
+      const returnTo = `/api/pay/checkout${url.search}`;
+      return new Response(null, {
+        status: 302,
+        headers: { location: `/api/auth/google/start?return=${encodeURIComponent(returnTo)}`, "cache-control": "no-store" },
+      });
+    }
     const sfr = url.searchParams.get("sfr") || "";
     const funnel = [
       ["sfr", /^[0-9a-f]{16}$/.test(sfr) ? sfr : null],
