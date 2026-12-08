@@ -31,9 +31,9 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 
 ## Open issues
 - 2026-12-06 · QA keeps finding [page.pricing.job]: qa-agent:/pricing/: [launch payment] [done D02] Paid plans have no checkout action. Maker and Studio say saving and WAV export are not for sale yet, so a visitor who picks a plan cann — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_e834fa21-3d6-infra-qa)
-- 2026-12-06 · QA keeps finding [page.home.job]: qa-agent:/: [launch tool] [done D01] The home does not finish the visitor's job: after a mix plays, Download WAV leaves the page for checkout, so the visitor cannot stay with the result  — why: it blocked 4 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 4×] (from run_e834fa21-3d6-infra-qa)
 
 ## Lessons
+- 2026-12-07 · orq_ro9lpsv1ul/orq_rrgxadg3vy: the header must always render <a href="/account/">Account</a> (signed-out too, next to the data-shipsite-google-login "Sign in" link) in components/site/SiteChrome.tsx SignInControl; and th — why: QA undid an earlier version twice on exactly these behaviors; a later run must not drop the Account link or the select_account prompt again. (from run_027c63bf-29a)
 - 2026-12-07 · In the Worker, multiple Set-Cookie values must go through new Headers() with headers.append(), never a comma-joined "set-cookie" string: the joined form merged shipsite_session and shipsite_oauth into one header and the  — why: Owner orq_rrf7fz116t: after sign-in /account/ reported too many redirects; fixed in backend/api.mjs callback handler. (from run_7cb084c6-8a7)
 - 2026-12-06 · The format and size cap are stated once on the page, not in every well and every limits card. — why: QA sent it back on / (from copy agent)
 - 2026-12-06 · The page does not end on the FAQ; the last words hand the reader back to the tool with its verb (Hear the preview mix). — why: QA sent it back on / (from copy agent)

@@ -273,6 +273,17 @@
       "navLabel": "Vs Lacuna",
       "lastModified": "2026-12-05",
       "canonical": "/song-mashup-maker-vs-lacuna/"
+    },
+    {
+      "path": "/mix-two-songs-together/",
+      "contentKey": "mix-two-songs-together",
+      "role": "guide",
+      "title": "How to Mix Two Songs Together: Beginner's Guide",
+      "description": "A step-by-step beginner's guide to mixing two songs into one blend or mashup — matching key and tempo, aligning beats, and exporting the mix with a free browser tool.",
+      "index": true,
+      "navLabel": "Mix two songs",
+      "lastModified": "2026-12-08",
+      "canonical": "/mix-two-songs-together/"
     }
   ],
   "nav": [
@@ -295,6 +306,10 @@
     {
       "label": "Vs Lacuna",
       "href": "/song-mashup-maker-vs-lacuna/"
+    },
+    {
+      "label": "Mix two songs",
+      "href": "/mix-two-songs-together/"
     }
   ],
   "navGroups": [],
