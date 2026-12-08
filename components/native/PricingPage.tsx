@@ -59,6 +59,9 @@ function money(value: number) {
 export function PricingPage({ route, content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
   const [yearly, setYearly] = useState(false);
+  // Pressed plan buttons show their waiting state immediately, so a checkout click
+  // is never a dead one while the browser navigates to Stripe.
+  const [pressed, setPressed] = useState<Record<string, boolean>>({});
   useEffect(() => { track("price_view", { page: "pricing", period: yearly ? "yearly" : "monthly" }); }, [yearly]);
   const planSections = content.sections.filter((section) => section.id !== "faq");
   return (
@@ -124,7 +127,11 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                         data-product={link.product}
                         href={link.href}
                         hidden={!link.on}
-                        onClick={() => track("cta_click", { plan: link.product, funnel: "pricing" })}
+                        aria-busy={pressed[link.product] || undefined}
+                        onClick={() => {
+                          track("cta_click", { plan: link.product, funnel: "pricing" });
+                          setPressed((state) => ({ ...state, [link.product]: true }));
+                        }}
                       >{tier.cta}</a>
                     ))
                   ) : (

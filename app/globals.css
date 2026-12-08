@@ -592,6 +592,13 @@ main p a.btn, main li a.btn, .prose a.btn { text-decoration: none; }
 }
 @keyframes tool-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .btn-primary[aria-busy="true"]::before { animation-duration: 2s; } }
+.btn-secondary[aria-busy="true"], .btn[aria-busy="true"], a.btn[aria-busy="true"], a.btn-secondary[aria-busy="true"] {
+  opacity: 0.72;
+  cursor: progress;
+  pointer-events: none;
+  text-decoration: none;
+}
+.btn-primary[aria-busy="true"] { pointer-events: auto; }
 .err {
   display: flex; align-items: flex-start; gap: 10px;
   margin: 0; padding: 10px 14px;

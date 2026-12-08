@@ -965,6 +965,10 @@ function Well({
   return (
     <div
       className={dragging ? "drop is-drag" : missing ? "drop missing" : "drop"}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); inputRef.current?.click(); } }}
+      onClick={() => inputRef.current?.click()}
       aria-invalid={missing ? "true" : undefined}
       onDragOver={(event) => { event.preventDefault(); onDrag(true); }}
       onDragLeave={() => onDrag(false)}
@@ -982,7 +986,7 @@ function Well({
         data-tool-input={inputId.endsWith("-f1") ? "f1" : "f2"}
         onChange={(event) => onPick(event.target.files?.[0])}
       />
-      <button type="button" className="btn btn-secondary choose" aria-label={choose} onClick={() => inputRef.current?.click()}>{choose}</button>
+      <button type="button" className="btn btn-secondary choose" aria-label={choose} onClick={(event) => { event.stopPropagation(); inputRef.current?.click(); }}>{choose}</button>
     </div>
   );
 }
