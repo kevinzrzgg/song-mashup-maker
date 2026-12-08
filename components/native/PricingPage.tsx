@@ -117,7 +117,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                     <span className="btn btn-secondary" data-shipsite-coming-soon>Coming soon</span>
                   ) : tier.paid ? (
                     [
-                      { product: tier.id, href: tier.href, on: !(yearly && tier.annualHref) },
+                      { product: tier.id, href: tier.href, label: tier.cta, on: !(yearly && tier.annualHref) },
                       ...(tier.annualHref ? [{ product: tier.id + "-annual", href: tier.annualHref, label: tier.annualCta, on: yearly }] : []),
                     ].map((link) => (
                       <a
