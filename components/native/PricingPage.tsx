@@ -79,7 +79,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
               Yearly
             </button>
           </div>
-          <div className="tier-row">
+          <div className="tier-row" data-shipsite-paywall data-shipsite-moment="page">
             {TIERS.map((tier) => {
               const intro = "intro" in tier && tier.intro && !yearly;
               const figure = intro ? 1 : yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly;
@@ -119,6 +119,8 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                         key={link.product}
                         className={tier.popular ? "btn btn-primary" : "btn btn-secondary"}
                         data-shipsite-checkout
+                        data-shipsite-cta
+                        data-shipsite-moment="page"
                         data-product={link.product}
                         href={link.href}
                         hidden={!link.on}

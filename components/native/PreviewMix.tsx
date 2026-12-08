@@ -401,6 +401,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setStage(t.stageReady);
       setPhase("ready");
       track("task_complete", {});
+      if (paid) track("first_paid_use", { feature: "mix", action: "completed" });
     const jd = jobMeta.current as { started: number; ms: number; outcome: string; reason: string; dur: number } | null;
       if (jd) { jd.ms = Date.now() - jd.started; jd.outcome = "ok"; jd.reason = "done"; jd.dur = rendered.duration; }
       if (audioRef.current) {
@@ -602,6 +603,12 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     if (file1.current) file1.current.value = "";
     if (file2.current) file2.current.value = "";
   }
+
+  useEffect(() => {
+    if (phase === "ready" && result && !paid) {
+      track("paywall_shown", { where: "result", reason: "export", offer: "maker", variant: "result-card" });
+    }
+  }, [phase, result, paid]);
 
   function downloadWav() {
     if (!paid) { jobNext("download"); track("paywall_shown", { where: "download", reason: "export" }); return; }
@@ -843,9 +850,44 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             <button type="button" className="btn btn-primary" onClick={() => void mix()}>{t.replay}</button>
             <button type="button" className="more" onClick={reset}>{t.createAnother}</button>
             <button type="button" className="more" onClick={() => void copyCredit()}>{credit || t.copyCredit}</button>
-            <button type="button" className="btn btn-secondary" onClick={downloadWav}>{paid ? t.downloadWav : t.downloadNeedsPlan}</button>
+            {paid ? (
+              <button type="button" className="btn btn-secondary" onClick={downloadWav}>{t.downloadWav}</button>
+            ) : null}
           </div>
-          <p className="hint">{t.wavPaid}</p>
+          {paid ? <p className="hint">{t.wavPaid}</p> : null}
+        </div>
+      ) : null}
+      {phase === "ready" && result && !paid ? (
+        <div
+          className="result-offer"
+          role="region"
+          aria-label={t.resultOfferTitle}
+          data-shipsite-paywall
+          data-shipsite-moment="result"
+          data-shipsite-offer="maker"
+        >
+          <h3>{t.resultOfferTitle}</h3>
+          <ul className="result-offer-points">
+            <li>{t.resultOfferSave}</li>
+            <li>{t.resultOfferWav}</li>
+            <li>{t.resultOfferBatch}</li>
+          </ul>
+          <a
+            className="btn btn-primary result-offer-cta"
+            href="/api/pay/checkout?plan=maker"
+            data-shipsite-checkout
+            data-shipsite-cta
+            data-shipsite-moment="result"
+            data-shipsite-offer="maker"
+            data-shipsite-variant="result-card"
+            data-product="maker"
+            onClick={() => track("cta_click", { plan: "maker", funnel: "result-card", moment: "result", offer: "maker" })}
+          >
+            {t.resultOfferCta}
+          </a>
+          <p className="result-offer-plans">
+            <a href="/pricing/">{t.resultOfferPlans}</a>
+          </p>
         </div>
       ) : null}
     </section>

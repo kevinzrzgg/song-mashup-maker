@@ -637,3 +637,17 @@ button.more.example-btn {
 .more-examples .example-credits { margin: 0; }
 .more-examples .example-credits li { display: grid; gap: 2px; max-width: 72ch; }
 @media (max-width: 640px) { .more-examples .example-credits li { grid-template-columns: minmax(0, 1fr); } }
+
+/* Result offer card: one entry offer at the result moment (exp-1208-result-card) */
+.result-offer {
+  margin-top: 16px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-btn);
+  padding: 20px;
+}
+.result-offer h3 { margin: 0 0 10px; color: var(--ink); font-size: var(--title-lg); line-height: 1.25; }
+.result-offer-points { margin: 0 0 16px; padding-left: 20px; color: var(--ink); display: grid; gap: 6px; }
+.result-offer-cta { width: 100%; display: flex; align-items: center; justify-content: center; min-height: 52px; font-size: 18px; text-align: center; }
+.result-offer-plans { margin: 12px 0 0; text-align: center; font-size: 14px; }
+.result-offer-plans a { color: var(--ink-quiet); text-decoration: underline; }

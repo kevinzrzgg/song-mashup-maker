@@ -74,6 +74,13 @@ const primary = {
   downloadWav: "Download WAV",
   downloadNeedsPlan: "WAV needs a paid plan",
 
+  resultOfferTitle: "Your mashup is ready — keep it",
+  resultOfferSave: "Save 15 mashups",
+  resultOfferWav: "Export WAV",
+  resultOfferBatch: "Batch up to 6 files",
+  resultOfferCta: "Get Maker — $9/month",
+  resultOfferPlans: "Compare the plans",
+
   errType: "Choose an MP3 or WAV. This file will not decode.",
   errCorrupt: "This file will not decode. The audio data is corrupt.",
   errSize: "This file is over 50 MB. Choose a shorter MP3 or WAV.",
