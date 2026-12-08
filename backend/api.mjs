@@ -702,6 +702,9 @@ export async function handleApi(request, env) {
         : {}),
       ...metaFields("metadata["),
       ...metaFields("subscription_data[metadata]["),
+      // The visitor's anonymous session rides on the checkout, so the webhook's
+      // paid confirmation (which carries no cookie) joins the same funnel.
+      ...(sidFromRequest(request) ? { "metadata[shipsite_sid]": sidFromRequest(request) } : {}),
       success_url: `${originOf(request, env)}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${originOf(request, env)}/pricing/`,
     });
@@ -747,7 +750,7 @@ export async function handleApi(request, env) {
       const amount = out.amount_total != null ? out.amount_total / 100 : null;
       if (userSub && PLANS[tier] && tier !== "free") {
         await grantSubscription(env, userSub, tier, periodEnd, out.subscription?.id || out.id, out.id, out.customer || null);
-        await recordEvent(env, "checkout_completed", { plan: tier, amount_usd: amount, currency: out.currency || "usd" });
+        await recordEvent(env, "checkout_completed", { plan: tier, amount_usd: amount, currency: out.currency || "usd", via: "return" }, sidFromRequest(request) || out.metadata?.shipsite_sid || "");
         if (newSessionToken) {
           const headers = new Headers({ location: "/account/?checkout=success", "cache-control": "no-store" });
           headers.append("set-cookie", `shipsite_session=${newSessionToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`);
@@ -940,7 +943,7 @@ async function applyStripeEvent(env, event) {
     }
     await grantSubscription(env, userSub, tier, periodEnd ? String(periodEnd) : null, subscriptionId || object.id, object.id, customerId);
     const amount = object.amount_total != null ? object.amount_total / 100 : (PLANS[tier].amount_usd || 0);
-    await recordEvent(env, "checkout_completed", { plan: tier, amount_usd: amount });
+    await recordEvent(env, "checkout_completed", { plan: tier, amount_usd: amount, via: "webhook" }, object.metadata?.shipsite_sid || "");
   } else if (type === "customer.subscription.updated" || type === "customer.subscription.deleted") {
     const row = await env.DB.prepare("SELECT id, user_id FROM shipsite_subscriptions WHERE provider_id = ?").bind(object.id).first();
     if (!row) return;

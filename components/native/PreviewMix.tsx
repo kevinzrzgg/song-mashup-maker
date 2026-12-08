@@ -606,12 +606,15 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
 
   useEffect(() => {
     if (phase === "ready" && result && !paid) {
-      track("paywall_shown", { where: "result", reason: "export", offer: "maker", variant: "result-card" });
+      // The free plan stops the visitor here on two of its limits: it saves no
+      // mashups and exports no WAV. The offer card beside the result answers both.
+      track("paywall_shown", { where: "result", reason: "saved_mashups", limit: 0, plan_limit: 15, offer: "maker", variant: "result-card" });
+      track("paywall_shown", { where: "result", reason: "wav_exports_per_month", limit: 0, plan_limit: 30, offer: "maker", variant: "result-card" });
     }
   }, [phase, result, paid]);
 
   function downloadWav() {
-    if (!paid) { jobNext("download"); track("paywall_shown", { where: "download", reason: "export" }); return; }
+    if (!paid) { jobNext("download"); track("paywall_shown", { where: "download", reason: "wav_exports_per_month", limit: 0, plan_limit: 30, offer: "maker" }); return; }
     jobNext("download");
     track("first_paid_use", { feature: "wav_export" });
     if (!result) return;
