@@ -36,5 +36,6 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/how-to-make-a-song-mashup/": GuidePage,
   "/what-is-a-song-mashup/": GuidePage,
   "/song-mashup-maker-vs-lacuna/": GuidePage,
+  "/mix-two-songs-together/": GuidePage,
 };
 
