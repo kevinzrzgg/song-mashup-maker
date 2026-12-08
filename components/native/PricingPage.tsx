@@ -31,7 +31,8 @@ const TIERS = [
     intro: 1,
     blurb: "First month $1, then $9 a month. A handful of saved mixes a month, plus a WAV you can take home.",
     points: ["15 saved mashups", "30 WAV exports a month", "6 files in a batch"],
-    cta: "Get Maker",
+    cta: "Get Maker — $1 first month",
+    annualCta: "Get Maker — $90/year",
     href: "/api/pay/checkout?plan=maker",
     annualHref: "/api/pay/checkout?plan=maker-annual",
     paid: true,
@@ -45,6 +46,7 @@ const TIERS = [
     blurb: "For someone who keeps several mashups in progress.",
     points: ["60 saved mashups", "120 WAV exports a month", "20 files in a batch"],
     cta: "Get Studio",
+    annualCta: "Get Studio",
     href: "/api/pay/checkout?plan=studio",
     annualHref: "/api/pay/checkout?plan=studio-annual",
     paid: true,
@@ -116,7 +118,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                   ) : tier.paid ? (
                     [
                       { product: tier.id, href: tier.href, on: !(yearly && tier.annualHref) },
-                      ...(tier.annualHref ? [{ product: tier.id + "-annual", href: tier.annualHref, on: yearly }] : []),
+                      ...(tier.annualHref ? [{ product: tier.id + "-annual", href: tier.annualHref, label: tier.annualCta, on: yearly }] : []),
                     ].map((link) => (
                       <a
                         key={link.product}
@@ -125,6 +127,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                         data-shipsite-cta
                         data-shipsite-moment="page"
                         data-product={link.product}
+                        data-shipsite-offer={link.product}
                         href={link.href}
                         hidden={!link.on}
                         aria-busy={pressed[link.product] || undefined}
@@ -132,7 +135,8 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                           track("cta_click", { plan: link.product, funnel: "pricing" });
                           setPressed((state) => ({ ...state, [link.product]: true }));
                         }}
-                      >{tier.cta}</a>
+                        aria-disabled={pressed[link.product] || undefined}
+                      >{link.label}</a>
                     ))
                   ) : (
                     <a className="btn btn-secondary" href={tier.href}>{tier.cta}</a>
