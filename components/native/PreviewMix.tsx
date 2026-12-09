@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
 import { formatMessage, type UiStrings } from "../../lib/ui-strings";
+import { UpgradeCard } from "../site/Paywall";
 import {
   bufferToWav,
   checkFile,
@@ -82,11 +83,12 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const [slot2, setSlot2] = useState<SongSlot | null>(null);
   const [drag, setDrag] = useState<1 | 2 | null>(null);
   const [more, setMore] = useState(false);
+  // Subscribed once: re-binding on every render only re-did the same work.
   useEffect(() => {
     const leave = () => jobNext("leave");
     window.addEventListener("pagehide", leave);
     return () => window.removeEventListener("pagehide", leave);
-  });
+  }, []);
   const modeRef = useRef<HTMLSelectElement>(null);
   const fwdRef = useRef<HTMLSelectElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
@@ -544,7 +546,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     }
   }
 
-  function onSpeed(value: number) {
+  const onSpeed = useCallback((value: number) => {
     setSpeed(value);
     setLiveSpeed(value);
     const audio = audioRef.current;
@@ -552,15 +554,15 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       audio.playbackRate = value;
       audio.preservesPitch = false;
     }
-  }
+  }, []);
 
-  function onPitch(value: number) {
+  const onPitch = useCallback((value: number) => {
     const cents = Math.round(Math.max(PITCH_MIN, Math.min(PITCH_MAX, value)));
     setPitch(cents);
     setLivePitch(cents);
     const source = sourceRef.current;
     if (source) source.detune.value = cents;
-  }
+  }, []);
 
   function onSeek(value: number) {
     const audio = audioRef.current;
@@ -604,27 +606,17 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     if (file2.current) file2.current.value = "";
   }
 
-  useEffect(() => {
-    if (phase === "ready" && result && !paid) {
-      // The free plan stops the visitor here on two of its limits: it saves no
-      // mashups and exports no WAV. The offer card beside the result answers both.
-      track("paywall_shown", { where: "result", reason: "saved_mashups", limit: 0, plan_limit: 15, offer: "maker", variant: "result-card" });
-      track("paywall_shown", { where: "result", reason: "wav_exports_per_month", limit: 0, plan_limit: 30, offer: "maker", variant: "result-card" });
-    }
-  }, [phase, result, paid]);
+  // The free plan stops a visitor on three allowances once a mix is ready: it
+  // saves no mashups (Maker 15), exports no WAV a month (Maker 30) and mixes
+  // two files a batch (Maker 6). The upgrade prompt beside the result carries
+  // each as its own marked point, so the funnel reports it with its reason.
+  const freeOffer = !paid && phase === "ready" && result;
 
   function downloadWav() {
-    if (!paid) { jobNext("download"); track("paywall_shown", { where: "download", reason: "wav_exports_per_month", limit: 0, plan_limit: 30, offer: "maker" }); return; }
     jobNext("download");
+    if (!result || !urlRef.current) return;
     track("first_paid_use", { feature: "wav_export" });
-    if (!result) return;
-    // WAV is the paid take-away. Sales are not open, so the control stays on
-    // the result and says so instead of leaving the mix for checkout.
-    if (!paid) {
-      setCredit(t.wavPaid);
-      return;
-    }
-    if (!urlRef.current) return;
+    track("export", { feature: "wav_export", format: "wav", via: "result" });
     const link = document.createElement("a");
     link.href = urlRef.current;
     link.download = "preview-mix.wav";
@@ -860,38 +852,19 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           {paid ? <p className="hint">{t.wavPaid}</p> : null}
         </div>
       ) : null}
-      {phase === "ready" && result && !paid ? (
-        <div
-          className="result-offer"
-          role="region"
-          aria-label={t.resultOfferTitle}
-          data-shipsite-paywall
-          data-shipsite-moment="result"
-          data-shipsite-offer="maker"
-        >
-          <h3>{t.resultOfferTitle}</h3>
-          <ul className="result-offer-points">
-            <li>{t.resultOfferSave}</li>
-            <li>{t.resultOfferWav}</li>
-            <li>{t.resultOfferBatch}</li>
-          </ul>
-          <a
-            className="btn btn-primary result-offer-cta"
-            href="/api/pay/checkout?plan=maker"
-            data-shipsite-checkout
-            data-shipsite-cta
-            data-shipsite-moment="result"
-            data-shipsite-offer="maker"
-            data-shipsite-variant="result-card"
-            data-product="maker"
-            onClick={() => track("cta_click", { plan: "maker", funnel: "result-card", moment: "result", offer: "maker" })}
-          >
-            {t.resultOfferCta}
-          </a>
-          <p className="result-offer-plans">
-            <a href="/pricing/">{t.resultOfferPlans}</a>
-          </p>
-        </div>
+      {freeOffer ? (
+        <UpgradeCard
+          title={t.resultOfferTitle}
+          cta={t.resultOfferCta}
+          ctaHref="/api/pay/checkout?plan=maker"
+          ctaVariant="result-card"
+          plansLabel={t.resultOfferPlans}
+          points={[
+            { text: t.resultOfferSave, moment: "result", reason: "saved_mashups", where: "result", limit: 0, planLimit: 15 },
+            { text: t.resultOfferWav, moment: "export", reason: "wav_exports_per_month", where: "result", limit: 0, planLimit: 30 },
+            { text: t.resultOfferBatch, moment: "limit", reason: "batch_files", where: "result", limit: 2, planLimit: 6 },
+          ]}
+        />
       ) : null}
     </section>
     <section className="more-examples" aria-labelledby={`${reactId}-more-examples`}>
@@ -994,7 +967,7 @@ function Well({
   );
 }
 
-function Slider({
+const Slider = memo(function Slider({
   inputId, label, min, max, step, value, display, unit, invalid, message, onChange,
 }: {
   inputId?: string;
@@ -1046,8 +1019,7 @@ function Slider({
       ) : null}
     </label>
   );
-}
-
+});
 // The number box beside a slider is a text field on purpose: a browser's number
 // box drops the characters of a mistyped value such as "1 | 5" before the page
 // can see it, and the submit then ran with no word to the visitor. Here the
