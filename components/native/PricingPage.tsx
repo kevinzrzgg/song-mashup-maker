@@ -169,10 +169,10 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
               );
             })}
           </div>
-          <p className="trust">What a charge can return is on the <a href="/refunds/">refunds page</a>. Already subscribed? {config.publicSalesAllowed ? <a data-shipsite-billing-portal href="/api/pay/portal">Manage or cancel your plan</a> : null}.</p>
           <div className="pricing-sections">
             <PageSections sections={planSections} />
             <PageFaq faq={content.faq} />
+            <p className="trust">What a charge can return is on the <a href="/refunds/">refunds page</a>. Already subscribed? {config.publicSalesAllowed ? <a data-shipsite-billing-portal href="/api/pay/portal">Manage or cancel your plan</a> : null}.</p>
           </div>
         </article>
       </main>
