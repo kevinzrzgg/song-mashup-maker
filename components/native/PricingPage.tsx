@@ -32,6 +32,7 @@ const TIERS = [
     blurb: "First month $1, then $9 a month. A handful of saved mixes a month, plus a WAV you can take home.",
     points: ["15 saved mashups", "30 WAV exports a month", "6 files in a batch"],
     cta: "Get Maker",
+    annualCta: "Get Maker",
     href: "/api/pay/checkout?plan=maker",
     annualHref: "/api/pay/checkout?plan=maker-annual",
     paid: true,
@@ -45,6 +46,7 @@ const TIERS = [
     blurb: "For someone who keeps several mashups in progress.",
     points: ["60 saved mashups", "120 WAV exports a month", "20 files in a batch"],
     cta: "Get Studio",
+    annualCta: "Get Studio",
     href: "/api/pay/checkout?plan=studio",
     annualHref: "/api/pay/checkout?plan=studio-annual",
     paid: true,
@@ -59,6 +61,29 @@ function money(value: number) {
 export function PricingPage({ route, content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
   const [yearly, setYearly] = useState(false);
+  // Pressed plan buttons show their waiting state immediately, so a checkout click
+  // is never a dead one while the browser navigates to Stripe.
+  const [pressed, setPressed] = useState<Record<string, boolean>>({});
+  // The waiting state ends by itself if the navigation does not take the visitor
+  // away, and when they come back with Back or a restored tab: the button is
+  // never left looking dead.
+  useEffect(() => {
+    const clear = () => setPressed({});
+    window.addEventListener("pageshow", clear);
+    return () => window.removeEventListener("pageshow", clear);
+  }, []);
+  // A sign-in that was cancelled or failed on the way to checkout lands back
+  // here with ?signin=… : say so, as a visible line the visitor can read.
+  const [signinNote, setSigninNote] = useState("");
+  useEffect(() => {
+    const why = new URLSearchParams(window.location.search).get("signin") || "";
+    if (why !== "cancelled" && why !== "failed") return;
+    setSigninNote(
+      why === "cancelled"
+        ? "Sign-in was cancelled, so checkout did not start. Press the plan's button again and choose a Google account."
+        : "Sign-in did not complete, so checkout did not start. Press the plan's button again."
+    );
+  }, []);
   useEffect(() => { track("price_view", { page: "pricing", period: yearly ? "yearly" : "monthly" }); }, [yearly]);
   const planSections = content.sections.filter((section) => section.id !== "faq");
   return (
@@ -79,7 +104,10 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
               Yearly
             </button>
           </div>
-          <div className="tier-row">
+          {signinNote ? (
+            <p className="signin-note" role="status">{signinNote} <a href="/pricing/">Dismiss</a></p>
+          ) : null}
+          <div className="tier-row" data-shipsite-paywall data-shipsite-moment="page">
             {TIERS.map((tier) => {
               const intro = "intro" in tier && tier.intro && !yearly;
               const figure = intro ? 1 : yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly;
@@ -112,18 +140,27 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                     <span className="btn btn-secondary" data-shipsite-coming-soon>Coming soon</span>
                   ) : tier.paid ? (
                     [
-                      { product: tier.id, href: tier.href, on: !(yearly && tier.annualHref) },
-                      ...(tier.annualHref ? [{ product: tier.id + "-annual", href: tier.annualHref, on: yearly }] : []),
+                      { product: tier.id, href: tier.href, label: tier.cta, on: !(yearly && tier.annualHref) },
+                      ...(tier.annualHref ? [{ product: tier.id + "-annual", href: tier.annualHref, label: tier.annualCta, on: yearly }] : []),
                     ].map((link) => (
                       <a
                         key={link.product}
                         className={tier.popular ? "btn btn-primary" : "btn btn-secondary"}
                         data-shipsite-checkout
+                        data-shipsite-cta
+                        data-shipsite-moment="page"
                         data-product={link.product}
+                        data-shipsite-offer={link.product}
                         href={link.href}
                         hidden={!link.on}
-                        onClick={() => track("cta_click", { plan: link.product, funnel: "pricing" })}
-                      >{tier.cta}</a>
+                        aria-busy={pressed[link.product] || undefined}
+                        onClick={() => {
+                          track("cta_click", { plan: link.product, funnel: "pricing" });
+                          setPressed((state) => ({ ...state, [link.product]: true }));
+                          window.setTimeout(() => setPressed({}), 10000);
+                        }}
+                        aria-disabled={pressed[link.product] || undefined}
+                      >{link.label}</a>
                     ))
                   ) : (
                     <a className="btn btn-secondary" href={tier.href}>{tier.cta}</a>

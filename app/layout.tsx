@@ -5,6 +5,7 @@
 // the site's recipe sheet.
 import "./globals.css";
 import Analytics from "../components/Analytics";
+import Funnel from "../components/site/Funnel";
 
 export const metadata = {
   title: "Shipsite Generated Site",
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <Analytics />
+      <Funnel />
       {children}
     </>
   );

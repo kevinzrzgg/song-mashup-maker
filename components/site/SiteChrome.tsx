@@ -32,15 +32,32 @@ function SignInControl() {
     })();
     return () => { alive = false; };
   }, []);
-  // The link is always visible in the header at every width (no script or menu needed to show it); the page
-  // swaps the sign-in link for Account once the visitor is signed in, and Account stays as its own link so a
-  // signed-out visitor can still open it (the account page sends them back to the maker signed out).
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    // Back or a restored tab brings the page back as it was left: the Sign in
+    // control must not stay in its waiting state.
+    const clear = () => setBusy(false);
+    window.addEventListener("pageshow", clear);
+    return () => window.removeEventListener("pageshow", clear);
+  }, []);
+  // Exactly one header control, the real signed-in state deciding which: a signed-in
+  // visitor gets Account only, a signed-out one (and one whose state is still loading)
+  // gets Sign in only — the Google flow that opens the account chooser. Pressing it
+  // shows the busy state at once, so the click is never a dead one.
   if (state === "in") return <a className="btn-secondary signin" href="/account/">Account</a>;
   return (
-    <>
-      <a className="btn-secondary signin" href="/account/">Account</a>
-      <a className="btn-secondary signin" data-shipsite-google-login href="/api/auth/google/start?return=%2Faccount%2F">Sign in</a>
-    </>
+    <a
+      className="btn-secondary signin"
+      data-shipsite-google-login
+      href="/api/auth/google/start?return=%2Faccount%2F"
+      aria-busy={busy || undefined}
+      onClick={() => {
+        setBusy(true);
+        // If the navigation does not happen, the control recovers instead of
+        // staying in its waiting state.
+        window.setTimeout(() => setBusy(false), 10000);
+      }}
+    >Sign in</a>
   );
 }
 

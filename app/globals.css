@@ -144,6 +144,7 @@ h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0;
 }
 .btn:hover { background: color-mix(in srgb, var(--accent) 88%, white); color: var(--on-accent); }
 .btn:active { background: color-mix(in srgb, var(--accent) 72%, black); color: var(--on-accent); }
+.signin-note { margin: 0 0 20px; padding: 12px 16px; border: 1px solid var(--accent); border-radius: 8px; background: var(--paper); }
 .btn[aria-disabled="true"] { background: color-mix(in srgb, var(--accent) 22%, var(--bg)); color: var(--paper); }
 .go { width: 100%; }
 .btn-secondary {
@@ -592,6 +593,13 @@ main p a.btn, main li a.btn, .prose a.btn { text-decoration: none; }
 }
 @keyframes tool-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .btn-primary[aria-busy="true"]::before { animation-duration: 2s; } }
+.btn-secondary[aria-busy="true"], .btn[aria-busy="true"], a.btn[aria-busy="true"], a.btn-secondary[aria-busy="true"] {
+  opacity: 0.72;
+  cursor: progress;
+  pointer-events: none;
+  text-decoration: none;
+}
+.btn-primary[aria-busy="true"] { pointer-events: auto; }
 .err {
   display: flex; align-items: flex-start; gap: 10px;
   margin: 0; padding: 10px 14px;
@@ -637,3 +645,17 @@ button.more.example-btn {
 .more-examples .example-credits { margin: 0; }
 .more-examples .example-credits li { display: grid; gap: 2px; max-width: 72ch; }
 @media (max-width: 640px) { .more-examples .example-credits li { grid-template-columns: minmax(0, 1fr); } }
+
+/* Result offer card: one entry offer at the result moment (exp-1208-result-card) */
+.result-offer {
+  margin-top: 16px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-btn);
+  padding: 20px;
+}
+.result-offer h3 { margin: 0 0 10px; color: var(--ink); font-size: var(--title-lg); line-height: 1.25; }
+.result-offer-points { margin: 0 0 16px; padding-left: 20px; color: var(--ink); display: grid; gap: 6px; }
+.result-offer-cta { width: 100%; display: flex; align-items: center; justify-content: center; min-height: 52px; font-size: 18px; text-align: center; }
+.result-offer-plans { margin: 12px 0 0; text-align: center; font-size: 14px; }
+.result-offer-plans a { color: var(--ink-quiet); text-decoration: underline; }

@@ -30,9 +30,10 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 - 2026-11-29 · Maker chose build: The home tool and the pricing page must do what the approved plan already says, and the Worker must sell the same numbers the pricing contract already sets. Hom — why: The approved plan already sells this. tool-specs.json requires a mode select (overlay/sequence) and the overlay-both sample sets mode=overlay; the built tool has no such input, so the e2e sample fails with tool_input_missing:mode and no bro (from run_0ec32fda-43f-infra-qa)
 
 ## Open issues
-- 2026-12-06 · QA keeps finding [page.pricing.job]: qa-agent:/pricing/: [launch payment] [done D02] Paid plans have no checkout action. Maker and Studio say saving and WAV export are not for sale yet, so a visitor who picks a plan cann — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_e834fa21-3d6-infra-qa)
+_(none yet)_
 
 ## Lessons
+- 2026-12-09 · Header shows exactly one sign-in control by signed-in state (Sign in / Account), and Sign in and the pricing plan buttons set a waiting state on press with a 10 s self-recovery plus a pageshow reset; a cancelled checkout — why: UX inspection counted dead clicks on both: the quiet links gave no feedback while fetching the Google start URL, and both Account and Sign in rendered at once. (from run_cf92af02-005)
 - 2026-12-07 · orq_ro9lpsv1ul/orq_rrgxadg3vy: the header must always render <a href="/account/">Account</a> (signed-out too, next to the data-shipsite-google-login "Sign in" link) in components/site/SiteChrome.tsx SignInControl; and th — why: QA undid an earlier version twice on exactly these behaviors; a later run must not drop the Account link or the select_account prompt again. (from run_027c63bf-29a)
 - 2026-12-07 · In the Worker, multiple Set-Cookie values must go through new Headers() with headers.append(), never a comma-joined "set-cookie" string: the joined form merged shipsite_session and shipsite_oauth into one header and the  — why: Owner orq_rrf7fz116t: after sign-in /account/ reported too many redirects; fixed in backend/api.mjs callback handler. (from run_7cb084c6-8a7)
 - 2026-12-06 · The format and size cap are stated once on the page, not in every well and every limits card. — why: QA sent it back on / (from copy agent)
