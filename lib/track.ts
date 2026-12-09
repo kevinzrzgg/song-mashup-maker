@@ -23,6 +23,13 @@ function push(name: string, props: TrackProps) {
   if (Array.isArray(w.dataLayer)) w.dataLayer.push({ event: name, ...props });
   const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
   if (typeof gtag === "function") gtag("event", name, props);
+  // Clarity: the event names the step in the recording, the tag lets Studio
+  // open the recordings of one funnel step (task_start, checkout, ...).
+  const w2 = window as unknown as { clarity?: (...a: unknown[]) => void };
+  if (typeof w2.clarity === "function") {
+    window.clarity?.("event", name);
+    window.clarity?.("set", "funnel_step", name);
+  }
 }
 
 export function track(name: string, props: TrackProps = {}) {
