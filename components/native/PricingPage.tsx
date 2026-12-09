@@ -80,7 +80,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
     if (why !== "cancelled" && why !== "failed") return;
     setSigninNote(
       why === "cancelled"
-        ? "Sign-in was cancelled, so checkout did not start. Press Get Maker again and choose a Google account."
+        ? "Sign-in was cancelled, so checkout did not start. Press the plan's button again and choose a Google account."
         : "Sign-in did not complete, so checkout did not start. Press the plan's button again."
     );
   }, []);
