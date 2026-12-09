@@ -65,6 +65,13 @@ export function UpgradeCard(p: UpgradeCardProps) {
         data-shipsite-offer="maker"
         data-shipsite-variant={p.ctaVariant}
         data-product="maker"
+        onClick={() => {
+          // A free visitor pressing for the WAV at the export moment has tried to
+          // export; record it so the export count includes gated attempts.
+          if (moment === "export" || p.points.some((point) => point.moment === "export")) {
+            track("export", { feature: "wav_export", format: "wav", via: "paywall", gated: true });
+          }
+        }}
       >
         {p.cta}
       </a>

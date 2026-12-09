@@ -712,6 +712,8 @@ export async function handleApi(request, env) {
       console.error("stripe_checkout_failed", JSON.stringify(sessionOut));
       return htmlPage("Checkout", "The payment platform did not open a checkout. Please try again in a moment.");
     }
+    // "checkout" is the plain key event the owner's event record is read by; checkout_started keeps the funnel's name.
+    await recordEvent(env, "checkout", { plan, moment: meta.shipsite_moment || "page", stage: "started" }, sidFromRequest(request));
     await recordEvent(env, "checkout_started", { plan, moment: meta.shipsite_moment || "page" }, sidFromRequest(request));
     return new Response(null, { status: 303, headers: { location: sessionOut.url, "cache-control": "no-store" } });
   }
@@ -911,6 +913,7 @@ export async function handleApi(request, env) {
       "INSERT INTO export_events (id, user_id, mashup_id, body_hash, created_at) VALUES (?, ?, ?, ?, ?)",
     ).bind(body.idempotency_key, session.sub, body.mashup_id ?? null, hash, createdAt).run();
     const firstPaid = Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM export_events WHERE user_id = ?").bind(session.sub).first())?.n || 0) === 1;
+    await recordEvent(env, "export", { plan: (await subscriptionFor(env, session.sub))?.tier || null, feature: "wav_export", format: "wav", via: "account" }, sidFromRequest(request));
     if (firstPaid) await recordEvent(env, "first_paid_use", { plan: (await subscriptionFor(env, session.sub))?.tier || null, action: "export" }, sidFromRequest(request));
     return json({ id: body.idempotency_key, mashup_id: body.mashup_id ?? null, created_at: createdAt }, 201);
   }

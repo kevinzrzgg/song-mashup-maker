@@ -19,7 +19,7 @@
     {
       "id": "tool",
       "title": "Hear the overlay",
-      "body": "Two file wells and one Hear the preview mix. Mode and which song is louder stay under More options until you open them. Tempo, pitch and level stay open beside the wells. Start offsets appear beside the result once the pair is mixed."
+      "body": "Two file wells and one Hear the preview mix, with tempo, pitch and level open beside them."
     },
     {
       "id": "what-it-does",
@@ -91,25 +91,6 @@
       ]
     },
     {
-      "id": "what-a-mashup-needs",
-      "title": "What a mashup needs, in this version",
-      "body": "A mashup here is two files you already have the rights to use, heard together. The page does not finish the musical work for you.",
-      "items": [
-        {
-          "title": "Rights stay with you",
-          "body": "Opening a file does not clear it. Song Mashup Maker does not check licenses and does not host a catalog."
-        },
-        {
-          "title": "A vocal in front needs a vocal file",
-          "body": "Lead and bed is a loudness choice, not an extraction. The louder file sits in front. The other sits under it."
-        },
-        {
-          "title": "A bad section can be nudged",
-          "body": "Start offset, tempo, pitch, and level stay editable after the first play. If the pair will not sit, stop. The page says why and does not mark the job complete."
-        }
-      ]
-    },
-    {
       "id": "worked-pair",
       "title": "A pair that can be heard",
       "body": "The listen below is two CC BY files, credited with title, creator, source, and license. It is a real pair, not a tone. Pressing it fills the wells so you can hear the same controls a visitor uses.",
@@ -147,7 +128,7 @@
     {
       "id": "learn-more",
       "title": "Learn more about mashups",
-      "body": "New to the idea? [What is a song mashup](/what-is-a-song-mashup/) explains it in plain words and tells a mashup from a remix or a medley. The [step-by-step guide](/how-to-make-a-song-mashup/) walks through it, and [Song Mashup Maker vs Lacuna](/song-mashup-maker-vs-lacuna/) compares this tool with another mashup maker. Plans are on the [pricing page](/pricing/). Ready to hear yours: add both songs above and press Hear the preview mix."
+      "body": "New to the idea? [What is a song mashup](/what-is-a-song-mashup/) explains it in plain words and tells a mashup from a remix or a medley. The [step-by-step guide](/how-to-make-a-song-mashup/) walks through it, including which files make a pair sit and what to change when a section will not, and [Song Mashup Maker vs Lacuna](/song-mashup-maker-vs-lacuna/) compares this tool with another mashup maker. Plans are on the [pricing page](/pricing/)."
     }
   ],
   "faq": [
