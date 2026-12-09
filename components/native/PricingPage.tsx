@@ -64,6 +64,26 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
   // Pressed plan buttons show their waiting state immediately, so a checkout click
   // is never a dead one while the browser navigates to Stripe.
   const [pressed, setPressed] = useState<Record<string, boolean>>({});
+  // The waiting state ends by itself if the navigation does not take the visitor
+  // away, and when they come back with Back or a restored tab: the button is
+  // never left looking dead.
+  useEffect(() => {
+    const clear = () => setPressed({});
+    window.addEventListener("pageshow", clear);
+    return () => window.removeEventListener("pageshow", clear);
+  }, []);
+  // A sign-in that was cancelled or failed on the way to checkout lands back
+  // here with ?signin=… : say so, as a visible line the visitor can read.
+  const [signinNote, setSigninNote] = useState("");
+  useEffect(() => {
+    const why = new URLSearchParams(window.location.search).get("signin") || "";
+    if (why !== "cancelled" && why !== "failed") return;
+    setSigninNote(
+      why === "cancelled"
+        ? "Sign-in was cancelled, so checkout did not start. Press Get Maker again and choose a Google account."
+        : "Sign-in did not complete, so checkout did not start. Press the plan's button again."
+    );
+  }, []);
   useEffect(() => { track("price_view", { page: "pricing", period: yearly ? "yearly" : "monthly" }); }, [yearly]);
   const planSections = content.sections.filter((section) => section.id !== "faq");
   return (
@@ -84,6 +104,9 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
               Yearly
             </button>
           </div>
+          {signinNote ? (
+            <p className="signin-note" role="status">{signinNote} <a href="/pricing/">Dismiss</a></p>
+          ) : null}
           <div className="tier-row" data-shipsite-paywall data-shipsite-moment="page">
             {TIERS.map((tier) => {
               const intro = "intro" in tier && tier.intro && !yearly;
@@ -134,6 +157,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                         onClick={() => {
                           track("cta_click", { plan: link.product, funnel: "pricing" });
                           setPressed((state) => ({ ...state, [link.product]: true }));
+                          window.setTimeout(() => setPressed({}), 10000);
                         }}
                         aria-disabled={pressed[link.product] || undefined}
                       >{link.label}</a>
