@@ -594,6 +594,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
 
   function reset() {
     jobRef.current += 1;
+    setExportGate(false);
     setSlot1(null);
     setSlot2(null);
     setResult(null);
@@ -621,9 +622,17 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   // saves no mashups (Maker 15), exports no WAV a month (Maker 30) and mixes
   // two files a batch (Maker 6). The upgrade prompt beside the result carries
   // each as its own marked point, so the funnel reports it with its reason.
-  const freeOffer = !isPaid && phase === "ready" && result;
+  const [exportGate, setExportGate] = useState(false);
+  const freeOffer = !isPaid && phase === "ready" && result && !exportGate;
 
   function downloadWav() {
+    // The free plan exports no WAV a month (Maker 30): the moment the visitor
+    // asks for the file is the moment that limit matters, so the upgrade
+    // prompt at the export moment answers the press instead of a download.
+    if (!isPaid) {
+      setExportGate(true);
+      return;
+    }
     jobNext("download");
     if (!result || !urlRef.current) return;
     trackPaidUse("wav_export");
@@ -859,7 +868,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             <button type="button" className="btn btn-primary" onClick={() => void mix()}>{t.replay}</button>
             <button type="button" className="more" onClick={reset}>{t.createAnother}</button>
             <button type="button" className="more" onClick={() => void copyCredit()}>{credit || t.copyCredit}</button>
-            {isPaid ? (
+            {phase === "ready" && result ? (
               <button type="button" className="btn btn-secondary" onClick={downloadWav}>{t.downloadWav}</button>
             ) : null}
           </div>
@@ -877,6 +886,22 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             { text: t.resultOfferSave, moment: "result", reason: "saved_mashups", where: "result", limit: 0, planLimit: 15 },
             { text: t.resultOfferWav, moment: "export", reason: "wav_exports_per_month", where: "result", limit: 0, planLimit: 30 },
             { text: t.resultOfferBatch, moment: "limit", reason: "batch_files", where: "result", limit: 2, planLimit: 6 },
+          ]}
+        />
+      ) : null}
+      {/* The WAV press is the export moment for a free visitor: the monthly
+          WAV allowance (Maker 30) is what stops the download, so the prompt
+          answers it here, at the control the visitor just used. */}
+      {exportGate && !isPaid && phase === "ready" && result ? (
+        <UpgradeCard
+          title={t.resultOfferTitle}
+          cta={t.resultOfferCta}
+          ctaHref="/api/pay/checkout?plan=maker"
+          ctaVariant="export-gate"
+          plansLabel={t.resultOfferPlans}
+          moment="export"
+          points={[
+            { text: t.resultOfferWav, moment: "export", reason: "wav_exports_per_month", where: "result", limit: 0, planLimit: 30 },
           ]}
         />
       ) : null}
