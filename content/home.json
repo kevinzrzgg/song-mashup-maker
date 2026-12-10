@@ -42,7 +42,11 @@
           "title": "Pitch is cents, not a key",
           "body": "A pitch slider moves the voice by ear, in cents. It does not print a key name or claim the two files share a key."
         }
-      ]
+      ],
+      "image": {
+        "src": "/images/hands-faders.png",
+        "alt": "Hands adjusting faders on a mixer"
+      }
     },
     {
       "id": "limits",
@@ -88,7 +92,11 @@
           "title": "Nudge, then replay",
           "body": "Tempo, Pitch, and Level sit open beside the file wells, and each start offset sits beside the player. Change one and hear the same pair again, without a new upload."
         }
-      ]
+      ],
+      "image": {
+        "src": "/images/headphones-listen.png",
+        "alt": "A person from behind wearing black over-ear headphones"
+      }
     },
     {
       "id": "what-a-mashup-needs",
@@ -122,7 +130,12 @@
           "title": "Basic Implosion",
           "body": "A second instrumental, used here as song 2. Same licence and source as song 1."
         }
-      ]
+      ],
+      "image": {
+        "src": "/images/bedroom-speakers.png",
+        "alt": "A wooden desk with a silver receiver and a bookshelf speaker",
+        "caption": "A home desk is enough to judge whether two files can share a listen."
+      }
     },
     {
       "id": "after-the-listen",

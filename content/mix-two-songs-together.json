@@ -2,6 +2,7 @@
   "title": "How to Mix Two Songs Together: Beginner's Guide",
   "description": "A step-by-step beginner's guide to mixing two songs into one blend or mashup — matching key and tempo, aligning beats, and exporting the mix with a free browser tool.",
   "h1": "How to Mix Two Songs Together",
+  "updatedAt": "2026-12-08",
   "heroText": "Mixing two songs together means playing a vocal from one track over the instrumental feel of the other, so they land as one blend instead of two songs fighting for space. You can do it here in your browser: load two rights-cleared files on the [home page](/), match the tempo and key by ear, and download the finished mix. No download, no sign-in — and if the pair will not fit, the tool stops and tells you why rather than shipping a broken blend.",
   "ctas": [
     {
@@ -92,7 +93,7 @@
     },
     {
       "question": "Can the tool split a song into vocals and instruments for me?",
-      "answer": "No. This version plays your files as whole tracks rather than extracting stems, so choose files that already lean the right way: a vocal-forward lead and a sparser partner underneath."
+      "answer": "No. Nothing here splits a song into stems, so a quiet vocal cannot be lifted out afterwards — the balance comes from the two files you bring."
     }
   ]
 }
