@@ -84,7 +84,9 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
         : "Sign-in did not complete, so checkout did not start. Press the plan's button again."
     );
   }, []);
-  useEffect(() => { track("price_view", { page: "pricing", period: yearly ? "yearly" : "monthly" }); }, [yearly]);
+  useEffect(() => { // The pricing page is the "page" moment of the selling funnel: the price card
+// the visitor reads is the paywall, so the view carries that moment.
+    track("price_view", { page: "pricing", period: yearly ? "yearly" : "monthly", moment: "page" }); }, [yearly]);
   const planSections = content.sections.filter((section) => section.id !== "faq");
   return (
     <>
@@ -155,7 +157,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                         hidden={!link.on}
                         aria-busy={pressed[link.product] || undefined}
                         onClick={() => {
-                          track("cta_click", { plan: link.product, funnel: "pricing" });
+                          track("cta_click", { plan: link.product, funnel: "pricing", moment: "page" });
                           setPressed((state) => ({ ...state, [link.product]: true }));
                           window.setTimeout(() => setPressed({}), 10000);
                         }}

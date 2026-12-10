@@ -50,6 +50,19 @@ export function track(name: string, props: TrackProps = {}) {
   if (!beaconed) void send();
 }
 
+// A paid feature was used (the WAV export). The Worker writes paid_use and,
+// once per buyer, first_paid_use ("used after paying"); the owner's tags get
+// first_paid_use only when the Worker says this was the first.
+export function trackPaidUse(feature: string) {
+  if (typeof window === "undefined") return;
+  fetch("/api/paid-use", { method: "POST", body: JSON.stringify({ feature }), headers: { "content-type": "application/json" }, keepalive: true })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d: { first?: boolean; plan?: string } | null) => {
+      if (d?.first) track("first_paid_use", { plan: d.plan, feature });
+    })
+    .catch(() => undefined);
+}
+
 // The first page view of a browser tab, or one from another host, is an entrance.
 export function trackPageView() {
   if (typeof window === "undefined") return;

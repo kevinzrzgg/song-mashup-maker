@@ -30,7 +30,7 @@ type SongSlot = {
 const DEFAULTS = { mode: "overlay" as MixMode, lead: "f1" as LeadId, level: 80, speed: 1, pitch: 0, offset1: 0, offset2: 0 };
 const PITCH_MIN = -1200;
 const PITCH_MAX = 1200;
-import { track } from "@/lib/track";
+import { track, trackPaidUse } from "@/lib/track";
 const MACLEOD = (titles: string) =>
   `“${titles}” by Kevin MacLeod (incompetech.com), licensed under CC BY 3.0, via Wikimedia Commons`;
 const MACLEOD4 = (titles: string) =>
@@ -79,6 +79,18 @@ const EXAMPLE_PAIRS = [
 
 export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const reactId = useId();
+  // A signed-in Maker or Studio visitor is paid here too: the home page is
+  // static, so the plan is read from the account.
+  const [tier, setTier] = useState<"free" | "paid">("free");
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch("/api/auth/me", { signal: ctrl.signal, cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { tier?: string } | null) => setTier(d?.tier && d.tier !== "free" ? "paid" : "free"))
+      .catch(() => undefined);
+    return () => ctrl.abort();
+  }, []);
+  const isPaid = paid || tier === "paid";
   const [slot1, setSlot1] = useState<SongSlot | null>(null);
   const [slot2, setSlot2] = useState<SongSlot | null>(null);
   const [drag, setDrag] = useState<1 | 2 | null>(null);
@@ -403,7 +415,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setStage(t.stageReady);
       setPhase("ready");
       track("task_complete", {});
-      if (paid) track("first_paid_use", { feature: "mix", action: "completed" });
     const jd = jobMeta.current as { started: number; ms: number; outcome: string; reason: string; dur: number } | null;
       if (jd) { jd.ms = Date.now() - jd.started; jd.outcome = "ok"; jd.reason = "done"; jd.dur = rendered.duration; }
       if (audioRef.current) {
@@ -610,12 +621,12 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   // saves no mashups (Maker 15), exports no WAV a month (Maker 30) and mixes
   // two files a batch (Maker 6). The upgrade prompt beside the result carries
   // each as its own marked point, so the funnel reports it with its reason.
-  const freeOffer = !paid && phase === "ready" && result;
+  const freeOffer = !isPaid && phase === "ready" && result;
 
   function downloadWav() {
     jobNext("download");
     if (!result || !urlRef.current) return;
-    track("first_paid_use", { feature: "wav_export" });
+    trackPaidUse("wav_export");
     track("export", { feature: "wav_export", format: "wav", via: "result" });
     const link = document.createElement("a");
     link.href = urlRef.current;
@@ -845,11 +856,11 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             <button type="button" className="btn btn-primary" onClick={() => void mix()}>{t.replay}</button>
             <button type="button" className="more" onClick={reset}>{t.createAnother}</button>
             <button type="button" className="more" onClick={() => void copyCredit()}>{credit || t.copyCredit}</button>
-            {paid ? (
+            {isPaid ? (
               <button type="button" className="btn btn-secondary" onClick={downloadWav}>{t.downloadWav}</button>
             ) : null}
           </div>
-          {paid ? <p className="hint">{t.wavPaid}</p> : null}
+          {isPaid ? <p className="hint">{t.wavPaid}</p> : null}
         </div>
       ) : null}
       {freeOffer ? (

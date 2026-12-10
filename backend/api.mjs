@@ -520,7 +520,22 @@ export async function handleApi(request, env) {
   if (path === "/api/auth/me" && method === "GET") {
     const session = await sessionFrom(request, env);
     if (!session) return json({ signedIn: false });
-    return json({ signedIn: true, email: session.email });
+    const sub = await subscriptionFor(env, session.sub);
+    return json({ signedIn: true, email: session.email, tier: sub?.tier || "free" });
+  }
+
+  if (path === "/api/paid-use" && method === "POST") {
+    // A paid feature used on a signed-in paid plan: the page reports it here so
+    // "used after paying" is counted once per buyer, from the server.
+    const session = await sessionFrom(request, env);
+    if (!session) return err(401, "unauthorized", "Sign in to continue.");
+    const parsed = await readBody(request, 2048);
+    if (parsed.invalid || parsed.tooLarge) return err(400, "invalid_body", "That use record is not valid.");
+    const feature = String(parsed.body?.feature || "");
+    if (!/^[a-z0-9_]{1,40}$/.test(feature)) return err(400, "invalid_body", "That use record is not valid.");
+    const recorded = await recordPaidUse(env, session, feature, sidFromRequest(request));
+    if (!recorded) return err(403, "plan_required", "A paid plan is required.");
+    return json(recorded);
   }
 
   if ((path === "/api/auth/logout" || path === "/api/auth/sign-out") && method === "POST") {
@@ -605,6 +620,13 @@ export async function handleApi(request, env) {
     const props = parsed.body.props && typeof parsed.body.props === "object" ? parsed.body.props : {};
     if (!EVENT_NAME.test(name)) return err(400, "invalid_event", "That event name is not accepted.");
     if (SERVER_ONLY_EVENTS.has(name)) return err(400, "server_event", "That event is written by the server only.");
+    // first_paid_use reaches the owner's tags from the page once the server has
+    // written it for this buyer; a page alone cannot count it.
+    if (name === "first_paid_use") {
+      const who = await sessionFrom(request, env);
+      const counted = who ? await env.DB.prepare("SELECT user_id FROM paid_first_uses WHERE user_id = ?").bind(who.sub).first() : null;
+      if (!counted) return err(400, "server_event", "That event is written by the server only.");
+    }
     // The session id joins one visitor's page_view, task_start and task_complete
     // into one funnel; a missing one is stored empty, never invented.
     await env.DB.prepare(
@@ -912,13 +934,29 @@ export async function handleApi(request, env) {
     await env.DB.prepare(
       "INSERT INTO export_events (id, user_id, mashup_id, body_hash, created_at) VALUES (?, ?, ?, ?, ?)",
     ).bind(body.idempotency_key, session.sub, body.mashup_id ?? null, hash, createdAt).run();
-    const firstPaid = Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM export_events WHERE user_id = ?").bind(session.sub).first())?.n || 0) === 1;
     await recordEvent(env, "export", { plan: (await subscriptionFor(env, session.sub))?.tier || null, feature: "wav_export", format: "wav", via: "account" }, sidFromRequest(request));
-    if (firstPaid) await recordEvent(env, "first_paid_use", { plan: (await subscriptionFor(env, session.sub))?.tier || null, action: "export" }, sidFromRequest(request));
+    await recordPaidUse(env, session, "wav_export", sidFromRequest(request));
     return json({ id: body.idempotency_key, mashup_id: body.mashup_id ?? null, created_at: createdAt }, 201);
   }
 
   return err(404, "not_found", "That address is not a page.");
+
+  // The step "used after paying": written for a signed-in visitor on an active
+  // paid plan, each time a paid feature runs, and first_paid_use once per
+  // buyer (whatever the page, the device or the plan bought since).
+  async function recordPaidUse(env, who, feature, sid) {
+    const sub = await subscriptionFor(env, who.sub);
+    if (!sub || sub.tier === "free") return null;
+    await env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS paid_first_uses (user_id TEXT PRIMARY KEY, plan TEXT, occurred_at TEXT)",
+    ).run();
+    await recordEvent(env, "paid_use", { plan: sub.tier, feature }, sid);
+    const first = await env.DB.prepare("INSERT OR IGNORE INTO paid_first_uses (user_id, plan, occurred_at) VALUES (?, ?, ?)")
+      .bind(who.sub, sub.tier, new Date().toISOString()).run();
+    const firstUse = first.meta?.changes === 1;
+    if (firstUse) await recordEvent(env, "first_paid_use", { plan: sub.tier, feature }, sid);
+    return { first: firstUse, plan: sub.tier };
+  }
 
   // A paid action is released only against an active paid plan with room left this month.
   async function paidGate(env, who, kind) {
