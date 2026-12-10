@@ -70,6 +70,7 @@ export function UpgradeCard(p: UpgradeCardProps) {
           // export; record it so the export count includes gated attempts.
           if (moment === "export" || p.points.some((point) => point.moment === "export")) {
             track("export", { feature: "wav_export", format: "wav", via: "paywall", gated: true });
+            track("download", { feature: "wav_export", format: "wav", via: "paywall", gated: true });
           }
         }}
       >

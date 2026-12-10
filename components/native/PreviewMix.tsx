@@ -628,6 +628,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     if (!result || !urlRef.current) return;
     trackPaidUse("wav_export");
     track("export", { feature: "wav_export", format: "wav", via: "result" });
+    // The download itself, so the site's event record answers "how many took
+    // the file" with its own name, not only the paid export.
+    track("download", { feature: "wav_export", format: "wav", via: "result" });
     const link = document.createElement("a");
     link.href = urlRef.current;
     link.download = "preview-mix.wav";
