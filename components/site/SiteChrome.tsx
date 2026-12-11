@@ -59,28 +59,27 @@ function IdentityChip({ me, menuOnly }: { me: Me; menuOnly?: boolean }) {
   );
 }
 
-function SignInControl({ menuOnly }: { menuOnly?: boolean }) {
+function useMe(): Me | null {
   const [me, setMe] = useState<Me | null>(null);
-  const [ready, setReady] = useState(false);
   useEffect(() => {
     let alive = true;
     (async () => {
       let next: Me | null = null;
-      let signedOut = false;
       try {
         const [cfg, res] = await Promise.all([fetch("/api/auth/config"), fetch("/api/auth/me")]);
         const c = cfg.ok ? await cfg.json() : {};
         const m = res.ok ? await res.json() : {};
         if (m && m.signedIn) next = m;
-        else if (c.sign_in_ready) signedOut = true;
+        else if (c.sign_in_ready) next = null;
       } catch { /* stay on the single Sign in control */ }
-      if (alive) {
-        setMe(next);
-        setReady(signedOut || !!next);
-      }
+      if (alive) setMe(next);
     })();
     return () => { alive = false; };
   }, []);
+  return me;
+}
+
+function SignInControl({ menuOnly, me }: { menuOnly?: boolean; me: Me | null }) {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     // Back or a restored tab brings the page back as it was left: the Sign in
@@ -112,6 +111,7 @@ function SignInControl({ menuOnly }: { menuOnly?: boolean }) {
 
 export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath?: string }) {
   const t = uiStringsFor(config.language);
+  const me = useMe();
   const [open, setOpen] = useState(false);
   const path = usePathname() || currentPath || "/";
   const links = config.nav ?? [];
@@ -130,7 +130,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             </a>
           ))}
         </nav>
-        <SignInControl />
+        <SignInControl me={me} />
         <button
           type="button"
           className="menu mobile-nav" aria-controls="site-menu"
@@ -148,7 +148,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             </a>
           ))}
           <a href="/pricing/" onClick={() => setOpen(false)}>{t.saveExport}</a>
-          <SignInControl menuOnly />
+          <SignInControl menuOnly me={me} />
       </nav>
     </header>
     <CheckoutRecovery />
