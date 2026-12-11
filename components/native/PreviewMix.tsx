@@ -381,21 +381,17 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setSlot1({ file: fileA, song: songA });
       setSlot2({ file: fileB, song: songB });
       setProgress(28);
+      let caution = "";
       if (modeNow === "overlay") {
-        // A pair that cannot sit together stops here, with a named reason,
-        // instead of rendering a mix no one can use.
+        // A distant pair is still stacked and played. The named reason stays
+        // beside the result so the visitor can hear the overlay and decide.
         const mismatch = analyzePair(songA, songB);
         if (mismatch) {
-          setStopReason(mismatch.reason === "beat" ? t.stopBeat : mismatch.reason === "tempo" ? t.stopTempo : t.stopKey);
-          setResult(null);
-          setProgress(100);
-          setPhase("stopped");
+          caution = mismatch.reason === "beat" ? t.stopBeat : mismatch.reason === "tempo" ? t.stopTempo : t.stopKey;
           track("task_error", { reason: `pair_mismatch:${mismatch.reason}` });
-          const jm = jobMeta.current as { started: number; ms: number; outcome: string; reason: string } | null;
-          if (jm) { jm.ms = Date.now() - jm.started; jm.outcome = "error"; jm.reason = "pair_mismatch"; }
-          return;
         }
       }
+      setStopReason(caution);
       setStage(t.stageMix);
       const rendered = await renderMix(songA, songB, {
         mode: modeNow, lead: leadNow, level: levelNow, speed: speedNow, pitch: pitchNow, offset1: offset1Now, offset2: offset2Now,
@@ -764,7 +760,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         </p>
       ) : null}
 
-      {phase === "stopped" ? (
+      {phase === "stopped" && stopReason ? (
         <div className="result capability-output" data-tool-output data-state="stopped" role="alert">
           <p className="err">
             <span className="err-mark" aria-hidden="true">!</span>
@@ -783,6 +779,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       {phase === "ready" && result ? (
         <div className="result capability-output" data-tool-output data-state="ready" data-jtbd-output="">
           <p>{t.resultLead} {leadName} {t.resultInFront} {t.levelWord} {shownLevel}. {tempoLine}</p>
+          {stopReason ? <p className="err" role="status">{stopReason}</p> : null}
           <StackedWave peaks={result.peaks} label={t.resultLead} />
           <audio
             ref={(node) => {
