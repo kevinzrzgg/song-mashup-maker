@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
 import { ContactEmail } from "./ContactEmail";
 import { uiStringsFor, type UiStrings } from "../../lib/ui-strings";
-import { trackPageView } from "@/lib/track";
+import { track, trackPageView } from "@/lib/track";
 
 function Brand({ config }: { config: SiteConfig }) {
   return (
@@ -70,6 +70,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
     trackPageView();
   }, [path]);
   return (
+    <>
     <header className="site-header">
       <div className="wrap bar-row">
         <Brand config={config} />
@@ -100,8 +101,63 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           <a href="/pricing/" onClick={() => setOpen(false)}>{t.saveExport}</a>
       </nav>
     </header>
+    <CheckoutRecovery />
+    </>
   );
 }
+/**
+ * One recovery of a checkout the visitor opened and left. Consent is asked
+ * once; accepting restores the plan they left, declining is recorded and
+ * never asked again.
+ */
+function CheckoutRecovery() {
+  const [offer, setOffer] = useState<{ plan: string; label: string; href: string } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/pay/recovery");
+        const data = res.ok ? await res.json() : {};
+        if (alive && data && data.pending && data.href) {
+          setOffer({ plan: String(data.plan || "maker"), label: String(data.label || "Maker"), href: String(data.href) });
+        }
+      } catch { /* a missing recovery is not an error the visitor needs */ }
+    })();
+    return () => { alive = false; };
+  }, []);
+  if (!offer) return null;
+  const dismiss = (consent: "yes" | "no") => {
+    track("checkout_recovery", { plan: offer.plan, consent, moment: "return" });
+    setOffer(null);
+    fetch("/api/pay/recovery", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ consent: consent === "yes", plan: offer.plan }),
+    }).catch(() => undefined);
+  };
+  return (
+    <div className="recovery-banner" role="region" aria-label="Continue the plan you left">
+      <p>
+        You left checkout for {offer.plan === "maker" ? "Maker" : offer.label}. {offer.plan === "maker" ? "First month $1, then $9/month. Cancel anytime." : "The price you left is still the one on the button."}
+        Continue that plan?
+      </p>
+      <a
+        className="btn btn-primary"
+        href={offer.href}
+        data-shipsite-checkout
+        data-shipsite-cta
+        data-shipsite-moment="return"
+        data-shipsite-offer={offer.plan}
+        data-product={offer.plan}
+        onClick={() => dismiss("yes")}
+      >
+        {offer.label}
+      </a>
+      <button type="button" className="btn btn-secondary" onClick={() => dismiss("no")}>Not now</button>
+    </div>
+  );
+}
+
 export function SiteFooter({ config }: { config: SiteConfig }) {
   const groups = config.footerGroups ?? [];
   return (

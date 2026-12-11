@@ -78,8 +78,11 @@ const primary = {
   resultOfferSave: "Save 15 mashups",
   resultOfferWav: "Export WAV",
   resultOfferBatch: "Batch up to 6 files",
-  resultOfferCta: "Get Maker — $9/month",
+  resultOfferCta: "Get Maker — first month $1",
   resultOfferPlans: "Compare the plans",
+  exportGateTitle: "First month $1, then $9/month. Cancel anytime.",
+  exportGatePoint: "Export WAV. Then $9/month. Cancel anytime.",
+  exportGateCta: "Get Maker — first month $1",
 
   errType: "Choose an MP3 or WAV. This file will not decode.",
   errCorrupt: "This file will not decode. The audio data is corrupt.",
