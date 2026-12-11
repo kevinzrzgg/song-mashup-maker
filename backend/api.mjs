@@ -777,9 +777,11 @@ export async function handleApi(request, env) {
       ...(sidFromRequest(request) ? { "metadata[shipsite_sid]": sidFromRequest(request) } : {}),
       success_url: `${originOf(request, env)}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${originOf(request, env)}/pricing/`,
-      // Abandoned checkout is recovered once, with the buyer's consent, through Stripe:
-      // the session expires in two hours and its expired event carries a recovery URL.
-      "consent_collection[promotions]": "auto",
+      // Abandoned checkout is recovered once, through Stripe: the session expires in
+      // two hours and its expired event carries a recovery URL. consent_collection
+      // [promotions] is not sent: this account's country rejects that field and the
+      // whole session fails with it (the first-month price is applied as a promotion
+      // code above, which needs no consent collection).
       "after_expiration[recovery][enabled]": "true",
       expires_at: String(Math.floor(Date.now() / 1000) + 2 * 60 * 60),
     });
