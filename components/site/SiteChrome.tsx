@@ -16,22 +16,70 @@ function Brand({ config }: { config: SiteConfig }) {
   );
 }
 
-function SignInControl() {
-  const [state, setState] = useState<"idle" | "out" | "in">("idle");
+type Me = { signedIn?: boolean; email?: string; name?: string; picture?: string; tier?: string };
+
+const AVATAR_PALETTE = ["#d4572a", "#1f6f8b", "#2f6b4f", "#8a4b2f", "#3d4f8a", "#7a3e6d"];
+
+function displayNameOf(me: Me): string {
+  const given = String(me.name || "").trim();
+  if (given && !given.includes("@")) return given;
+  const local = String(me.email || "").split("@")[0] || "Account";
+  const words = local.replace(/[._+-]+/g, " ").replace(/\d+/g, " ").trim();
+  if (!words) return "Account";
+  return words.replace(/\b[a-z]/g, (c) => c.toUpperCase()).slice(0, 24);
+}
+
+function initialsOf(name: string): string {
+  const parts = name.split(/\s+/).filter(Boolean);
+  const letters = (parts[0]?.[0] || "") + (parts[1]?.[0] || "");
+  return (letters || name.slice(0, 2) || "A").toUpperCase();
+}
+
+function avatarColor(name: string): string {
+  let n = 0;
+  for (let i = 0; i < name.length; i++) n = (n + name.charCodeAt(i) * (i + 1)) % AVATAR_PALETTE.length;
+  return AVATAR_PALETTE[n];
+}
+
+function IdentityChip({ me, menuOnly }: { me: Me; menuOnly?: boolean }) {
+  const name = displayNameOf(me);
+  const paid = me.tier === "maker" || me.tier === "studio";
+  return (
+    <span className={menuOnly ? "who who-menu" : paid ? "who" : "who who-stacked"}>
+      <a className="who-id" href="/account/" aria-label={name}>
+        {me.picture
+          ? <img className="who-avatar" src={me.picture} alt="" width={32} height={32} referrerPolicy="no-referrer" />
+          : <span className="who-avatar who-initials" style={{ background: avatarColor(name) }} aria-hidden="true">{initialsOf(name)}</span>}
+        <span className="who-name">{name}</span>
+      </a>
+      {paid ? null : (
+        <a className="who-upgrade" href="/pricing/">First month $1, then $9/mo</a>
+      )}
+    </span>
+  );
+}
+
+function useMe(): Me | null {
+  const [me, setMe] = useState<Me | null>(null);
   useEffect(() => {
     let alive = true;
     (async () => {
-      let next: "idle" | "out" | "in" = "idle";
+      let next: Me | null = null;
       try {
-        const [cfg, me] = await Promise.all([fetch("/api/auth/config"), fetch("/api/auth/me")]);
+        const [cfg, res] = await Promise.all([fetch("/api/auth/config"), fetch("/api/auth/me")]);
         const c = cfg.ok ? await cfg.json() : {};
-        const m = me.ok ? await me.json() : {};
-        if (m && m.signedIn) next = "in"; else if (c.sign_in_ready) next = "out";
-      } catch { next = "idle"; }
-      if (alive) setState(next);
+        const m = res.ok ? await res.json() : {};
+        if (m && m.signedIn) next = m;
+        else if (c.sign_in_ready) next = null;
+      } catch { /* stay on the single Sign in control */ }
+      if (alive) setMe(next);
     })();
     return () => { alive = false; };
   }, []);
+  return me;
+}
+
+function SignInControl({ menuOnly, me }: { menuOnly?: boolean; me: Me | null }) {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     // Back or a restored tab brings the page back as it was left: the Sign in
@@ -41,10 +89,10 @@ function SignInControl() {
     return () => window.removeEventListener("pageshow", clear);
   }, []);
   // Exactly one header control, the real signed-in state deciding which: a signed-in
-  // visitor gets Account only, a signed-out one (and one whose state is still loading)
-  // gets Sign in only — the Google flow that opens the account chooser. Pressing it
-  // shows the busy state at once, so the click is never a dead one.
-  if (state === "in") return <a className="btn-secondary signin" href="/account/">Account</a>;
+  // visitor gets the identity chip only, a signed-out one (and one whose state is
+  // still loading) gets Sign in only — the Google flow that opens the account chooser.
+  if (me?.signedIn) return <IdentityChip me={me} menuOnly={menuOnly} />;
+  if (menuOnly) return null;
   return (
     <a
       className="btn-secondary signin"
@@ -63,6 +111,7 @@ function SignInControl() {
 
 export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath?: string }) {
   const t = uiStringsFor(config.language);
+  const me = useMe();
   const [open, setOpen] = useState(false);
   const path = usePathname() || currentPath || "/";
   const links = config.nav ?? [];
@@ -81,7 +130,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             </a>
           ))}
         </nav>
-        <SignInControl />
+        <SignInControl me={me} />
         <button
           type="button"
           className="menu mobile-nav" aria-controls="site-menu"
@@ -99,6 +148,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             </a>
           ))}
           <a href="/pricing/" onClick={() => setOpen(false)}>{t.saveExport}</a>
+          <SignInControl menuOnly me={me} />
       </nav>
     </header>
     <CheckoutRecovery />

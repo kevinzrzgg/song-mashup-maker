@@ -137,6 +137,52 @@ async function ensureEventColumns(env) {
   }
 }
 
+// Profile columns on sessions made before the identity chip existed. A missing
+// column must never fail sign-in: callers fall back to the email-only insert.
+async function sessionProfileColumns(env) {
+  if (!env.DB) return false;
+  try {
+    const columns = await env.DB.prepare("PRAGMA table_info(shipsite_sessions)").all();
+    const names = new Set((columns.results || []).map((c) => c.name));
+    if (!names.has("user_name")) {
+      await env.DB.prepare("ALTER TABLE shipsite_sessions ADD COLUMN user_name TEXT").run();
+    }
+    if (!names.has("user_picture")) {
+      await env.DB.prepare("ALTER TABLE shipsite_sessions ADD COLUMN user_picture TEXT").run();
+    }
+    return true;
+  } catch (error) {
+    console.warn("session_profile_columns", String(error));
+    return false;
+  }
+}
+
+function profileFromGoogle(info) {
+  const name = String(info?.name || "").trim().slice(0, 120);
+  const picture = String(info?.picture || "").trim().slice(0, 500);
+  return {
+    name: name && !name.includes("@") ? name : "",
+    picture: /^https:\/\/[^\s]+$/i.test(picture) ? picture : "",
+  };
+}
+
+async function insertSession(env, hash, sub, email, expires, profile) {
+  const ready = profile && (profile.name || profile.picture) ? await sessionProfileColumns(env) : false;
+  if (ready) {
+    try {
+      await env.DB.prepare(
+        "INSERT INTO shipsite_sessions (id, token_hash, user_sub, user_email, expires_at, user_name, user_picture) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      ).bind(`ses_${randomHex(8)}`, hash, sub, email, expires, profile.name || null, profile.picture || null).run();
+      return;
+    } catch (error) {
+      console.warn("session_profile_insert", String(error));
+    }
+  }
+  await env.DB.prepare(
+    "INSERT INTO shipsite_sessions (id, token_hash, user_sub, user_email, expires_at) VALUES (?, ?, ?, ?, ?)",
+  ).bind(`ses_${randomHex(8)}`, hash, sub, email, expires).run();
+}
+
 const RECOVERY_PLANS = {
   maker: { label: "Get Maker — first month $1", href: "/api/pay/checkout?plan=maker" },
   "maker-annual": { label: "Get Maker — $90/year", href: "/api/pay/checkout?plan=maker-annual" },
@@ -279,12 +325,25 @@ async function sessionFrom(request, env) {
   const token = cookieValue(request, "shipsite_session");
   if (!token) return null;
   const hash = await sha256(token);
-  const row = await env.DB.prepare(
-    "SELECT id, user_sub, user_email, expires_at FROM shipsite_sessions WHERE token_hash = ? LIMIT 1",
-  ).bind(hash).first();
+  let row = null;
+  try {
+    row = await env.DB.prepare(
+      "SELECT id, user_sub, user_email, expires_at, user_name, user_picture FROM shipsite_sessions WHERE token_hash = ? LIMIT 1",
+    ).bind(hash).first();
+  } catch {
+    row = await env.DB.prepare(
+      "SELECT id, user_sub, user_email, expires_at FROM shipsite_sessions WHERE token_hash = ? LIMIT 1",
+    ).bind(hash).first();
+  }
   if (!row) return null;
   if (String(row.expires_at) <= new Date().toISOString()) return null;
-  return { id: row.id, sub: row.user_sub, email: row.user_email };
+  return {
+    id: row.id,
+    sub: row.user_sub,
+    email: row.user_email,
+    name: row.user_name ? String(row.user_name) : "",
+    picture: row.user_picture ? String(row.user_picture) : "",
+  };
 }
 
 function originOf(request, env) {
@@ -532,9 +591,7 @@ export async function handleApi(request, env) {
     const sessionToken = randomHex(32);
     const hash = await sha256(sessionToken);
     const expires = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
-    await env.DB.prepare(
-      "INSERT INTO shipsite_sessions (id, token_hash, user_sub, user_email, expires_at) VALUES (?, ?, ?, ?, ?)",
-    ).bind(`ses_${randomHex(8)}`, hash, String(info.sub), String(info.email || ""), expires).run();
+    await insertSession(env, hash, String(info.sub), String(info.email || ""), expires, profileFromGoogle(info));
     const headers = new Headers({ location: returnTo, "cache-control": "no-store" });
     headers.append(
       "set-cookie",
@@ -564,7 +621,13 @@ export async function handleApi(request, env) {
     const session = await sessionFrom(request, env);
     if (!session) return json({ signedIn: false });
     const sub = await subscriptionFor(env, session.sub);
-    return json({ signedIn: true, email: session.email, tier: sub?.tier || "free" });
+    return json({
+      signedIn: true,
+      email: session.email,
+      name: session.name || "",
+      picture: session.picture || "",
+      tier: sub?.tier || "free",
+    });
   }
 
   if (path === "/api/paid-use" && method === "POST") {
@@ -821,9 +884,14 @@ export async function handleApi(request, env) {
               userSub = hit.user_sub;
               // Sign the returning buyer in so they land on /account/ already signed in.
               newSessionToken = randomHex(32);
-              await env.DB.prepare(
-                "INSERT INTO shipsite_sessions (id, token_hash, user_sub, user_email, expires_at) VALUES (?, ?, ?, ?, ?)",
-              ).bind(`ses_${randomHex(8)}`, await sha256(newSessionToken), String(hit.user_sub), email, new Date(Date.now() + SESSION_DAYS * 86400000).toISOString()).run();
+              await insertSession(
+                env,
+                await sha256(newSessionToken),
+                String(hit.user_sub),
+                email,
+                new Date(Date.now() + SESSION_DAYS * 86400000).toISOString(),
+                null,
+              );
             }
           }
         }
