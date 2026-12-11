@@ -283,10 +283,13 @@ function json(body, status = 200, extra = {}) {
   });
 }
 
-function htmlPage(title, body) {
+function htmlPage(title, body, extra) {
   const safe = (value) => String(value).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const links = extra
+    ? `<p><a href="${safe(extra.href)}">${safe(extra.label)}</a></p>`
+    : `<p><a href="/">Back to Song Mashup Maker</a></p>`;
   return new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safe(title)}</title></head><body><header><a href="/">${safe(title)}</a></header><main><h1>${safe(title)}</h1><p>${safe(body)}</p><p><a href="/">Back to Song Mashup Maker</a></p></main></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safe(title)}</title></head><body><header><a href="/">${safe(title)}</a></header><main><h1>${safe(title)}</h1><p>${safe(body)}</p>${links}</main></body></html>`,
     { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
   );
 }
@@ -609,7 +612,10 @@ export async function handleApi(request, env) {
     const esc = (v) => String(v).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
     const name = plan.plan ? (PLANS[plan.plan] || {}).name || plan.plan : "Free";
     const paid = plan.plan ? "<p>Renewals and cancellation run in the billing portal.</p>" : "<p>Free plan. <a href=\"/pricing/\">See the paid plans</a> to save mixes and export WAV.</p>";
-    const body = `<main><h1>Your account</h1><p>Signed in as ${esc(session.email)}.</p><p>Plan: <strong>${esc(name)}</strong>. Saved mixes used this month: ${plan.saves_used} of ${plan.saves_limit}. WAV exports used this month: ${plan.exports_used} of ${plan.exports_limit}.</p>${paid}<p><a href="/api/pay/portal">Manage billing</a> · <a href="/api/auth/logout">Sign out</a></p><p><a href="/">Back to the maker</a></p></main>`;
+    const checkoutNote = new URL(request.url).searchParams.get("checkout") === "already"
+      ? "<p>This account already has an active paid plan, so a new checkout was not opened.</p>"
+      : "";
+    const body = `<main><h1>Your account</h1><p>Signed in as ${esc(session.email)}.</p>${checkoutNote}<p>Plan: <strong>${esc(name)}</strong>. Saved mixes used this month: ${plan.saves_used} of ${plan.saves_limit}. WAV exports used this month: ${plan.exports_used} of ${plan.exports_limit}.</p>${paid}<p><a href="/api/pay/portal">Manage billing</a> · <a href="/api/auth/logout">Sign out</a></p><p><a href="/">Back to the maker</a></p></main>`;
     return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Your account — Song Mashup Maker</title><style>body{font-family:system-ui,sans-serif;margin:0;color:#1d1d1f;background:#fafaf8}main{max-width:560px;margin:10vh auto;padding:0 20px;line-height:1.5}a{color:#0b57d0}</style></head><body>${body}</body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
   }
   if (path === "/api/auth/logout" && method === "GET" && isBrowserNavigation(request)) {
@@ -810,6 +816,30 @@ export async function handleApi(request, env) {
         headers: { location: `/api/auth/google/start?return=${encodeURIComponent(returnTo)}`, "cache-control": "no-store" },
       });
     }
+    // A visitor who already pays does not get a second Checkout Session, and never
+    // the first-month promotion code again. The billing portal is the next step;
+    // with no customer on file they land on their account instead.
+    const activePaid = await env.DB.prepare(
+      "SELECT customer_id, tier FROM shipsite_subscriptions WHERE user_id = ? AND status = 'active' AND tier != 'free' ORDER BY updated_at DESC LIMIT 1",
+    ).bind(who.sub).first();
+    if (activePaid) {
+      if (activePaid.customer_id) {
+        const portal = await stripe(env, "POST", "/billing_portal/sessions", {
+          customer: activePaid.customer_id,
+          return_url: `${originOf(request, env)}/account/`,
+        });
+        if (portal && !portal.error && portal.url) {
+          return new Response(null, { status: 303, headers: { location: portal.url, "cache-control": "no-store" } });
+        }
+        console.error("stripe_portal_failed", JSON.stringify(portal));
+        return htmlPage(
+          "You already have a plan",
+          "This account already has an active paid plan. The billing portal did not open, so manage it from your account.",
+          { href: "/account/?checkout=already", label: "Go to your account" },
+        );
+      }
+      return new Response(null, { status: 302, headers: { location: "/account/?checkout=already", "cache-control": "no-store" } });
+    }
     const sfr = url.searchParams.get("sfr") || "";
     const funnel = [
       ["sfr", /^[0-9a-f]{16}$/.test(sfr) ? sfr : null],
@@ -819,20 +849,21 @@ export async function handleApi(request, env) {
     for (const [name, value] of funnel) if (value) meta[`shipsite_${name}`] = value;
     // Stripe takes metadata as key-value fields, not one JSON string (the 502 on preview).
     const metaFields = (prefix) => Object.fromEntries(Object.entries(meta).map(([k, v]) => [`${prefix}${k}`, v]));
-    const customer = who ? await env.DB.prepare("SELECT customer_id FROM shipsite_subscriptions WHERE user_id = ? AND customer_id IS NOT NULL ORDER BY updated_at DESC LIMIT 1").bind(who.sub).first() : null;
-    const sessionOut = await stripe(env, "POST", "/checkout/sessions", {
+    const customer = await env.DB.prepare("SELECT customer_id FROM shipsite_subscriptions WHERE user_id = ? AND customer_id IS NOT NULL ORDER BY updated_at DESC LIMIT 1").bind(who.sub).first();
+    const promo = plan === "maker" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
+      ? { "discounts[0][promotion_code]": env.STRIPE_PROMO_MAKER_FIRST_MONTH }
+      : {};
+    // The owner's intro price on the Maker monthly plan: the first period is $1,
+    // then $9 a month. The coupon sits behind a first-time-customer promotion code
+    // (STRIPE_PROMO_MAKER_FIRST_MONTH, bound in both environments), so a returning
+    // buyer pays full price. The visitor never types a code.
+    const sessionFields = {
       mode: "subscription",
       "line_items[0][price]": priceId,
       "line_items[0][quantity]": "1",
       ...(customer?.customer_id ? { customer: customer.customer_id } : who?.email ? { customer_email: who.email } : {}),
       ...(who?.sub ? { client_reference_id: who.sub } : {}),
-      // The owner's intro price on the Maker monthly plan: the first period is $1,
-      // then $9 a month. The coupon sits behind a first-time-customer promotion code
-      // (STRIPE_PROMO_MAKER_FIRST_MONTH, bound in both environments), so a returning
-      // buyer pays full price. The visitor never types a code.
-      ...(plan === "maker" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
-        ? { "discounts[0][promotion_code]": env.STRIPE_PROMO_MAKER_FIRST_MONTH }
-        : {}),
+      ...promo,
       ...metaFields("metadata["),
       ...metaFields("subscription_data[metadata]["),
       // The visitor's anonymous session rides on the checkout, so the webhook's
@@ -847,7 +878,34 @@ export async function handleApi(request, env) {
       // code above, which needs no consent collection).
       "after_expiration[recovery][enabled]": "true",
       expires_at: String(Math.floor(Date.now() / 1000) + 2 * 60 * 60),
-    });
+    };
+    let sessionOut = await stripe(env, "POST", "/checkout/sessions", sessionFields);
+    // One retry, and only for the two errors a visitor can still pay past: a
+    // first-month code that is not eligible for this customer (already redeemed,
+    // first-time only, invalid for them) is dropped so they pay the regular price,
+    // and a stored customer Stripe no longer has is dropped in favour of the email.
+    if (sessionOut?.error) {
+      const message = String(sessionOut.error.message || "");
+      const param = String(sessionOut.error.param || "");
+      const code = String(sessionOut.error.code || "");
+      const promoRejected = Boolean(promo["discounts[0][promotion_code]"]) && (
+        param.includes("promotion_code")
+        || /promotion code|promo(?:tion)? code|coupon/i.test(message)
+      );
+      const customerGone = Boolean(sessionFields.customer) && (
+        code === "resource_missing"
+        || /no such customer/i.test(message)
+      );
+      if (promoRejected || customerGone) {
+        const retry = { ...sessionFields };
+        if (promoRejected) delete retry["discounts[0][promotion_code]"];
+        if (customerGone) {
+          delete retry.customer;
+          if (who?.email) retry.customer_email = who.email;
+        }
+        sessionOut = await stripe(env, "POST", "/checkout/sessions", retry);
+      }
+    }
     if (!sessionOut || sessionOut.error) {
       console.error("stripe_checkout_failed", JSON.stringify(sessionOut));
       await recordEvent(env, "checkout_error", { plan, stage: "stripe", error: String(sessionOut?.error?.message || "stripe_checkout_failed").slice(0, 200) }, sidFromRequest(request));
