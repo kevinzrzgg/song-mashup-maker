@@ -757,19 +757,21 @@ export async function handleApi(request, env) {
     // Stripe takes metadata as key-value fields, not one JSON string (the 502 on preview).
     const metaFields = (prefix) => Object.fromEntries(Object.entries(meta).map(([k, v]) => [`${prefix}${k}`, v]));
     const customer = who ? await env.DB.prepare("SELECT customer_id FROM shipsite_subscriptions WHERE user_id = ? AND customer_id IS NOT NULL ORDER BY updated_at DESC LIMIT 1").bind(who.sub).first() : null;
-    const sessionOut = await stripe(env, "POST", "/checkout/sessions", {
+    // The owner's intro price on the Maker monthly plan: the first period is $1,
+    // then $9 a month. The coupon sits behind a first-time-customer promotion code
+    // (STRIPE_PROMO_MAKER_FIRST_MONTH, bound in both environments). Stripe rejects the
+    // whole session when that code is forced onto a customer who already paid, which
+    // is the error a returning buyer saw after picking their account. A returning
+    // buyer therefore opens checkout at the full price; a first-time buyer still
+    // gets the code applied, and never types one.
+    const promo = plan === "maker" ? (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "") : "";
+    const sessionFields = (withPromo) => ({
       mode: "subscription",
       "line_items[0][price]": priceId,
       "line_items[0][quantity]": "1",
       ...(customer?.customer_id ? { customer: customer.customer_id } : who?.email ? { customer_email: who.email } : {}),
       ...(who?.sub ? { client_reference_id: who.sub } : {}),
-      // The owner's intro price on the Maker monthly plan: the first period is $1,
-      // then $9 a month. The coupon sits behind a first-time-customer promotion code
-      // (STRIPE_PROMO_MAKER_FIRST_MONTH, bound in both environments), so a returning
-      // buyer pays full price. The visitor never types a code.
-      ...(plan === "maker" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
-        ? { "discounts[0][promotion_code]": env.STRIPE_PROMO_MAKER_FIRST_MONTH }
-        : {}),
+      ...(withPromo && promo ? { "discounts[0][promotion_code]": promo } : {}),
       ...metaFields("metadata["),
       ...metaFields("subscription_data[metadata]["),
       // The visitor's anonymous session rides on the checkout, so the webhook's
@@ -785,6 +787,10 @@ export async function handleApi(request, env) {
       "after_expiration[recovery][enabled]": "true",
       expires_at: String(Math.floor(Date.now() / 1000) + 2 * 60 * 60),
     });
+    let sessionOut = await stripe(env, "POST", "/checkout/sessions", sessionFields(true));
+    if (sessionOut?.error && promo && /prior transactions|first_time|promotion code/i.test(String(sessionOut.error.message || sessionOut.error.code || ""))) {
+      sessionOut = await stripe(env, "POST", "/checkout/sessions", sessionFields(false));
+    }
     if (!sessionOut || sessionOut.error) {
       console.error("stripe_checkout_failed", JSON.stringify(sessionOut));
       await recordEvent(env, "checkout_error", { plan, stage: "stripe", error: String(sessionOut?.error?.message || "stripe_checkout_failed").slice(0, 200) }, sidFromRequest(request));
