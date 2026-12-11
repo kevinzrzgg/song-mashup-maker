@@ -59,6 +59,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .far { margin-left: auto; }
 .signin { margin-left: auto; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
 .site-header .signin { min-height: 44px; }
+.who { margin-left: auto; display: flex; align-items: center; min-width: 0; max-width: 240px; }
+.who-stacked { flex-direction: column; align-items: flex-end; justify-content: center; gap: 1px; }
+.who-id { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); text-decoration: none; border-radius: 999px; }
+.who-id:hover { color: var(--accent); }
+.who-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+.who-initials { display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; }
+.who-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; font-size: 14px; line-height: 1.2; }
+.who-upgrade { font-size: 12px; line-height: 1.2; color: var(--accent); text-decoration: none; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.who-upgrade:hover { text-decoration: underline; }
+.bar-row .who-menu { display: none; }
 .links a, .far, .menu-panel a {
   color: var(--paper);
   text-decoration: underline;
@@ -478,8 +488,23 @@ select:active { background-color: #0c1826; }
   .brand { font-size: 15px; gap: 6px; }
   .brand img { width: 28px; height: 28px; }
   .links, .far { display: none; }
-  .site-header .bar-row { flex-wrap: wrap; row-gap: 2px; }
-  .site-header .signin { order: 3; flex: 1 0 100%; justify-content: center; margin: 0; }
+  .site-header .bar-row { position: relative; flex-wrap: nowrap; }
+  .site-header .signin { order: 2; flex: 0 1 auto; justify-content: flex-end; margin-left: auto; }
+  /* Avatar sits just left of Menu. The bar's side padding is clamp(16px, 4vw, 32px); Menu is about 77px wide. */
+  .site-header .bar-row > .who {
+    position: absolute;
+    top: 50%;
+    right: calc(clamp(16px, 4vw, 32px) + 88px);
+    transform: translateY(-50%);
+    margin: 0;
+    max-width: 44px;
+    z-index: 1;
+  }
+  .site-header .bar-row > .menu { order: 3; margin-left: auto; position: relative; z-index: 2; }
+  .site-header .bar-row > .who .who-name,
+  .site-header .bar-row > .who .who-upgrade { display: none; }
+  .menu-panel .who-menu { display: flex; flex-direction: column; align-items: flex-start; max-width: none; margin: 4px 0 0; padding-top: 8px; border-top: 1px solid var(--line); }
+  .menu-panel .who-menu .who-upgrade { display: block; }
   .menu {
     display: inline-flex;
     margin-left: auto;
