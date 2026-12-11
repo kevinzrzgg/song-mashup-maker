@@ -894,14 +894,14 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           answers it here, at the control the visitor just used. */}
       {exportGate && !isPaid && phase === "ready" && result ? (
         <UpgradeCard
-          title={t.resultOfferTitle}
-          cta={t.resultOfferCta}
+          title={t.exportGateTitle}
+          cta={t.exportGateCta}
           ctaHref="/api/pay/checkout?plan=maker"
           ctaVariant="export-gate"
           plansLabel={t.resultOfferPlans}
           moment="export"
           points={[
-            { text: t.resultOfferWav, moment: "export", reason: "wav_exports_per_month", where: "result", limit: 0, planLimit: 30 },
+            { text: t.exportGatePoint, moment: "export", reason: "wav_exports_per_month", where: "result", limit: 0, planLimit: 30 },
           ]}
         />
       ) : null}

@@ -7,11 +7,11 @@ import { uiStringsFor } from "../../lib/ui-strings";
 import { PageSections } from "./page-blocks";
 import { RichText } from "./rich-text";
 
-const PLANS: Record<string, { name: string; price: string; period: string }> = {
-  maker: { name: "Maker", price: "$9", period: "a month" },
-  "maker-annual": { name: "Maker", price: "$90", period: "a year" },
-  studio: { name: "Studio", price: "$19", period: "a month" },
-  "studio-annual": { name: "Studio", price: "$190", period: "a year" },
+const PLANS: Record<string, { name: string; price: string; period: string; cta: string }> = {
+  maker: { name: "Maker", price: "$1", period: "first month, then $9/month", cta: "Get Maker — first month $1" },
+  "maker-annual": { name: "Maker", price: "$90", period: "a year", cta: "Get Maker — $90/year" },
+  studio: { name: "Studio", price: "$19", period: "a month", cta: "Get Studio — $19/month" },
+  "studio-annual": { name: "Studio", price: "$190", period: "a year", cta: "Get Studio — $190/year" },
 };
 
 export function CheckoutPage({ route, content, config }: NativeRouteProps) {
@@ -34,8 +34,9 @@ export function CheckoutPage({ route, content, config }: NativeRouteProps) {
           </header>
           <section className="checkout-card">
             <h2>{t.planLabel}: {chosen.name}</h2>
+            <p className="price">{chosen.price} <span>{chosen.period}</span></p>
             {config.publicSalesAllowed ? (
-              <a className="btn btn-primary" data-shipsite-checkout href={"/api/pay/checkout?plan=" + plan}>{t.buyPlan}</a>
+              <a className="btn btn-primary" data-shipsite-checkout data-shipsite-cta data-shipsite-moment="page" data-product={plan} href={"/api/pay/checkout?plan=" + plan}>{chosen.cta}</a>
             ) : (
               <p className="coming-soon">Buying is not open yet. This plan will be {chosen.name} when it is.</p>
             )}

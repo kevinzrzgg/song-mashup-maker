@@ -76,7 +76,11 @@ const PLAIN_TAG = /^[a-z0-9][a-z0-9_.-]{0,39}$/;
 const MOMENTS = new Set(["wait", "limit", "result", "export", "return", "page"]);
 
 function stripeKey(env) {
-  return String(env.SHIPSITE_ENVIRONMENT === "production" ? env.STRIPE_SECRET_KEY || "" : env.STRIPE_TEST_SECRET_KEY || "").trim();
+  // The owner's keys are bound as PAYMENT_* (live) and PAYMENT_TEST_* (preview).
+  // STRIPE_* is the older name, kept so a Worker that still has it keeps working.
+  const live = env.STRIPE_SECRET_KEY || env.PAYMENT_SECRET_KEY || "";
+  const test = env.STRIPE_TEST_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
+  return String(env.SHIPSITE_ENVIRONMENT === "production" ? live : test).trim();
 }
 
 async function stripe(env, method, path, form) {
@@ -133,12 +137,51 @@ async function ensureEventColumns(env) {
   }
 }
 
+const RECOVERY_PLANS = {
+  maker: { label: "Get Maker — first month $1", href: "/api/pay/checkout?plan=maker" },
+  "maker-annual": { label: "Get Maker — $90/year", href: "/api/pay/checkout?plan=maker-annual" },
+  studio: { label: "Get Studio — $19/month", href: "/api/pay/checkout?plan=studio" },
+  "studio-annual": { label: "Get Studio — $190/year", href: "/api/pay/checkout?plan=studio-annual" },
+};
+
+async function ensureRecoveryTable(env) {
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS shipsite_recovery (sid TEXT PRIMARY KEY, plan TEXT NOT NULL, opened_at TEXT NOT NULL, recovered_at TEXT)",
+  ).run();
+}
+
 async function recordEvent(env, name, props, sid = "") {
   try {
     await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
       .bind(`evs_${randomHex(8)}`, name, "/api/pay", JSON.stringify(props).slice(0, 4000), new Date().toISOString(), normalizeSid(sid)).run();
   } catch (error) {
     console.warn("event_failed", String(error));
+  }
+}
+
+// An opened checkout is an abandoned one until the visitor pays or declines the
+// one recovery ask. Consent (recovered_at) is written once and never reset.
+async function clearRecovery(env, sid) {
+  const id = normalizeSid(sid);
+  if (!id) return;
+  try {
+    await ensureRecoveryTable(env);
+    await env.DB.prepare("DELETE FROM shipsite_recovery WHERE sid = ?").bind(id).run();
+  } catch (error) {
+    console.warn("recovery_clear_failed", String(error));
+  }
+}
+
+async function noteAbandonedCheckout(env, sid, plan) {
+  const id = normalizeSid(sid);
+  if (!id || !RECOVERY_PLANS[plan]) return;
+  try {
+    await ensureRecoveryTable(env);
+    await env.DB.prepare(
+      "INSERT INTO shipsite_recovery (sid, plan, opened_at, recovered_at) VALUES (?, ?, ?, NULL) ON CONFLICT(sid) DO UPDATE SET plan = excluded.plan, opened_at = excluded.opened_at WHERE recovered_at IS NULL",
+    ).bind(id, plan, new Date().toISOString()).run();
+  } catch (error) {
+    console.warn("recovery_note_failed", String(error));
   }
 }
 
@@ -687,13 +730,18 @@ export async function handleApi(request, env) {
       const found = await stripe(env, "GET", "/prices/search?query=" + encodeURIComponent(`metadata['shipsite_tier_id']:'${plan}'`) + "&limit=100");
       priceId = !found || found.error ? "" : (found.data || []).find((p) => p.active !== false && p.currency === "usd" && p.unit_amount > 0 && p.recurring?.interval === (annual ? "year" : "month") && sameProject(p.metadata?.shipsite_project_id))?.id || "";
     }
-    if (!priceId) return htmlPage("Checkout", "Checkout is not connected yet. Please try again later.");
+    if (!priceId) {
+      await recordEvent(env, "checkout_error", { plan, stage: "price", error: "price_missing" }, sidFromRequest(request));
+      return htmlPage("Checkout", "Checkout is not connected yet. Please try again later.");
+    }
     // A purchase belongs to the buyer's account, so a signed-out visitor signs in
     // first; the callback then lands straight back on this same checkout URL (same
     // plan, same funnel tags) and the Stripe session opens with no second press.
     const who = await sessionFrom(request, env);
     if (!who) {
       const returnTo = `/api/pay/checkout${url.search}`;
+      await recordEvent(env, "sign_in_requested", { plan, stage: "checkout" }, sidFromRequest(request));
+      await noteAbandonedCheckout(env, sidFromRequest(request), plan);
       return new Response(null, {
         status: 302,
         headers: { location: `/api/auth/google/start?return=${encodeURIComponent(returnTo)}`, "cache-control": "no-store" },
@@ -729,14 +777,24 @@ export async function handleApi(request, env) {
       ...(sidFromRequest(request) ? { "metadata[shipsite_sid]": sidFromRequest(request) } : {}),
       success_url: `${originOf(request, env)}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${originOf(request, env)}/pricing/`,
+      // Abandoned checkout is recovered once, through Stripe: the session expires in
+      // two hours and its expired event carries a recovery URL. consent_collection
+      // [promotions] is not sent: this account's country rejects that field and the
+      // whole session fails with it (the first-month price is applied as a promotion
+      // code above, which needs no consent collection).
+      "after_expiration[recovery][enabled]": "true",
+      expires_at: String(Math.floor(Date.now() / 1000) + 2 * 60 * 60),
     });
     if (!sessionOut || sessionOut.error) {
       console.error("stripe_checkout_failed", JSON.stringify(sessionOut));
+      await recordEvent(env, "checkout_error", { plan, stage: "stripe", error: String(sessionOut?.error?.message || "stripe_checkout_failed").slice(0, 200) }, sidFromRequest(request));
+      await noteAbandonedCheckout(env, sidFromRequest(request), plan);
       return htmlPage("Checkout", "The payment platform did not open a checkout. Please try again in a moment.");
     }
     // "checkout" is the plain key event the owner's event record is read by; checkout_started keeps the funnel's name.
     await recordEvent(env, "checkout", { plan, moment: meta.shipsite_moment || "page", stage: "started" }, sidFromRequest(request));
     await recordEvent(env, "checkout_started", { plan, moment: meta.shipsite_moment || "page" }, sidFromRequest(request));
+    await noteAbandonedCheckout(env, sidFromRequest(request), plan);
     return new Response(null, { status: 303, headers: { location: sessionOut.url, "cache-control": "no-store" } });
   }
 
@@ -775,6 +833,7 @@ export async function handleApi(request, env) {
       if (userSub && PLANS[tier] && tier !== "free") {
         await grantSubscription(env, userSub, tier, periodEnd, out.subscription?.id || out.id, out.id, out.customer || null);
         await recordEvent(env, "checkout_completed", { plan: tier, amount_usd: amount, currency: out.currency || "usd", via: "return", ...(!/^(sk|rk)_live_/.test(stripeKey(env)) ? { test: true } : {}) }, sidFromRequest(request) || out.metadata?.shipsite_sid || "");
+        await clearRecovery(env, sidFromRequest(request) || out.metadata?.shipsite_sid || "");
         if (newSessionToken) {
           const headers = new Headers({ location: "/account/?checkout=success", "cache-control": "no-store" });
           headers.append("set-cookie", `shipsite_session=${newSessionToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`);
@@ -899,6 +958,36 @@ export async function handleApi(request, env) {
     return json(rowOut({ id: body.idempotency_key, mode: body.mode, fwd: body.fwd, level, speed, pitch, file1_name: body.file1_name, file2_name: body.file2_name, duration_ms: duration, created_at: new Date().toISOString() }), 201);
   }
 
+  if (path === "/api/pay/recovery" && method === "GET") {
+    const sid = sidFromRequest(request);
+    if (!sid) return json({ pending: false });
+    await ensureRecoveryTable(env);
+    const row = await env.DB.prepare("SELECT plan, recovered_at FROM shipsite_recovery WHERE sid = ?").bind(sid).first();
+    const offer = row && !row.recovered_at ? RECOVERY_PLANS[row.plan] : null;
+    if (!offer) return json({ pending: false });
+    return json({ pending: true, plan: row.plan, label: offer.label, href: offer.href });
+  }
+
+  if (path === "/api/pay/recovery" && method === "POST") {
+    const sid = sidFromRequest(request);
+    if (!sid) return json({ ok: true, pending: false });
+    const parsed = await readBody(request, 2048);
+    if (parsed.tooLarge || parsed.invalid) return err(400, "invalid_body", "That recovery answer is not valid.");
+    await ensureRecoveryTable(env);
+    const row = await env.DB.prepare("SELECT plan, recovered_at FROM shipsite_recovery WHERE sid = ?").bind(sid).first();
+    if (!row || row.recovered_at) return json({ ok: true, pending: false });
+    const consent = parsed.body.consent === true || parsed.body.consent === "yes";
+    if (consent) {
+      await env.DB.prepare("UPDATE shipsite_recovery SET recovered_at = ? WHERE sid = ? AND recovered_at IS NULL").bind(new Date().toISOString(), sid).run();
+      await recordEvent(env, "checkout_recovered", { plan: row.plan, consent: "yes" }, sid);
+      const offer = RECOVERY_PLANS[row.plan];
+      return json({ ok: true, pending: false, plan: row.plan, href: offer?.href || "" });
+    }
+    await env.DB.prepare("DELETE FROM shipsite_recovery WHERE sid = ? AND recovered_at IS NULL").bind(sid).run();
+    await recordEvent(env, "checkout_recovery_declined", { plan: row.plan, consent: "no" }, sid);
+    return json({ ok: true, pending: false });
+  }
+
   if (path === "/api/exports" && method === "POST") {
     if (!session) return err(401, "unauthorized", "Sign in to continue.");
     if (await rateLimit(env, `export:${session.sub}`)) return err(429, "rate_limited", "Too many requests. Try again in an hour.");
@@ -987,6 +1076,7 @@ async function applyStripeEvent(env, event) {
     // A test-mode payment's events carry test: true.
     const testMode = !/^(sk|rk)_live_/.test(stripeKey(env));
     await recordEvent(env, "checkout_completed", { plan: tier, amount_usd: amount, via: "webhook", ...(testMode ? { test: true } : {}) }, object.metadata?.shipsite_sid || "");
+    await clearRecovery(env, object.metadata?.shipsite_sid || "");
   } else if (type === "customer.subscription.updated" || type === "customer.subscription.deleted") {
     const row = await env.DB.prepare("SELECT id, user_id FROM shipsite_subscriptions WHERE provider_id = ?").bind(object.id).first();
     if (!row) return;
