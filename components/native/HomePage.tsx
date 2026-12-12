@@ -15,9 +15,11 @@ export function HomePage({ route, content, config }: NativeRouteProps) {
       <SiteHeader config={config} currentPath={route.path} />
       <main id="content" className="wrap hero">
         <h1>{content.h1}</h1>
-        <div id="mix-tool">
-          <PreviewMix t={t} paid={false} />
-        </div>
+        <section id="tool">
+          <div id="mix-tool">
+            <PreviewMix t={t} paid={false} />
+          </div>
+        </section>
         <RichText className="lede" text={content.heroText} />
         <p className="fresh"><time dateTime="2026-11-28">Updated 28 November 2026</time></p>
         <div className="below">
