@@ -1,8 +1,11 @@
 import type { NativeRouteProps } from "./registry";
 import { uiStringsFor } from "../../lib/ui-strings";
+import { Faq, type FaqEntry } from "../Layout";
 import { SiteFooter, SiteHeader, SkipLink } from "../site/SiteChrome";
 import { PreviewMix } from "./PreviewMix";
 import { RichText } from "./rich-text";
+
+const TITLE_LINK = /^\[([^\]]+)\]\(([^)]+)\)$/;
 
 export function HomePage({ route, content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
@@ -18,49 +21,59 @@ export function HomePage({ route, content, config }: NativeRouteProps) {
         <RichText className="lede" text={content.heroText} />
         <p className="fresh"><time dateTime="2026-11-28">Updated 28 November 2026</time></p>
         <div className="below">
-          {(content.sections ?? []).filter((section) => section.id !== "hand-back").map((section) => (
-            <section key={section.id} id={section.id} className="block">
-              <h2>{section.title}</h2>
-              {section.body ? <RichText text={section.body} className="prose" /> : null}
-              {section.steps ? (
-                <ol className="steps">
-                  {section.steps.map((step) => (
-                    <li key={step.title}>
-                      <h3>{step.title}</h3>
-                      <RichText text={step.body} />
-                    </li>
-                  ))}
-                </ol>
-              ) : null}
-              {section.items ? (
-                <div className="item-grid">
-                  {section.items.map((item) => (
-                    <article key={item.title}>
-                      <h3>{item.title}</h3>
-                      <RichText text={item.body} />
-                    </article>
-                  ))}
-                </div>
-              ) : null}
-              {section.image ? (
-                <figure>
-                  <img src={section.image.src} alt={section.image.alt} />
-                  {section.image.caption ? <figcaption>{section.image.caption}</figcaption> : null}
-                </figure>
-              ) : null}
-            </section>
-          ))}
+          {(content.sections ?? []).filter((section) => section.id !== "hand-back" && section.id !== "tool").map((section) => {
+            const depth = section.id !== "worked-pair" && section.id !== "learn-more";
+            const body = (
+              <>
+                {section.body ? <RichText text={section.body} className="prose" /> : null}
+                {section.steps ? (
+                  <ol className="steps">
+                    {section.steps.map((step) => (
+                      <li key={step.title}>
+                        <h3>{step.title}</h3>
+                        <RichText text={step.body} />
+                      </li>
+                    ))}
+                  </ol>
+                ) : null}
+                {section.items ? (
+                  <div className="item-grid">
+                    {section.items.map((item) => (
+                      <article key={item.title}>
+                        <h3>{item.title}</h3>
+                        <RichText text={item.body} />
+                      </article>
+                    ))}
+                  </div>
+                ) : null}
+                {section.image ? (
+                  <figure>
+                    <img src={section.image.src} alt={section.image.alt} />
+                    {section.image.caption ? <figcaption>{section.image.caption}</figcaption> : null}
+                  </figure>
+                ) : null}
+              </>
+            );
+            return (
+              <section key={section.id} id={section.id} className="block">
+                {depth ? (
+                  <details className="home-fold">
+                    <summary><h2>{(() => { const m = section.title.match(TITLE_LINK); return m ? <a href={m[2]}>{m[1]}</a> : section.title; })()}</h2></summary>
+                    {body}
+                  </details>
+                ) : (
+                  <>
+                    <h2>{section.title}</h2>
+                    {body}
+                  </>
+                )}
+              </section>
+            );
+          })}
           {content.faq && content.faq.length > 0 ? (
             <section className="block" id="faq">
               <h2>Questions</h2>
-              <div className="faq">
-                {content.faq.map((entry) => (
-                  <details key={entry.question}>
-                    <summary>{entry.question}</summary>
-                    <RichText text={entry.answer} />
-                  </details>
-                ))}
-              </div>
+              <Faq items={content.faq.map((item): FaqEntry => ({ question: item.question, answer: item.answer }))} />
             </section>
           ) : null}
           {(() => {

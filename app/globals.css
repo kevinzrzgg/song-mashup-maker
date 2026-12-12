@@ -658,7 +658,7 @@ button.more.example-btn {
 .options [data-swap] { border-radius: var(--radius-btn); }
 
 .examples { display: grid; gap: 8px; }
-.example-credits { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; display: grid; gap: 4px; }
+.example-credits { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.45; display: grid; gap: 2px; }
 .example-credits a { text-decoration: underline; }
 .example-link { width: fit-content; max-width: 100%; text-align: left; align-self: start; min-height: 32px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
 .example-link:hover { color: var(--accent, currentColor); }
@@ -670,6 +670,12 @@ button.more.example-btn {
 .slider input.rate-field[aria-invalid="true"] { border-color: #ff6a4d; background: #3a1712; outline: 2px solid #ff6a4d; }
 .field-error { grid-column: 1 / -1; color: #ffb3a3; font-size: 13px; }
 .more-examples { max-width: 100%; margin-top: 24px; text-align: left; }
+.home-fold { margin: 0; }
+.home-fold > summary { cursor: pointer; list-style: none; }
+.home-fold > summary::-webkit-details-marker { display: none; }
+.home-fold > summary h2 { margin: 0; display: inline; font-size: var(--title-md, 1.25rem); }
+.home-fold > summary h2 p { display: inline; margin: 0; }
+.home-fold > summary h2 a { font-size: inherit; }
 .more-examples h2 { margin: 0 0 8px; font-size: 18px; }
 .more-examples .example-credits { margin: 0; }
 .more-examples .example-credits li { display: grid; gap: 2px; max-width: 72ch; }

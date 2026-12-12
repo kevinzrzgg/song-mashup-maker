@@ -95,6 +95,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const [slot2, setSlot2] = useState<SongSlot | null>(null);
   const [drag, setDrag] = useState<1 | 2 | null>(null);
   const [more, setMore] = useState(false);
+  const [morePairs, setMorePairs] = useState(false);
   const autoMixRef = useRef(false);
   // Subscribed once: re-binding on every render only re-did the same work.
   useEffect(() => {
@@ -900,8 +901,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         />
       ) : null}
     </section>
-    <section className="more-examples" aria-labelledby={`${reactId}-more-examples`}>
-      <h2 id={`${reactId}-more-examples`}>{t.moreExamples}</h2>
+    <details className="more-examples">
+      <summary id={`${reactId}-more-examples`} onClick={() => setMorePairs(true)}>{t.moreExamples}</summary>
+      {morePairs ? (
       <ul className="example-credits">
         {EXAMPLE_PAIRS.map((pair, index) => (
           <li key={pair.id}>
@@ -923,7 +925,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           </li>
         ))}
       </ul>
-    </section>
+      ) : null}
+    </details>
     </>
   );
 }
