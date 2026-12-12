@@ -1,99 +1,109 @@
 {
   "title": "How to Mix Two Songs Together: Beginner's Guide",
-  "description": "A step-by-step beginner's guide to mixing two songs into one blend or mashup — matching key and tempo, aligning beats, and exporting the mix with a free browser tool.",
-  "h1": "How to Mix Two Songs Together",
-  "updatedAt": "2026-12-08",
-  "heroText": "Mixing two songs together means playing a vocal from one track over the instrumental feel of the other, so they land as one blend instead of two songs fighting for space. You can do it here in your browser: load two rights-cleared files on the [home page](/), match the tempo and key by ear, and download the finished mix. No download, no sign-in — and if the pair will not fit, the tool stops and tells you why rather than shipping a broken blend.",
+  "description": "How do you combine two songs together: overlay both in the browser, nudge tempo, pitch and level by ear, and hear the mix. No auto line-up.",
+  "updatedAt": "2026-12-12",
+  "h1": "How to mix two songs together",
+  "heroText": "How do you combine two songs together when you are starting out? You overlay them: both play at once, and you nudge tempo, pitch and level by ear until they sit. This page is that job in the browser, with two files you have the right to use. Nothing is uploaded, nothing is auto-aligned, and a poor match does not stop the preview.",
   "ctas": [
     {
-      "label": "Open the free mixer",
+      "label": "Mix two songs on the home page",
       "href": "/",
       "primary": true
     }
   ],
   "sections": [
     {
-      "id": "what-mixing-means",
-      "title": "What mixing two songs together means",
-      "body": "A two-song mix is a blend or mashup: one track keeps its vocal in front while the other sits underneath as the backing, playing at the same time. It is different from a DJ-style crossfade, where one song hands over to the other — here both songs are audible for the whole mix. You want this when you have heard how a vocal from one song would sit perfectly over another song's groove, and you want to hear it now without learning a mixer. The tool on this site does exactly that: your two files, overlaid, on the first screen."
+      "id": "combine-means-overlay",
+      "title": "Combine means overlay, not a new song",
+      "body": "How to combine two songs together, here, means stacking the two recordings you already have. Combine two songs does not mean writing a third song, and it does not mean cutting one into the other until neither is recognizable. Mix two songs by playing both, whole, and moving start, tempo, pitch and level until the pair reads as one piece. That is the [song mashup meaning](/what-is-a-song-mashup/) this site uses."
     },
     {
-      "id": "pick-the-pair",
-      "title": "Pick two songs that fit before you start",
-      "body": "Most of the work happens before you touch the tool. Two checks decide whether a pair can work. First, key: the two songs should be in the same key or a compatible one, so the notes agree instead of clashing. Second, tempo: a close tempo means less stretching and a tighter blend. Listen to both tracks once through and ask whether they share a mood — a first mix is much easier when they do. And use two files you have the rights to use: your own recordings, licensed material, or commercially adaptable samples. The tool never pulls audio from a streaming service, so what you bring is what gets mixed."
+      "id": "blend-both-at-once",
+      "title": "Blend: both play at once, not a crossfade",
+      "body": "How to blend two songs together is often pictured as a DJ crossfade: one track fades out while the next fades in. That is a handoff. A blend on this tool is both files audible at the same time for as long as the longer one lasts. There is no crossfade knob and no gap control. If you want one song and then the other, that is sequence, covered in [how to make a song mashup](/how-to-make-a-song-mashup/). The blend this page is about is the overlay."
+    },
+    {
+      "id": "remix-two-songs",
+      "title": "Remix two songs: they mean a mashup",
+      "body": "People search how to remix two songs together when they want both tracks in the result. A remix, strictly, reworks one recording. Two songs in one preview is a mashup: both stay themselves, and you place them. If that is the job, do not look for a stem splitter or a rewrite. Load both files and nudge."
+    },
+    {
+      "id": "do-it-online",
+      "title": "Do it online in the browser",
+      "body": "You can do this online without installing a mixer. Open the [home page](/), drop two rights-cleared files into the two wells, and preview. Decoding and the overlay run in the browser. The files stay on your device. No account is required to hear the mix."
+    },
+    {
+      "id": "no-auto-lineup",
+      "title": "No auto line-up: you nudge; only a bad file stops",
+      "body": "The site does not auto-align key or tempo. A pair that clashes does not stop the tool, and a poor musical match is not a reason the preview refuses. You nudge tempo, pitch, level and start offset yourself, then listen again. The only stop is a file that will not open or will not decode: corrupt audio, or a format the browser cannot read. Replace that file and continue. If the pair still sounds wrong after you have nudged, pick a different partner. That choice is yours, not a gate in the tool."
+    },
+    {
+      "id": "then-hear-it",
+      "title": "Then hear it on the tool",
+      "body": "The steps below are the same moves the home tool expects. Open the [home page](/) when you have two files ready, and follow them there. The definition sits on [song mashup meaning](/what-is-a-song-mashup/). The longer walk-through is [how to make a song mashup](/how-to-make-a-song-mashup/)."
+    },
+    {
+      "id": "what-you-need",
+      "title": "What you need before you start",
+      "body": "Two audio files you may use, and a few minutes of listening. MP3 or WAV is the practical pair. Decide which track leads before you drop anything: the lead sits in front, the underlay fills around it."
     },
     {
       "id": "steps",
-      "title": "The five steps to a finished mix",
-      "body": "The whole mix happens in the browser: your files decode and play locally on your device, with no download and no sign-in for the free overlay. Follow these steps in order.",
-      "items": [
+      "title": "The moves, in order",
+      "body": "Work through the same moves each time. None of them is automatic.",
+      "steps": [
         {
-          "title": "1. Upload both tracks",
-          "body": "Drop your two files into the two slots on the [home page](/). Both decode in your browser and the overlay is ready to preview immediately."
+          "title": "Load both files",
+          "body": "Drop the lead and the underlay into the two wells on the home page. Both decode in the browser. If one will not open, that file is the problem, not the pairing."
         },
         {
-          "title": "2. Choose the pairing",
-          "body": "Decide which song supplies the vocal and which supplies the backing. Pick the track whose vocal you want to hear in front as the lead, and a partner whose instrumental sits comfortably underneath. Since this version plays whole tracks rather than splitting stems, choose files that already lean the right way: a vocal-forward lead and a sparser underlay."
+          "title": "Nudge the tempo",
+          "body": "Shift one track's tempo toward the other until the beats stop drifting. Small moves, then a few bars. The tool will not match them for you."
         },
         {
-          "title": "3. Match the tempo",
-          "body": "Nudge the tempo of one track toward the other until the beats stop drifting apart. Small moves beat large ones — listen to a few bars after each change before moving on."
+          "title": "Set the pitch",
+          "body": "Nudge pitch until the notes agree. Stop while the voice or the instrument still sounds natural. There is no auto key match."
         },
         {
-          "title": "4. Align the beats",
-          "body": "Shift the position of one track manually until the hits land together: the downbeats line up, and the lead's phrasing sits on top of the underlay's groove. A beat or two out will sound loose even when the tempo is right, so take your time here."
+          "title": "Balance the level",
+          "body": "Raise the lead and lower the underlay until the front track is obvious and the underlay is still there."
         },
         {
-          "title": "5. Preview, adjust levels, download",
-          "body": "Play the mix and balance the levels until the lead sits clearly in front and the underlay fills the space around it. Replay and redo as often as you like, then download the finished result. If the pair does not fit, the tool stops and says why on screen — so you know what went wrong instead of guessing."
+          "title": "Preview and redo",
+          "body": "Press play, listen, and change one thing at a time. Replay as often as you like. Nothing is final until it sounds right to you."
         }
       ]
     },
     {
-      "id": "fix-common-problems",
-      "title": "Fix four common problems",
-      "body": "Almost every rough first mix traces back to one of these.",
-      "items": [
-        {
-          "title": "Key clash",
-          "body": "Notes that fight each other mean the keys are incompatible. Nudge the pitch of one track toward the other until it sounds natural, or pick a different partner song."
-        },
-        {
-          "title": "Tempo drift",
-          "body": "If the mix starts tight and drifts apart, the tempos are not matched closely enough. Re-nudge the tempo in smaller steps and re-align the beats after each change."
-        },
-        {
-          "title": "A muddy low end",
-          "body": "Two basslines playing at once pile up into mud. Lower the underlay's level so its low end supports rather than competes, and let the lead carry the bass."
-        },
-        {
-          "title": "Low-quality source files",
-          "body": "A scratchy or thin source stays scratchy and thin in the mix. Use the highest-quality copies of your two files that you have; the tool mixes what you give it, no better."
-        }
-      ]
-    },
-    {
-      "id": "mix-vs-remix-vs-mashup",
-      "title": "Mix, remix or mashup?",
-      "body": "The words overlap, so a quick distinction. A mix is two existing tracks played together at once — what this guide covers. A mashup is the same idea with the tracks cut and recombined for contrast, often verse over chorus. A remix rebuilds one track into a new version. If you want the mashup specifically, the steps are close to these; the [how to make a song mashup](/how-to-make-a-song-mashup/) guide walks them, and [what is a song mashup](/what-is-a-song-mashup/) explains the form itself."
+      "id": "rights",
+      "title": "Only files you may use",
+      "body": "Bring recordings you made, material you licensed, or commercially adaptable samples with their credit. The tool will not clear a song you do not hold."
     }
   ],
   "faq": [
     {
-      "question": "Do I need to install anything or sign in to mix two songs?",
-      "answer": "No. The mixer runs in your browser on the first screen: upload two files, mix, and download the result. Nothing is installed, and there is no sign-in for the free overlay."
+      "question": "How do you combine two songs together?",
+      "answer": "Overlay both files so they play at once, then nudge tempo, pitch and level by ear. That is how to combine two songs together on this site. Open the [home page](/) with two files you can use."
     },
     {
-      "question": "Where do my audio files go when I upload them?",
-      "answer": "Nowhere off your device. Decoding and the overlay run locally in your browser, so your files stay with you while the mix is made."
+      "question": "How to blend two songs together without a crossfade?",
+      "answer": "Play both at the same time and set the level so the lead stays in front. A crossfade hands off from one song to the next. A blend here keeps both audible."
     },
     {
-      "question": "Why did the tool stop my mix?",
-      "answer": "When the pair cannot sit together, the tool stops and states the mismatch reason on screen instead of delivering a broken mix. The reason tells you whether to work on tempo, key or levels — or to accept that these two songs do not fit."
+      "question": "Is how to remix two songs together the same job?",
+      "answer": "When people say remix two songs, they usually want a mashup: both recordings still themselves, played together. A remix of one song is a different job. See [song mashup meaning](/what-is-a-song-mashup/)."
     },
     {
-      "question": "Can the tool split a song into vocals and instruments for me?",
-      "answer": "No. Nothing here splits a song into stems, so a quiet vocal cannot be lifted out afterwards — the balance comes from the two files you bring."
+      "question": "Will the tool line up key and tempo for me?",
+      "answer": "No. There is no auto line-up. You nudge. The preview does not stop because the pair is a poor match."
+    },
+    {
+      "question": "When does mixing stop?",
+      "answer": "Only when a file will not open or decode. Replace that file. A clash of key or tempo is something you adjust, not a refusal."
+    },
+    {
+      "question": "Where are the steps for a mashup?",
+      "answer": "On [how to make a song mashup](/how-to-make-a-song-mashup/), and the overlay itself is on the [home page](/)."
     }
   ]
 }
