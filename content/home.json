@@ -1,8 +1,8 @@
 {
-  "title": "Song Mashup Maker: overlay two songs free",
-  "description": "Song Mashup Maker overlays two rights-cleared audio files in your browser. Set tempo, pitch, and loudness, then hear a preview mix. No account.",
+  "title": "Song Mashup Maker: mix two songs together right now",
+  "description": "Mix two songs together right now in your browser. Drop both files and the overlay starts at once. Tempo, pitch, and loudness stay beside the wells. No account.",
   "h1": "Song Mashup Maker",
-  "heroText": "Song Mashup Maker overlays two songs you have the rights to use, so you can hear both in one preview mix before you decide the pair works. Decoding stays in your browser, and nothing is uploaded. The free try needs no account. Paid plans are for saving and taking a WAV home, on the [pricing page](/pricing/).",
+  "heroText": "Drop two songs you have the rights to use and they mix together right now, so you hear both in one preview before you decide the pair works. Decoding stays in your browser, and nothing is uploaded. The free try needs no account. Paid plans are for saving and taking a WAV home, on the [pricing page](/pricing/).",
   "ctas": [
     {
       "label": "Make a preview mix",
@@ -19,7 +19,7 @@
     {
       "id": "tool",
       "title": "Hear the overlay",
-      "body": "Two file wells and one Hear the preview mix. Mode and which song is louder stay under More options until you open them. Tempo, pitch and level stay open beside the wells. Start offsets appear beside the result once the pair is mixed."
+      "body": "Two file wells. The second song starts the mix on its own. Mode and which song is louder stay under More options until you open them. Tempo, pitch and level stay open beside the wells. Start offsets appear beside the result once the pair is mixed."
     },
     {
       "id": "what-it-does",
@@ -74,7 +74,7 @@
     {
       "id": "how-you-hear-it",
       "title": "From two files to one listen",
-      "body": "The path is the same on a phone as on a desk: two wells, then Hear the preview mix.",
+      "body": "The path is the same on a phone as on a desk: two wells, and the second song starts the mix.",
       "steps": [
         {
           "title": "Add song 1 and song 2",
@@ -86,7 +86,7 @@
         },
         {
           "title": "Hear the preview mix",
-          "body": "Decoding both files, then overlaying or sequencing, shows as one progress line. No speed is promised. The page stays usable."
+          "body": "The second file starts the mix on its own. Decoding both files, then overlaying or sequencing, shows as one progress line. No speed is promised. The page stays usable."
         },
         {
           "title": "Nudge, then replay",
@@ -178,7 +178,7 @@
     },
     {
       "question": "Do I need an account to hear a result?",
-      "answer": "No. Hear the preview mix needs no sign-in and no card. Sign-in starts only when you save a mashup or export a WAV."
+      "answer": "No. The preview mix needs no sign-in and no card. Sign-in starts only when you save a mashup or export a WAV."
     }
   ],
   "schema": {
@@ -187,7 +187,7 @@
       {
         "@type": "WebPage",
         "name": "Song Mashup Maker",
-        "description": "Overlay two rights-cleared audio files in the browser and set tempo, pitch, and loudness by hand.",
+        "description": "Mix two songs together right now in the browser and set tempo, pitch, and loudness by hand.",
         "url": "https://song-mashup-maker.com/",
         "isPartOf": {
           "@type": "WebSite",

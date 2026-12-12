@@ -95,6 +95,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const [slot2, setSlot2] = useState<SongSlot | null>(null);
   const [drag, setDrag] = useState<1 | 2 | null>(null);
   const [more, setMore] = useState(false);
+  const autoMixRef = useRef(false);
   // Subscribed once: re-binding on every render only re-did the same work.
   useEffect(() => {
     const leave = () => jobNext("leave");
@@ -212,6 +213,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setPhase("idle");
       setProgress(100);
       setPhase((current) => (current === "error" ? current : "idle"));
+      void mix();
     } catch {
       setPhase("error");
       track("task_error", { reason: "mix_failed" });
@@ -267,10 +269,17 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       const song = await decodeSong(file, context());
       setMissing(0);
       const slot = { file, song };
-      if (which === 1) setSlot1(slot);
-      else setSlot2(slot);
+      if (which === 1) {
+        setSlot1(slot);
+        slot1Ref.current = slot;
+      } else {
+        setSlot2(slot);
+        slot2Ref.current = slot;
+      }
       setPhase((current) => (current === "ready" || current === "working" ? current : "idle"));
       setError("");
+      const other = which === 1 ? slot2Ref.current : slot1Ref.current;
+      if (other?.song) void mix();
     } catch (err) {
       const problem = (err as { problem?: FileProblem }).problem ?? "corrupt";
       const other = which === 1 ? slot2Ref.current : slot1Ref.current;
@@ -405,7 +414,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setNames({ first: songA.name, second: songB.name });
       bufferRef.current = rendered.buffer;
       setResult(rendered);
-      autoPlayRef.current = true;
       setPosition(0);
       setProgress(100);
       setStage(t.stageReady);
@@ -413,18 +421,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       track("task_complete", {});
     const jd = jobMeta.current as { started: number; ms: number; outcome: string; reason: string; dur: number } | null;
       if (jd) { jd.ms = Date.now() - jd.started; jd.outcome = "ok"; jd.reason = "done"; jd.dur = rendered.duration; }
-      if (audioRef.current) {
-        audioRef.current.src = url;
-        audioRef.current.muted = false;
-        audioRef.current.volume = 1;
-        audioRef.current.playbackRate = speedNow;
-        audioRef.current.preservesPitch = false;
-        audioRef.current.load();
-      }
-      if (autoPlayRef.current && result) {
-        autoPlayRef.current = false;
-        void togglePlay();
-      }
+      autoPlayRef.current = true;
       setLiveSpeed(speedNow);
       setLivePitch(pitchNow);
     } catch (err) {

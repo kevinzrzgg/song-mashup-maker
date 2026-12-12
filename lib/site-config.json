@@ -9,8 +9,8 @@
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Song Mashup Maker: overlay two songs free",
-      "description": "Song Mashup Maker overlays two rights-cleared audio files in your browser. Set tempo, pitch, and loudness, then hear a preview mix. No account.",
+      "title": "Song Mashup Maker: mix two songs together right now",
+      "description": "Mix two songs together right now in your browser. Drop both files and the overlay starts at once. Tempo, pitch, and loudness stay beside the wells. No account.",
       "index": true,
       "canonical": "/",
       "navLabel": "Maker",

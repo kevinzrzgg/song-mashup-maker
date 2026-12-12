@@ -110,6 +110,7 @@ h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0;
   border-radius: var(--radius);
   background: #14283c;
   min-height: 0;
+  cursor: pointer;
 }
 .drop.over { border-style: solid; border-color: var(--accent); background: #1e3a52; }
 .drop .file-input {
