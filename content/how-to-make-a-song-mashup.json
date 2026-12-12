@@ -74,7 +74,7 @@
         },
         {
           "title": "Sequence if you want one, then the other",
-          "body": "If you want one song and then the other, open More options and switch How they play to One after the other. Preview again. The first file plays through, then the second starts. To lead with the other file, load it into the first well first."
+          "body": "If you want one song and then the other, open More options and switch How they play to One after the other, then preview. Tempo, pitch and level still apply to the pair, but there is no crossfade and no gap control between the two files. To lead with the other file, load it into the first well first."
         },
         {
           "title": "If it stops, read the named reason",
