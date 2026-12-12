@@ -1,6 +1,6 @@
 {
   "title": "How to Make a Song Mashup: Step-by-Step Guide",
-  "description": "Learn how to make a song mashup from two rights-cleared files: pick the tracks, align tempo, pitch and level, preview the mix, and know when a pair will not fit.",
+  "description": "Learn how to make a song mashup from two rights-cleared files: overlay or sequence them, set each start offset, preview the mix, and know when a pair will not fit.",
   "updatedAt": "2026-12-04",
   "h1": "How to make a song mashup",
   "heroText": "A song mashup overlays two rights-cleared audio files so they play together at the same time. Here you can do it in your browser on the first screen, with no mixer, no download and no sign-in. Load your two files, nudge them until they sit well together, and hear the mix straight away. If the pair will not fit, the tool says so instead of handing you a broken result.",
@@ -58,6 +58,29 @@
       "id": "rights",
       "title": "A note on rights",
       "body": "Only upload audio you are allowed to use. If a sample is included, it comes from commercially adaptable libraries, and the site gives a short credit for each one, so you know its source before you mix with it. Rights are the baseline for every mashup made here."
+    },
+    {
+      "id": "use-the-tool",
+      "title": "Use the tool on the home page",
+      "body": "The maker on the home page plays the two files you load. Open More options and the How they play menu is the choice between overlay and sequence. Overlay is Play both at once: both files start together and stay stacked for the length of the longer one. Sequence is One after the other: the first file plays through, then the second starts.\n\nStart offset is the pair of sliders under the preview, labeled Start of first song and Start of second song, in seconds. Each one skips the beginning of that file so the parts that should meet actually meet. The rest of the file still plays through. Those sliders appear after the first preview. Listen a few bars, then move the slider a little and replay. Do not jump it to a number you guessed.\n\nOrder in a sequence is the well you loaded each file into. The first song plays through, then the second starts. To put the other file first, load it into the first well and the other into the second, then preview again. Louder song, under More options, is not that order: it picks which file sits in front when both play at once, and Swap flips that. Sequence plays each file at the same loudness, one after the other.",
+      "steps": [
+        {
+          "title": "Load both files",
+          "body": "Bring two rights-cleared files of your own. No titles are assumed, and no timings are known until you hear them. Drop one into the first well and the other into the second."
+        },
+        {
+          "title": "Overlay until the parts meet",
+          "body": "Leave How they play on Play both at once and hear the preview. Then move Start of first song and Start of second song a little at a time until the parts you wanted on top of each other actually sit together. Replay and listen again."
+        },
+        {
+          "title": "Sequence if you want one, then the other",
+          "body": "If you want one song and then the other, open More options and switch How they play to One after the other. Preview again. The first file plays through, then the second starts. To lead with the other file, load it into the first well first."
+        },
+        {
+          "title": "If it stops, read the named reason",
+          "body": "If the tool stops and names a mismatch, follow When a pair will not fit, above. That section already says what a named stop means and what to change. Do not start the pair over from a guessed offset."
+        }
+      ]
     },
     {
       "id": "start-now",
