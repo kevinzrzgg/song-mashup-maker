@@ -76,6 +76,8 @@ export type PageContent = {
   ctas: PageCta[];
   sections: PageSection[];
   faq?: { question: string; answer: string }[];
+  /** Heading rendered above the FAQ list on guide pages ("Mashup maker FAQ"). */
+  faqTitle?: string;
   schema?: Record<string, unknown>;
   hero?: PageImage;
   gallery?: PageImage[];

@@ -67,10 +67,11 @@ export function DataTable({ table }: { table: NonNullable<PageSection["table"]> 
   );
 }
 
-export function PageFaq({ faq }: { faq: PageContent["faq"] }) {
+export function PageFaq({ faq, title }: { faq: PageContent["faq"]; title?: string }) {
   if (!faq || faq.length === 0) return null;
   return (
     <section className="page-section faq" id="faq">
+      {title ? <h2>{title}</h2> : null}
       {faq.map((item) => (
         <details key={item.question}>
           <summary>{item.question}</summary>
@@ -108,7 +109,7 @@ export function PageShell({
       </header>
       {children}
       <PageSections sections={content.sections} />
-      <PageFaq faq={content.faq} />
+      <PageFaq faq={content.faq} title={content.faqTitle} />
     </article>
   );
 }
