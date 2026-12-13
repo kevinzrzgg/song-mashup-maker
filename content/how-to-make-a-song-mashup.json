@@ -13,12 +13,12 @@
   ],
   "sections": [
     {
-      "id": "start-here",
+      "id": "start-now",
       "title": "Start here: follow along with the on-page tool",
       "body": "The fastest way to learn how to mashup songs is to do one, end to end, and this guide follows the site's own mashup maker in the order you will use it. The maker is a browser mashup tool embedded on the [home page](/#mix-tool): you pick two songs, it mixes them locally without upload, and your files never leave your device while it works. A click of play returns a preview in about two seconds, and no login is required to try a pair. A song mashup creator in this shape leaves every call to you: it plays your two recordings whole rather than rewriting them, so the mix you end up with is the mix you tuned. Open it with your two files and follow the sections below."
     },
     {
-      "id": "pick-two-songs",
+      "id": "pick-your-tracks",
       "title": "Pick two songs that fit (tempo and key)",
       "body": "A mashup works when the two songs can agree before you touch a control. Listen to each track once and check two things by ear: tempo, whether the beats move at a similar pace, and key, whether the notes sit in compatible keys. You will nudge both later; the closer they already are, the fewer nudges you need. Pick two tracks of a similar mood first: wildly different genres can work, but a first mashup is easier when the two already feel related.",
       "items": [
@@ -114,7 +114,12 @@
       "body": "When the preview sounds right, press Download WAV under the result: the mix you tuned is written to a WAV file in your browser, from the files that never left your device. The button itself tells you what a press needs before it writes that file. Hearing the mix, tuning it and redoing it stay free."
     },
     {
-      "id": "common-failures",
+      "id": "what-this-version-does-not-do",
+      "title": "What this version does not do",
+      "body": "Be clear on the edges. This version makes no automatic stem split, so your two files play as whole tracks, not as separated vocals and instruments. There is no AI rewrite: nothing is generated or rearranged, the mashup is your two files, overlaid. There is no catalog song pick: you bring your own audio, and the tool never pulls from a streaming service. The free tier completes the overlay with a friendly wait and no speed promise, and both files stay on your device while the mix is made."
+    },
+    {
+      "id": "when-it-fails",
       "title": "Common failures and how to fix them",
       "body": "Most first mashups hit one of these, and each has a short fix.",
       "items": [
@@ -139,6 +144,11 @@
           "body": "If tempo, pitch, level and start are all set and the pair still fights, these two tracks do not work together as music. Pick a different partner for your lead — the overlay stays open for the next pair."
         }
       ]
+    },
+    {
+      "id": "rights",
+      "title": "A note on rights",
+      "body": "Only upload audio you are allowed to use. If a sample is included, it comes from commercially adaptable libraries, and the site gives a short credit for each one, so you know its source before you mix with it. Rights are the baseline for every mashup made here."
     }
   ],
   "faqTitle": "Mashup maker FAQ",
