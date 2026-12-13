@@ -1,0 +1,34 @@
+{
+  "title": "Refund Policy — Song Mashup Maker",
+  "description": "The refund policy of Song Mashup Maker: what qualifies, the 14-day request window, and what cancelling changes.",
+  "h1": "Refund Policy",
+  "heroText": "This page is the policy the refunds page works from. It is short on purpose.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-qualifies",
+      "title": "What qualifies",
+      "body": "Two situations get a full refund: you were charged in error, or the tool did not deliver what you paid for — for example a cloud separation that fails repeatedly and leaves your allowance spent. A refund is also granted when you write within 14 days of a charge and have not used the cloud separations that charge added. Once a pack's credits or a month's separations have been used, the charge itself is not refundable, because the computing power behind them has been spent."
+    },
+    {
+      "id": "cancelling-and-renewals",
+      "title": "Cancelling and renewals",
+      "body": "Cancelling a subscription stops every future charge; it is not a refund of money already paid, and your plan keeps working until the end of the period you paid for. The steps to cancel are on the refunds and cancellation page. Cancelling yourself does not delete your account, so a receipt you need later stays in it."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Refund Policy",
+    "url": "https://song-mashup-maker.com/refund/",
+    "author": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker",
+      "url": "https://song-mashup-maker.com/"
+    }
+  }
+}

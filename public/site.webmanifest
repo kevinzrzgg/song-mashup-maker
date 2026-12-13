@@ -1,11 +1,11 @@
 {
   "name": "Song Mashup Maker",
   "short_name": "Song Mashup Maker",
-  "description": "Overlay two audio files you have the right to use. Set tempo, pitch, and level by hand, then listen in your browser.",
+  "description": "Mix two songs together in your browser. Free online song mashup maker: upload two audio files, align tempo and volume, and download your mashup. No sign-up.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#102033",
-  "theme_color": "#102033",
+  "background_color": "#16110b",
+  "theme_color": "#16110b",
   "icons": [
     {
       "src": "/favicon.svg",

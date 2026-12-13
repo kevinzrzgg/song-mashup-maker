@@ -1,124 +1,125 @@
 {
-  "title": "Song Mashup Meaning: What It Is, Not a Remix",
-  "description": "Song mashup meaning in one line: two recordings played together, not a remix. Try the overlay with two files you can use.",
-  "updatedAt": "2026-12-12",
-  "h1": "What is a song mashup",
-  "heroText": "Song mashup meaning, in one line: two existing recordings played together as one piece, not a remix of a single song. Most often you hear the voice of one song over the instrumental of another, lined up so the beat and the notes agree. Nothing new is written. You hear the two originals at the same moment, and the result is a third track that belongs to neither on its own.",
+  "title": "What Is a Song Mashup? A Plain-English Definition",
+  "description": "A song mashup blends two songs into one track, often a vocal over another song's instrumental. Where mashups came from, how key match works, and what you need to make one.",
+  "h1": "What Is a Song Mashup?",
+  "heroText": "A mashup takes two songs and plays them together as one new track: the vocal of one song over the instrumental of another, with speed and key adjusted so the pair locks together. This page explains how that works, how a mashup differs from a remix, and what you need to make your first one.",
   "ctas": [
     {
-      "label": "Make a mashup with two songs",
+      "label": "Try the free mashup maker",
       "href": "/",
       "primary": true
+    },
+    {
+      "label": "Read the beginner guide",
+      "href": "/how-to-make-a-song-mashup/",
+      "primary": false
     }
   ],
   "sections": [
     {
-      "id": "one-line-meaning",
-      "title": "One-line song mashup meaning",
-      "body": "Song mashup meaning: two recordings you already have, played at the same time so they read as one piece. Mashup songs meaning is the same idea from the listener's side: the songs stay the songs, and the mashup is how they sit together. A mashup song meaning is not a new composition. It is those two files, moved in time, pitch and level until they agree. After that definition, the next step is the home tool: overlay two rights-cleared recordings in the browser and nudge tempo, pitch and level by ear. There is no auto vocal separation. Both files stay whole."
-    },
-    {
-      "id": "meaning-in-music",
-      "title": "Mashup meaning in music",
-      "body": "Mashup meaning in music is an overlay of existing recordings, not a rewrite of one of them. DJs and producers use the word for two (sometimes more) finished tracks stacked so the beat and the notes meet. The mashup does not replace either song. It borrows both, whole, for as long as they play together. On this site that is exactly what the maker does: two files, one preview, your ear on the knobs."
-    },
-    {
-      "id": "mashup-and-remix-difference",
-      "title": "Mashup and remix difference, in one answer",
-      "body": "The mashup and remix difference is the source count. A remix reworks one recording: new drums, a new arrangement, sometimes a new drop, still that one song. A mashup keeps two recordings and plays them together. If only one file changed, you remixed it. If two files are both still audible as themselves, you mashed them up. A medley is neither: it plays songs one after another, not on top of each other."
-    },
-    {
-      "id": "hear-one-pair",
-      "title": "Hear one pair, then try your files",
-      "body": "Hear the idea once, then do it with files you can use. Open the [home page](/) and overlay two rights-cleared recordings in the browser. Nudge tempo, pitch and level by ear until the pair sits. The tool does not split vocals from instruments, and it does not auto-align key or tempo. It only stops when a file will not open or decode. For the hands-on walk-through, read [how to make a song mashup](/how-to-make-a-song-mashup/)."
-    },
-    {
-      "id": "definition",
-      "title": "The definition in one paragraph",
-      "body": "A mashup is an overlay, not a rewrite. The lead track keeps its recording and so does the underlay; the maker only moves them in time and in pitch until they sit on the same grid. On this site the lead is the track you want in front and the underlay is the one underneath, and both stay whole from the first bar to the last. You can [try it on the home page](/) with two files you hold the rights to."
-    },
-    {
-      "id": "what-it-is-made-of",
-      "title": "What a mashup is made of",
-      "body": "Every mashup on this site has the same four parts. Change any one and the mix changes; leave one out and you have two songs playing at once, not a mashup.",
+      "id": "answer",
+      "title": "The short answer",
+      "body": "A [song mashup](https://en.wikipedia.org/wiki/Mashup_(music)) is a creative work made by blending two or more pre-recorded songs, most often by laying the vocal of one song over the instrumental of another and adjusting tempo and key where needed. The blend is the song: both originals stay recognisable, and neither is meant to replace the other.",
       "items": [
         {
-          "title": "The lead",
-          "body": "The track that sits in front, usually the vocal. You choose it before you load, and you keep it louder than the underlay so the listener knows which song they are hearing."
+          "title": "Both songs survive",
+          "body": "A mashup plays the two songs in full, layered on top of each other. That is what separates it from a sample or a remix built from parts of one song."
         },
         {
-          "title": "The underlay",
-          "body": "The track underneath, usually the one with the groove or the chords. It fills the space around the lead. If you cannot hear it at all, it is too quiet; if it fights the lead, it is too loud or the keys do not agree."
+          "title": "Speed and key are the work",
+          "body": "Most songs start at different tempos and in different keys. A mashup slows or speeds one track and shifts its key until both sit in the same tempo and a matching key, so the chords and vocals line up."
         },
         {
-          "title": "Tempo and pitch you set",
-          "body": "Nothing lines the pair up for you. You nudge one track's tempo toward the other, and you nudge pitch until the notes stop clashing. Small moves, then a few bars of listening, then another small move."
-        },
-        {
-          "title": "Level",
-          "body": "The lead stays in front. Raise it, lower the underlay, and stop when both are audible and the front track is obvious."
+          "title": "No studio needed",
+          "body": "Early mashup producers needed expensive audio software. Today a browser tool does the job on your own device: load two files, line them up, and download the result."
         }
       ]
     },
     {
-      "id": "not-a-remix",
-      "title": "How a mashup differs from a remix or a medley",
-      "body": "People swap the three words. They are not the same job.",
-      "items": [
+      "id": "not-a-rewrite",
+      "title": "Not a remix, not a cover",
+      "body": "The three words get used loosely, but they name different things. Knowing the difference tells you what you are making and whose rights you need to respect.",
+      "steps": [
         {
-          "title": "Mashup",
-          "body": "Two finished recordings, both still themselves, played together. You did not rewrite either song. You placed them."
+          "title": "A mashup combines two songs",
+          "body": "Two existing recordings play together, both still audible. The mashup artist chooses a pairing that surprises: a hip-hop vocal over an indie instrumental is a classic shape."
         },
         {
-          "title": "Remix",
-          "body": "One recording, reworked. New arrangement, new drums, sometimes a new section. The source count is one, not two."
+          "title": "A remix rebuilds one song",
+          "body": "A remix takes a single track and produces a new version of it — longer, faster, a club edit. Only one song is the source."
         },
         {
-          "title": "Medley",
-          "body": "Songs in a row, not on top of each other. One ends, the next starts. That is sequence, not overlay."
+          "title": "A cover re-records a song",
+          "body": "A cover performs someone else's song with new musicians and new recording. Nothing from the original recording survives into the audio."
+        },
+        {
+          "title": "Whose rights decide",
+          "body": "Copyright attaches to songs automatically from the moment they are fixed in a recording, as the [U.S. Copyright Office](https://www.copyright.gov/help/faq/faq-general.html) explains, and mashing up two commercial releases without permission can infringe it. Mashups are widely considered transformative of the originals, which in the United States may offer protection under the fair use doctrine, but fair use is a legal defence decided case by case, never a guarantee. The practical answer is [rights-cleared audio](https://creativecommons.org/share-your-work/): recordings released under open licences such as Creative Commons, or files you own outright. Our own tool is built for exactly that, and this site never asks you to upload commercial tracks you have no right to use."
         }
       ]
     },
     {
-      "id": "when-a-pair-stops",
-      "title": "When the tool stops",
-      "body": "The tool does not stop because two songs are a poor match. It does not auto-align key or tempo, and a clash is yours to nudge. It stops only when a file will not open or will not decode: a corrupt file, or a format it cannot read. Read the message, replace that file, and try again. If the pair simply sounds wrong after you have nudged tempo, pitch and level, pick a different partner. That is a musical call, not a stop the tool makes for you."
-    },
-    {
-      "id": "rights",
-      "title": "Rights come first",
-      "body": "Only load audio you are allowed to use: your own recordings, licensed material, or commercially adaptable samples with their credit. The site cannot clear a song you do not hold the rights to."
-    },
-    {
-      "id": "try-it",
-      "title": "Try it with two files you can use",
-      "body": "The definition is the easy part. Open the free overlay on the [home page](/) and hear two rights-cleared files together. If you want the steps in order, read [how to make a song mashup](/how-to-make-a-song-mashup/). If you are comparing tools, read [Song Mashup Maker vs Lacuna](/song-mashup-maker-vs-lacuna/)."
+      "id": "what-you-need",
+      "title": "What you need to make one",
+      "body": "Three things, and one of them is free.",
+      "steps": [
+        {
+          "title": "Two audio files",
+          "body": "Any common format works. Pick a pair that shares a feel — songs in a similar tempo range or with compatible chord moods are far easier to lock together than random picks."
+        },
+        {
+          "title": "A way to line them up",
+          "body": "The free [Song Mashup Maker](/) runs in your browser: it decodes both files on your device, overlays or sequences them, and lets you set which one is louder and adjust speed, pitch and level by hand until they lock. Nothing is uploaded, and there is no sign-up."
+        },
+        {
+          "title": "A place to use the result",
+          "body": "Mashups made from rights-cleared or original material can be shared as you like. Listen first, export the mix, and only then decide where it belongs."
+        },
+        {
+          "title": "A worked example, if you want one",
+          "body": "If you would rather see the job done before you start, the beginner guide walks through one pair of songs step by step, from picking the pair to exporting the mix."
+        }
+      ]
     }
   ],
   "faq": [
     {
-      "question": "What is the song mashup meaning in one line?",
-      "answer": "Two recordings played together as one piece, not a remix of a single song. Mashup songs meaning and mashup song meaning point at the same thing: the songs stay whole, and the mashup is how they sit."
+      "question": "What is key match in a mashup?",
+      "answer": "Key match means the two songs sit in musically compatible keys, so chords and melodies clash less when layered. Every song has a key, such as C major or A minor. Songs in the same key, or in related keys like C major and A minor, blend cleanly. If your pair does not match, shift one song's key until it does — the tool does this with a pitch adjustment."
     },
     {
-      "question": "What is mashup meaning in music?",
-      "answer": "In music, a mashup is an overlay of existing recordings so they play at the same time. It is not a rewrite of one track and not a medley that plays songs in a row."
+      "question": "Do I need DJ software or a paid app to make a mashup?",
+      "answer": "No. A browser tool that runs on your own device does the whole job: decode the two files, play them together, adjust tempo, pitch and loudness by hand, and download the mix. It is free, works without installing anything, and never asks you to create an account."
     },
     {
-      "question": "What is the mashup and remix difference?",
-      "answer": "A remix reworks one recording. A mashup keeps two recordings and plays them together. If only one file changed, you remixed it."
+      "question": "Where can I find music I am allowed to mash up?",
+      "answer": "Look for recordings released under open licences, tracks in the public domain, or your own recordings and stems. Platforms that host open-licensed music usually label it clearly, so check the licence line before you download. Commercial hits from streaming services are the material mashup law is strictest about, so leave them for private listening experiments."
     },
     {
-      "question": "Does the tool separate vocals automatically?",
-      "answer": "No. Both files stay whole. You overlay them and nudge tempo, pitch and level by ear. There is no auto vocal separation and no automatic stem split."
+      "question": "Is a mashup legal to publish?",
+      "answer": "That depends on the source recordings, not on the tool. A mashup built from open-licensed or original material can be shared under the same licence terms. A mashup built from two commercial recordings usually needs permission from both rights holders before you publish it, so ask them or pick different sources. When in doubt, publish the version you have the rights to."
     },
     {
-      "question": "When does the tool stop?",
-      "answer": "Only when a file will not open or decode. A poor musical match does not stop the preview. You nudge, or you pick another file."
-    },
-    {
-      "question": "Where do I try it?",
-      "answer": "On the [home page](/), with two files you have the right to use. The steps are on [how to make a song mashup](/how-to-make-a-song-mashup/)."
+      "question": "Who runs this site?",
+      "answer": "Song Mashup Maker is an independent site run by its owner, with no label, agency or brand behind it. The free tool runs on your device in your browser, and the site sells optional cloud separations for visitors who want vocals pulled out of a track. Questions go through the contact page form."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "What Is a Song Mashup? A Plain-English Definition",
+    "url": "https://song-mashup-maker.com/what-is-a-song-mashup/",
+    "author": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker"
+    },
+    "about": {
+      "@type": "Thing",
+      "name": "song mashup"
+    }
+  }
 }
