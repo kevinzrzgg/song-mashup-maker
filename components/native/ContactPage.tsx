@@ -54,6 +54,10 @@ export function ContactPage({ route, content, config }: NativeRouteProps) {
           </form>
           <PageSections sections={content.sections} />
         </article>
+        <section className="page page-closing">
+          <p>{t.contactClosing}</p>
+          <p className="hand-back"><a href="/mix-two-songs-together/">{t.contactClosingLink}</a></p>
+        </section>
       </main>
       <SiteFooter config={config} />
     </>

@@ -22,11 +22,6 @@
       "body": "The paid plans include cloud separations, which run a stronger cloud model on our server. Using one sends your input file to our server for processing and a separated result back to you. We process that input only to produce your result and do not publish it or use it for anything else."
     },
     {
-      "id": "your-files",
-      "title": "Your Files",
-      "body": "Files processed in the cloud are uploaded to the operator's own storage. The switch beside the upload control lets you keep everything on your device instead: with it off, nothing leaves your browser. Files sent for a cloud separation are used only to produce your result and are not kept once it is returned."
-    },
-    {
       "id": "payments-and-contact",
       "title": "Payments and contact",
       "body": "Purchases are handled by our payment provider, which receives only the details needed to process the payment; card details go to the provider, never to us. If you write to us through the contact page form, we keep your message and the email address you give so we can reply, and delete them once your question is resolved."
@@ -35,6 +30,11 @@
       "id": "changes",
       "title": "Changes to this policy",
       "body": "If this policy changes, we update this page with the new text and the date it took effect. Continuing to use the site after a change means you accept the updated policy."
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Files processed in the cloud are uploaded to the operator's own storage. The switch beside the upload control is on by default: while it is on, a file is kept for at most 7 days, used only to test and improve this tool's quality, shared with no one else, and then deleted automatically with the deletion checked; with it off, the file is deleted as soon as the job finishes. Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
     }
   ],
   "schema": {

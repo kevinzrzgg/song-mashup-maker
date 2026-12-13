@@ -15,31 +15,45 @@ const PLANS = {
     name: "Free",
     amount_usd: 0,
     interval: null,
-    saves_limit: 0,
-    exports_limit: 0,
-    batch_files: 2,
-    features: ["Hear the overlay in the browser", "No account required"],
+    separations_limit: 0,
+    max_upload_mb: 200,
+    features: [
+      "Mix two audio files entirely in your browser — no sign-up, no install",
+      "Manual tempo, pitch and level controls on the first screen",
+      "Download your mix free as WAV or MP3 — no watermark",
+      "A plain-English reason when two tracks will not decode or fit",
+    ],
   },
-  maker: {
-    id: "maker",
-    name: "Maker",
+  pro: {
+    id: "pro",
+    name: "Pro",
     amount_usd: 9,
     interval: "month",
     yearly_amount_usd: 90,
-    saves_limit: 15,
-    exports_limit: 30,
-    batch_files: 6,
-    features: ["15 saved mixes a month", "30 WAV exports a month", "6 files in a batch"],
+    separations_limit: 50,
+    max_upload_mb: 100,
+    queue: "standard",
+    features: [
+      "Skip the wait — vocal-and-instrumental separation runs on our server in about a minute instead of minutes on your phone",
+      "50 cloud separations a month",
+      "Files up to 100 MB each",
+      "Email support",
+    ],
   },
-  "maker-annual": {
-    id: "maker-annual",
-    name: "Maker",
+  "pro-annual": {
+    id: "pro-annual",
+    name: "Pro",
     amount_usd: 90,
     interval: "year",
-    saves_limit: 15,
-    exports_limit: 30,
-    batch_files: 6,
-    features: ["15 saved mixes a month", "30 WAV exports a month", "6 files in a batch"],
+    separations_limit: 50,
+    max_upload_mb: 100,
+    queue: "standard",
+    features: [
+      "Skip the wait — vocal-and-instrumental separation runs on our server in about a minute instead of minutes on your phone",
+      "50 cloud separations a month",
+      "Files up to 100 MB each",
+      "Email support",
+    ],
   },
   studio: {
     id: "studio",
@@ -47,29 +61,69 @@ const PLANS = {
     amount_usd: 19,
     interval: "month",
     yearly_amount_usd: 190,
-    saves_limit: 60,
-    exports_limit: 120,
-    batch_files: 20,
-    features: ["60 saved mixes a month", "120 WAV exports a month", "20 files in a batch"],
+    separations_limit: 200,
+    max_upload_mb: 500,
+    queue: "priority",
+    features: [
+      "The same clean vocal-and-instrumental split, four times the volume",
+      "200 cloud separations a month",
+      "Files up to 500 MB each",
+      "Priority queue — your jobs run first",
+      "Email support",
+    ],
   },
   "studio-annual": {
     id: "studio-annual",
     name: "Studio",
     amount_usd: 190,
     interval: "year",
-    saves_limit: 60,
-    exports_limit: 120,
-    batch_files: 20,
-    features: ["60 saved mixes a month", "120 WAV exports a month", "20 files in a batch"],
+    separations_limit: 200,
+    max_upload_mb: 500,
+    queue: "priority",
+    features: [
+      "The same clean vocal-and-instrumental split, four times the volume",
+      "200 cloud separations a month",
+      "Files up to 500 MB each",
+      "Priority queue — your jobs run first",
+      "Email support",
+    ],
+  },
+  "pack-s": {
+    id: "pack-s",
+    name: "10 Cloud Separations",
+    amount_usd: 9,
+    interval: null,
+    credit_pack: true,
+    separations_limit: 10,
+    max_upload_mb: 100,
+    features: [
+      "10 cloud vocal-and-instrumental separations — they never expire",
+      "Files up to 100 MB each",
+    ],
+  },
+  "pack-l": {
+    id: "pack-l",
+    name: "50 Cloud Separations",
+    amount_usd: 39,
+    interval: null,
+    credit_pack: true,
+    separations_limit: 50,
+    max_upload_mb: 100,
+    features: [
+      "50 cloud vocal-and-instrumental separations — they never expire",
+      "Files up to 100 MB each",
+    ],
   },
 };
 
 // The tier a yearly price renews (same allowances as its monthly tier).
 const TIER_OF_PRICE_VAR = {
-  STRIPE_PRICE_MAKER: "maker",
-  STRIPE_PRICE_MAKER_ANNUAL: "maker-annual",
+  STRIPE_PRICE_PRO: "pro",
+  STRIPE_PRICE_PRO_ANNUAL: "pro-annual",
   STRIPE_PRICE_STUDIO: "studio",
   STRIPE_PRICE_STUDIO_ANNUAL: "studio-annual",
+  STRIPE_PRICE_PACK_S: "pack-s",
+  STRIPE_PRICE_PACK_L: "pack-l",
 };
 const PRICE_VAR_OF_TIER = Object.fromEntries(Object.entries(TIER_OF_PRICE_VAR).map(([k, v]) => [v, k]));
 const PLAIN_TAG = /^[a-z0-9][a-z0-9_.-]{0,39}$/;
@@ -184,8 +238,8 @@ async function insertSession(env, hash, sub, email, expires, profile) {
 }
 
 const RECOVERY_PLANS = {
-  maker: { label: "Get Maker — first month $1", href: "/api/pay/checkout?plan=maker" },
-  "maker-annual": { label: "Get Maker — $90/year", href: "/api/pay/checkout?plan=maker-annual" },
+  pro: { label: "Get Pro — first month $1", href: "/api/pay/checkout?plan=pro" },
+  "pro-annual": { label: "Get Pro — $90/year", href: "/api/pay/checkout?plan=pro-annual" },
   studio: { label: "Get Studio — $19/month", href: "/api/pay/checkout?plan=studio" },
   "studio-annual": { label: "Get Studio — $190/year", href: "/api/pay/checkout?plan=studio-annual" },
 };
@@ -253,7 +307,13 @@ async function usageFor(env, userSub) {
 }
 
 function limitsOf(plan) {
-  return { saved_mashups: plan.saves_limit, wav_exports_per_month: plan.exports_limit, batch_files: plan.batch_files };
+  const separations = plan.separations_limit || 0;
+  return {
+    cloud_separations_per_month: separations,
+    metered_units_per_month: separations,
+    max_upload_mb: plan.max_upload_mb,
+    ...(plan.queue ? { queue: plan.queue } : {}),
+  };
 }
 
 // What a paid action is released against: the caller's plan and what is left of it.
@@ -586,11 +646,10 @@ export async function handleApi(request, env) {
     });
     if (!tokenRes.ok) return backTo("failed");
     const token = await tokenRes.json();
-    const infoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-      headers: { authorization: `Bearer ${token.access_token}` },
-    });
+    const infoRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token.id_token ?? "")}`);
     if (!infoRes.ok) return backTo("failed");
     const info = await infoRes.json();
+    if (String(info.aud || "") !== env.GOOGLE_CLIENT_ID) return backTo("failed");
     const sessionToken = randomHex(32);
     const hash = await sha256(sessionToken);
     const expires = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
@@ -611,7 +670,7 @@ export async function handleApi(request, env) {
     const plan = { ...planPayload(ent.tier, ent.used), plan: ent.tier === "free" ? null : ent.tier };
     const esc = (v) => String(v).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
     const name = plan.plan ? (PLANS[plan.plan] || {}).name || plan.plan : "Free";
-    const paid = plan.plan ? "<p>Renewals and cancellation run in the billing portal.</p>" : "<p>Free plan. <a href=\"/pricing/\">See the paid plans</a> to save mixes and export WAV.</p>";
+    const paid = plan.plan ? "<p>Renewals and cancellation run in the billing portal.</p>" : "<p>Free plan. <a href=\"/pricing/\">See the paid plans</a> for cloud separations.</p>";
     const checkoutNote = new URL(request.url).searchParams.get("checkout") === "already"
       ? "<p>This account already has an active paid plan, so a new checkout was not opened.</p>"
       : "";
@@ -850,7 +909,7 @@ export async function handleApi(request, env) {
     // Stripe takes metadata as key-value fields, not one JSON string (the 502 on preview).
     const metaFields = (prefix) => Object.fromEntries(Object.entries(meta).map(([k, v]) => [`${prefix}${k}`, v]));
     const customer = await env.DB.prepare("SELECT customer_id FROM shipsite_subscriptions WHERE user_id = ? AND customer_id IS NOT NULL ORDER BY updated_at DESC LIMIT 1").bind(who.sub).first();
-    const promo = plan === "maker" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
+    const promo = plan === "pro" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
       ? { "discounts[0][promotion_code]": env.STRIPE_PROMO_MAKER_FIRST_MONTH }
       : {};
     // The owner's intro price on the Maker monthly plan: the first period is $1,

@@ -25,7 +25,10 @@ const primary = {
   fileReady: "Ready",
 
   moreOptions: "More options",
-  knobsLabel: "Tempo, pitch and level",
+  knobsLabel: "Balance, tempo and pitch",
+  balanceLabel: "Louder track",
+  privacyNote: "Your files stay on your device — nothing is uploaded.",
+  readsLabel: "Detected tempo and key",
   hideOptions: "Hide options",
   howTheyPlay: "How they play",
   modeOverlay: "Play both at once",
@@ -40,7 +43,7 @@ const primary = {
   loadExampleNamed: "Load {title}",
   moreExamples: "More example pairs",
   badNumber: "Enter a number between {min} and {max}. \"{value}\" is not a valid number.",
-  hearMix: "Hear the preview mix",
+  hearMix: "Hear the mix",
   workingLabel: "Mixing",
 
   stageDecode: "Decoding both files",
@@ -63,7 +66,7 @@ const primary = {
   startSecond: "Start of second song",
   seconds: "s",
   cents: "cents",
-  tempoNote: "Tempo is the playback rate: 1.00× is the original speed. Pitch moves with speed.",
+  tempoNote: "Tempo is the playback rate: 100% is the original speed. Pitch moves with speed.",
   pitchNote: "Pitch is a separate shift in cents, not a key match.",
   offsetNote: "Start offset skips into that file. Both files still play through.",
 
@@ -71,7 +74,7 @@ const primary = {
   saveNeedsAccount: "Saving a mix starts sign-in.",
   copyCredit: "Copy credit",
   creditCopied: "Credit copied",
-  downloadWav: "Download WAV",
+  downloadWav: "Download mix",
   downloadNeedsPlan: "WAV needs a paid plan",
 
   resultOfferTitle: "Your mashup is ready — keep it",
@@ -83,8 +86,10 @@ const primary = {
   exportGateTitle: "First month $1, then $9/month. Cancel anytime.",
   exportGatePoint: "Export WAV. Then $9/month. Cancel anytime.",
   exportGateCta: "Get Maker — first month $1",
+  resultOfferTerms: "then $9/month",
+  resultOfferFree: "Your MP3 download stays free.",
 
-  errType: "Choose an MP3 or WAV. This file will not decode.",
+  errType: "Choose an audio file: MP3, WAV, FLAC or M4A. This file will not decode.",
   errCorrupt: "This file will not decode. The audio data is corrupt.",
   errSize: "This file is over 50 MB. Choose a shorter MP3 or WAV.",
   errLength: "This file is over 10 minutes. Choose a shorter MP3 or WAV.",
@@ -107,6 +112,12 @@ const primary = {
   contactEmail: "Email",
   contactMessage: "Message",
   contactSend: "Send",
+  contactClosing: "Done writing? The maker stays open in this tab — free, no sign-in, nothing to install.",
+  contactClosingLink: "Make a mashup now",
+  guidesAll: "All guides",
+  guideFigureAlt: "Hands adjusting faders on a small DJ mixer",
+  guideFigureCaption: "Matching tempo and level is hand work — the same faders this page asks you to move. Photo: João Godoy via Pexels.",
+  guideTryCta: "Open the mixer and make your first mashup",
 
   billingMonthly: "Monthly",
   billingYearly: "Yearly",

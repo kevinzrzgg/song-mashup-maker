@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
 import { formatMessage, type UiStrings } from "../../lib/ui-strings";
-import { UpgradeCard } from "../site/Paywall";
+import { OfferCard } from "../Paywall";
 import {
   bufferToWav,
   checkFile,
@@ -11,6 +11,8 @@ import {
   fileKind,
   formatClock,
   renderMix,
+  analyzeTrack,
+  type TrackRead,
   type DecodedSong,
   type FileProblem,
   type LeadId,
@@ -27,9 +29,9 @@ type SongSlot = {
   song: DecodedSong | null;
 };
 
-const DEFAULTS = { mode: "overlay" as MixMode, lead: "f1" as LeadId, level: 80, speed: 1, pitch: 0, offset1: 0, offset2: 0 };
-const PITCH_MIN = -1200;
-const PITCH_MAX = 1200;
+const DEFAULTS = { mode: "overlay" as MixMode, lead: "f1" as LeadId, level: 50, balance: 50, speed: 1, pitch: 0, offset1: 0, offset2: 0 };
+const PITCH_MIN = -600;
+const PITCH_MAX = 600;
 import { track, trackPaidUse } from "@/lib/track";
 const MACLEOD = (titles: string) =>
   `“${titles}” by Kevin MacLeod (incompetech.com), licensed under CC BY 3.0, via Wikimedia Commons`;
@@ -104,13 +106,15 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     return () => window.removeEventListener("pagehide", leave);
   }, []);
   const modeRef = useRef<HTMLSelectElement>(null);
-  const fwdRef = useRef<HTMLSelectElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<MixMode>(DEFAULTS.mode);
   const [lead, setLead] = useState<LeadId>(DEFAULTS.lead);
   const [level, setLevel] = useState(DEFAULTS.level);
   const [speed, setSpeed] = useState(DEFAULTS.speed);
   const [pitch, setPitch] = useState(DEFAULTS.pitch);
+  const [balance, setBalance] = useState(DEFAULTS.balance);
+  const [readA, setReadA] = useState<TrackRead | null>(null);
+  const [readB, setReadB] = useState<TrackRead | null>(null);
   const [offset1, setOffset1] = useState(0);
   const [offset2, setOffset2] = useState(0);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -148,7 +152,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     const j = jobMeta.current;
     if (!j || j.reported) return;
     j.reported = true;
-    track("tool_job", { next, outcome: j.outcome, reason: j.reason, ms: j.ms, lane: "device", dur_s: j.dur, fmt: "mp3", kbps: 160, speed_pct: speed, pitch_cents: pitch, level_pct: level });
+    track("tool_job", { next, outcome: j.outcome, reason: j.reason, ms: j.ms, lane: "device", dur_s: j.dur, fmt: "mp3", kbps: 160, speed_pct: Math.round(speed * 100), pitch_cents: pitch, level_pct: level });
   };
   const seekRef = useRef<HTMLInputElement>(null);
 
@@ -268,6 +272,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     }
     try {
       const song = await decodeSong(file, context());
+      const read = analyzeTrack(song.buffer);
+      if (which === 1) setReadA(read); else setReadB(read);
       setMissing(0);
       const slot = { file, song };
       if (which === 1) {
@@ -356,7 +362,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     jobRef.current = job;
     const started = Date.now();
     const modeNow = (modeRef.current?.value as MixMode) || mode;
-    const leadNow = (fwdRef.current?.value as LeadId) || lead;
+    const leadNow = lead;
     const levelNow = level;
     const speedRaw = Number(speed);
     // The field stores a playback rate. A hand-typed percent over 3 is still a percent.
@@ -551,14 +557,24 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     }
   }
 
-  const onSpeed = useCallback((value: number) => {
-    setSpeed(value);
-    setLiveSpeed(value);
+  const onTempo = useCallback((value: number) => {
+    const pct = Math.max(50, Math.min(150, Math.round(value)));
+    setSpeed(pct / 100);
+    setLiveSpeed(pct / 100);
     const audio = audioRef.current;
     if (audio) {
-      audio.playbackRate = value;
+      audio.playbackRate = pct / 100;
       audio.preservesPitch = false;
     }
+  }, []);
+
+  // The balance slider carries the whole loudness decision: 50 is an even
+  // overlay, above 50 the first song sits in front, below 50 the second.
+  const onBalance = useCallback((value: number) => {
+    const b = Math.max(0, Math.min(100, Math.round(value)));
+    setBalance(b);
+    setLead(b >= 50 ? "f1" : "f2");
+    setLevel(Math.abs(b - 50) + 50);
   }, []);
 
   const onPitch = useCallback((value: number) => {
@@ -592,6 +608,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     setSlot1(null);
     setSlot2(null);
     setResult(null);
+    setReadA(null);
+    setReadB(null);
     setPhase("idle");
     setError("");
     setPlaying(false);
@@ -600,6 +618,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     setMode(DEFAULTS.mode);
     setLead(DEFAULTS.lead);
     setLevel(DEFAULTS.level);
+    setBalance(DEFAULTS.balance);
     setSpeed(DEFAULTS.speed);
     setPitch(DEFAULTS.pitch);
     setOffset1(0);
@@ -641,9 +660,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   }
 
   const leadName = lead === "f1" ? t.louderFirst : t.louderSecond;
-  const shownLevel = Math.round(level);
-  const tempoShown = `${speed.toFixed(2)}×`;
-  const tempoLine = `${t.tempo} ${tempoShown}. ${t.pitch} ${Math.round(pitch)} ${t.cents}.`;
+  const tempoPct = Math.round(speed * 100);
+  const tempoLine = `${t.tempo} ${tempoPct}%. ${t.pitch} ${Math.round(pitch)} ${t.cents}.`;
   const duration = result?.duration ?? 0;
 
   return (
@@ -652,131 +670,103 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       className="mix-card"
       aria-label={t.hearMix}
       data-tool="preview-mix" onInputCapture={() => jobNext("adjust")} onChangeCapture={() => jobNext("adjust")}
-      data-capability="preview-mix"
-      data-operation="preview-mix"
-      data-state={phase === "ready" ? "ready" : phase === "error" ? "error" : phase === "working" ? "working" : phase === "stopped" ? "stopped" : "idle"}
+      data-capability="browser-mixer"
+      data-operation="tool-spec"
+      data-state={phase === "ready" ? "success" : phase === "error" ? "error" : phase === "working" ? "working" : phase === "stopped" ? "stopped" : "idle"}
     >
-      <div className="mix-inputs">
-      <div className="wells">
-        <Well
-          title={t.well1Title}
-          hint={t.well1Hint}
-          choose={slot1 ? t.replaceFile : t.chooseFile}
-          fileName={slot1?.song?.name ?? slot1?.file.name}
-          readyLabel={t.fileReady}
-          seconds={slot1?.song ? formatClock(slot1.song.seconds) : ""}
-          dragging={drag === 1}
-          missing={Boolean(missing & 1)}
-          inputId={`${reactId}-f1`}
-          inputRef={file1}
-          onPick={(file) => void takeFile(1, file)}
-          onDrag={(over) => setDrag(over ? 1 : null)}
-          onDrop={(event) => onDrop(1, event)}
-        />
-        <Well
-          title={t.well2Title}
-          hint={t.well2Hint}
-          choose={slot2 ? t.replaceFile : t.chooseFile}
-          fileName={slot2?.song?.name ?? slot2?.file.name}
-          readyLabel={t.fileReady}
-          seconds={slot2?.song ? formatClock(slot2.song.seconds) : ""}
-          dragging={drag === 2}
-          missing={Boolean(missing & 2)}
-          inputId={`${reactId}-f2`}
-          inputRef={file2}
-          onPick={(file) => void takeFile(2, file)}
-          onDrag={(over) => setDrag(over ? 2 : null)}
-          onDrop={(event) => onDrop(2, event)}
-        />
-      </div>
-      <div className="knobs" ref={knobRef} role="group" aria-label={t.knobsLabel}>
-        <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} invalid={badField?.id === "speed"} message={badField?.message} />
-        <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} invalid={badField?.id === "pitch"} message={badField?.message} />
-        <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} invalid={badField?.id === "level"} message={badField?.message} />
-      </div>
-      </div>
-
-      <button type="button" className="more" data-more-toggle aria-expanded={more} onClick={() => setMore((open) => !open)}>
-        {more ? t.hideOptions : t.moreOptions}
-      </button>
-      <div className="examples">
-        <button type="button" className="more example-btn" data-shipsite-example={EXAMPLE_PAIRS[0].id} onClick={() => void loadExample(0)}>
-          {t.loadExample}
-        </button>
-      </div>
-      <div className={more ? "options open" : "options"} data-options>
-        <p className="hint" hidden={!more}>{t.tempoNote}</p>
-        <label className="field" htmlFor={`${reactId}-mode`} hidden={!more}>
-          {t.howTheyPlay}
-          <select
-            id={`${reactId}-mode`}
-            ref={modeRef}
-            value={mode}
-            data-tool-input="mode"
-            onChange={(event) => setMode(event.target.value as MixMode)}
-          >
-            <option value="overlay">{t.modeOverlay}</option>
-            <option value="sequence">{t.modeSequence}</option>
-          </select>
-        </label>
-        <label className="field" htmlFor={`${reactId}-fwd`} hidden={!more}>
-          {t.louderSong}
-          <select
-            id={`${reactId}-fwd`}
-            ref={fwdRef}
-            value={lead}
-            data-tool-input="fwd"
-            onChange={(event) => setLead(event.target.value as LeadId)}
-          >
-            <option value="f1">{t.louderFirst}</option>
-            <option value="f2">{t.louderSecond}</option>
-          </select>
-        </label>
-        <button type="button" data-swap onClick={() => setLead((current) => (current === "f1" ? "f2" : "f1"))}>
-          {t.swap}
-        </button>
-      </div>
-
-      <div className="row capability-actions">
-        <button
-          type="button"
-          className="btn btn-primary primary"
-          id="go"
-          data-tool-primary=""
-          aria-disabled={phase === "working" ? "true" : undefined}
-          aria-busy={phase === "working" ? "true" : undefined}
-          onClick={() => void mix()}
-        >
-          {primaryLabel}
-        </button>
-      </div>
-
-      {phase === "error" && error ? (
-        <p className="err" role="alert" data-tool-output data-state="error">
-          <span className="err-mark" aria-hidden="true">!</span>
-          <span>{error}</span>
-        </p>
-      ) : null}
-
-      {phase === "stopped" && stopReason ? (
-        <div className="result capability-output" data-tool-output data-state="stopped" role="alert">
-          <p className="err">
-            <span className="err-mark" aria-hidden="true">!</span>
-            <span>{stopReason}</span>
-          </p>
+      <div className="tool-body">
+        <div className="tool-left">
+          <div className="wells">
+            <Well
+              title={t.well1Title}
+              hint={t.well1Hint}
+              choose={slot1 ? t.replaceFile : t.chooseFile}
+              fileName={slot1?.song?.name ?? slot1?.file.name}
+              readyLabel={t.fileReady}
+              seconds={slot1?.song ? formatClock(slot1.song.seconds) : ""}
+              dragging={drag === 1}
+              missing={Boolean(missing & 1)}
+              inputId={`${reactId}-f1`}
+              inputRef={file1}
+              onPick={(file) => void takeFile(1, file)}
+              onDrag={(over) => setDrag(over ? 1 : null)}
+              onDrop={(event) => onDrop(1, event)}
+            />
+            <Well
+              title={t.well2Title}
+              hint={t.well2Hint}
+              choose={slot2 ? t.replaceFile : t.chooseFile}
+              fileName={slot2?.song?.name ?? slot2?.file.name}
+              readyLabel={t.fileReady}
+              seconds={slot2?.song ? formatClock(slot2.song.seconds) : ""}
+              dragging={drag === 2}
+              missing={Boolean(missing & 2)}
+              inputId={`${reactId}-f2`}
+              inputRef={file2}
+              onPick={(file) => void takeFile(2, file)}
+              onDrag={(over) => setDrag(over ? 2 : null)}
+              onDrop={(event) => onDrop(2, event)}
+            />
+          </div>
+          <div className="row capability-actions">
+            <button
+              type="button"
+              className="btn btn-primary primary"
+              id="go"
+              data-tool-primary=""
+              aria-disabled={phase === "working" ? "true" : undefined}
+              aria-busy={phase === "working" ? "true" : undefined}
+              onClick={() => void mix()}
+            >
+              {primaryLabel}
+            </button>
+          </div>
+          <p className="note">{t.privacyNote}</p>
         </div>
-      ) : null}
-
-      {phase === "working" ? (
-        <div className="progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={stage}>
-          <p>{stage}</p>
-          <div className="meter"><span style={{ width: `${progress}%` }} /></div>
-        </div>
-      ) : null}
+        <div className="tool-right">
+          {(readA || readB) ? (
+            <div className="reads" role="group" aria-label={t.readsLabel}>
+              {readA ? (
+                <span className="read">
+                  <span className="read-label">{t.louderFirst}</span>
+                  <b data-read-a-bpm={readA.bpm ?? undefined}>{readA.bpm ?? "—"}</b>
+                  <span>{" BPM"}{readA.key ? ` · ${readA.key}` : ""}</span>
+                </span>
+              ) : null}
+              {readB ? (
+                <span className="read">
+                  <span className="read-label">{t.louderSecond}</span>
+                  <b data-read-b-bpm={readB.bpm ?? undefined}>{readB.bpm ?? "—"}</b>
+                  <span>{" BPM"}{readB.key ? ` · ${readB.key}` : ""}</span>
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          {phase === "error" && error ? (
+            <p className="err" role="alert" data-tool-output data-state="error">
+              <span className="err-mark" aria-hidden="true">!</span>
+              <span>{error}</span>
+            </p>
+          ) : null}
+          {phase === "stopped" && stopReason ? (
+            <div className="result capability-output" data-tool-output data-state="stopped" role="alert">
+              <p className="err">
+                <span className="err-mark" aria-hidden="true">!</span>
+                <span>{stopReason}</span>
+              </p>
+            </div>
+          ) : null}
+          {phase === "working" ? (
+            <div className="progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={stage}>
+              <p>{stage}</p>
+              <div className="meter"><span style={{ width: `${progress}%` }} /></div>
+            </div>
+          ) : null}
 
       {phase === "ready" && result ? (
         <div className="result capability-output" data-tool-output data-state="ready" data-jtbd-output="">
-          <p>{t.resultLead} {leadName} {t.resultInFront} {t.levelWord} {shownLevel}. {tempoLine}</p>
+          <h2 className="result-title" data-result-title>{names.first || t.well1Title} × {names.second || t.well2Title}</h2>
+          <p>{t.resultLead} {leadName} {t.resultInFront}. {tempoLine}</p>
           {stopReason ? <p className="err" role="status">{stopReason}</p> : null}
           <StackedWave peaks={result.peaks} label={t.resultLead} />
           <audio
@@ -870,34 +860,56 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           {isPaid ? <p className="hint">{t.wavPaid}</p> : null}
         </div>
       ) : null}
+        </div>
+      </div>
+
+      <button type="button" className="more" data-more-toggle aria-expanded={more} onClick={() => setMore((open) => !open)}>
+        {more ? t.hideOptions : t.moreOptions}
+      </button>
+      <div className="examples">
+        <button type="button" className="more example-btn" data-shipsite-example={EXAMPLE_PAIRS[0].id} onClick={() => void loadExample(0)}>
+          {t.loadExample}
+        </button>
+      </div>
+      <div className={more ? "options open" : "options"} data-options>
+        <label className="field" htmlFor={`${reactId}-blend`} hidden={!more}>
+          {t.howTheyPlay}
+          <select
+            id={`${reactId}-blend`}
+            ref={modeRef}
+            value={mode}
+            data-tool-input="blend"
+            onChange={(event) => setMode(event.target.value as MixMode)}
+          >
+            <option value="overlay">{t.modeOverlay}</option>
+            <option value="sequence">{t.modeSequence}</option>
+          </select>
+        </label>
+        <div className="knobs" ref={knobRef} role="group" aria-label={t.knobsLabel} hidden={!more}>
+          <Slider inputId="balance" label={t.balanceLabel} min={0} max={100} step={1} value={balance} display={`${balance}`} onChange={onBalance} invalid={badField?.id === "balance"} message={badField?.message} />
+          <Slider inputId="tempo" label={t.tempo} min={50} max={150} step={1} value={tempoPct} display={`${tempoPct}`} unit="%" onChange={onTempo} invalid={badField?.id === "tempo"} message={badField?.message} />
+          <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={10} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} invalid={badField?.id === "pitch"} message={badField?.message} />
+        </div>
+        <p className="hint" hidden={!more}>{t.tempoNote}</p>
+      </div>
       {freeOffer ? (
-        <UpgradeCard
+        <OfferCard
+          moment="result"
+          offer={{ id: "maker", tierId: "maker", button: t.resultOfferCta, terms: t.resultOfferTerms, href: "/api/pay/checkout?plan=maker" }}
           title={t.resultOfferTitle}
-          cta={t.resultOfferCta}
-          ctaHref="/api/pay/checkout?plan=maker"
-          ctaVariant="result-card"
-          plansLabel={t.resultOfferPlans}
-          points={[
-            { text: t.resultOfferSave, moment: "result", reason: "saved_mashups", where: "result", limit: 0, planLimit: 15 },
-            { text: t.resultOfferWav, moment: "export", reason: "wav_exports_per_month", where: "result", limit: 0, planLimit: 30 },
-            { text: t.resultOfferBatch, moment: "limit", reason: "batch_files", where: "result", limit: 2, planLimit: 6 },
-          ]}
+          bullets={[t.resultOfferSave, t.resultOfferWav, t.resultOfferBatch]}
+          workaround={t.resultOfferFree}
         />
       ) : null}
       {/* The WAV press is the export moment for a free visitor: the monthly
           WAV allowance (Maker 30) is what stops the download, so the prompt
           answers it here, at the control the visitor just used. */}
       {exportGate && !isPaid && phase === "ready" && result ? (
-        <UpgradeCard
-          title={t.exportGateTitle}
-          cta={t.exportGateCta}
-          ctaHref="/api/pay/checkout?plan=maker"
-          ctaVariant="export-gate"
-          plansLabel={t.resultOfferPlans}
+        <OfferCard
           moment="export"
-          points={[
-            { text: t.exportGatePoint, moment: "export", reason: "wav_exports_per_month", where: "result", limit: 0, planLimit: 30 },
-          ]}
+          offer={{ id: "maker", tierId: "maker", button: t.exportGateCta, terms: null, href: "/api/pay/checkout?plan=maker" }}
+          title={t.exportGateTitle}
+          bullets={[t.resultOfferWav, t.resultOfferSave, t.resultOfferBatch]}
         />
       ) : null}
     </section>
@@ -977,11 +989,7 @@ function Well({
   return (
     <div
       className={dragging ? "drop is-drag" : missing ? "drop missing" : "drop"}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); inputRef.current?.click(); } }}
       onClick={() => inputRef.current?.click()}
-      aria-invalid={missing ? "true" : undefined}
       onDragOver={(event) => { event.preventDefault(); onDrag(true); }}
       onDragLeave={() => onDrag(false)}
       onDrop={onDrop}
@@ -992,6 +1000,7 @@ function Well({
         ref={inputRef}
         id={inputId}
         aria-label={title}
+        aria-invalid={missing ? "true" : undefined}
         className="file-input"
         type="file"
         accept="audio/mpeg,audio/wav,audio/wave,.mp3,.wav"

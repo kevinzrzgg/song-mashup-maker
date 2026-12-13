@@ -5,10 +5,12 @@ import { SiteFooter, SiteHeader, SkipLink } from "../site/SiteChrome";
 import { PreviewMix } from "./PreviewMix";
 import { RichText } from "./rich-text";
 
-const TITLE_LINK = /^\[([^\]]+)\]\(([^)]+)\)$/;
-
+/** The home: the tool is the first screen — only the h1 sits above it, the
+ *  intro line sits right under it, then the content's sections in order, the
+ *  FAQ, and one quiet action back to the tool. No folds: every section is open. */
 export function HomePage({ route, content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
+  const handBack = content.ctas?.[0];
   return (
     <>
       <SkipLink t={t} />
@@ -21,73 +23,50 @@ export function HomePage({ route, content, config }: NativeRouteProps) {
           </div>
         </section>
         <RichText className="lede" text={content.heroText} />
-        <p className="fresh"><time dateTime="2026-11-28">Updated 28 November 2026</time></p>
         <div className="below">
-          {(content.sections ?? []).filter((section) => section.id !== "hand-back" && section.id !== "tool").map((section) => {
-            const depth = section.id !== "worked-pair" && section.id !== "learn-more";
-            const body = (
-              <>
-                {section.body ? <RichText text={section.body} className="prose" /> : null}
-                {section.steps ? (
-                  <ol className="steps">
-                    {section.steps.map((step) => (
-                      <li key={step.title}>
-                        <h3>{step.title}</h3>
-                        <RichText text={step.body} />
-                      </li>
-                    ))}
-                  </ol>
-                ) : null}
-                {section.items ? (
-                  <div className="item-grid">
-                    {section.items.map((item) => (
-                      <article key={item.title}>
-                        <h3>{item.title}</h3>
-                        <RichText text={item.body} />
-                      </article>
-                    ))}
-                  </div>
-                ) : null}
-                {section.image ? (
-                  <figure>
-                    <img src={section.image.src} alt={section.image.alt} />
-                    {section.image.caption ? <figcaption>{section.image.caption}</figcaption> : null}
-                  </figure>
-                ) : null}
-              </>
-            );
-            return (
-              <section key={section.id} id={section.id} className="block">
-                {depth ? (
-                  <details className="home-fold">
-                    <summary><h2>{(() => { const m = section.title.match(TITLE_LINK); return m ? <a href={m[2]}>{m[1]}</a> : section.title; })()}</h2></summary>
-                    {body}
-                  </details>
-                ) : (
-                  <>
-                    <h2>{section.title}</h2>
-                    {body}
-                  </>
-                )}
-              </section>
-            );
-          })}
+          {(content.sections ?? []).filter((section) => section.id !== "tool").map((section) => (
+            <section key={section.id} id={section.id} className="block">
+              <h2>{section.title}</h2>
+              {section.body ? <RichText text={section.body} className="prose" /> : null}
+              {section.steps ? (
+                <ol className="steps">
+                  {section.steps.map((step) => (
+                    <li key={step.title}>
+                      <h3>{step.title}</h3>
+                      <RichText text={step.body} />
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+              {section.items ? (
+                <div className="item-grid">
+                  {section.items.map((item) => (
+                    <article key={item.title}>
+                      <h3>{item.title}</h3>
+                      <RichText text={item.body} />
+                    </article>
+                  ))}
+                </div>
+              ) : null}
+              {section.image ? (
+                <figure>
+                  <img src={section.image.src} alt={section.image.alt} />
+                  {section.image.caption ? <figcaption>{section.image.caption}</figcaption> : null}
+                </figure>
+              ) : null}
+            </section>
+          ))}
           {content.faq && content.faq.length > 0 ? (
             <section className="block" id="faq">
-              <h2>Questions</h2>
+              <h2>{content.faqTitle ?? "Questions"}</h2>
               <Faq items={content.faq.map((item): FaqEntry => ({ question: item.question, answer: item.answer }))} />
             </section>
           ) : null}
-          {(() => {
-            const handBack = (content.sections ?? []).find((section) => section.id === "hand-back");
-            if (!handBack) return null;
-            return (
-              <section className="block" id={handBack.id}>
-                <h2>{handBack.title}</h2>
-                <RichText className="prose hand-back" text={handBack.body} />
-              </section>
-            );
-          })()}
+          {handBack ? (
+            <p className="hand-back">
+              <a href="#tool">{handBack.label}</a>
+            </p>
+          ) : null}
         </div>
       </main>
       <SiteFooter config={config} />

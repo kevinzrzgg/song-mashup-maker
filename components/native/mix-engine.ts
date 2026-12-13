@@ -357,6 +357,42 @@ function keyProfile(buffer: AudioBuffer): Float64Array | null {
   return profile;
 }
 
+export type TrackRead = { bpm: number | null; key: string | null };
+
+const CAMELOT_MAJOR = [8, 3, 10, 5, 12, 7, 2, 9, 4, 11, 6, 1]; // C major = 8B
+const CAMELOT_MINOR = [5, 12, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10]; // A minor = 8A
+
+/** Camelot code of a chroma profile: the tonic whose triad carries the most energy. */
+function camelotKey(profile: Float64Array): string {
+  let best = -1;
+  let tonic = 0;
+  let minor = false;
+  for (let root = 0; root < 12; root += 1) {
+    const energy = profile[root] + profile[(root + 4) % 12] + profile[(root + 7) % 12];
+    if (energy > best) { best = energy; tonic = root; minor = false; }
+  }
+  for (let root = 0; root < 12; root += 1) {
+    const energy = profile[root] + profile[(root + 3) % 12] + profile[(root + 7) % 12];
+    if (energy > best) { best = energy; tonic = root; minor = true; }
+  }
+  return `${minor ? CAMELOT_MINOR[tonic] : CAMELOT_MAJOR[tonic]}${minor ? "A" : "B"}`;
+}
+
+/** Tempo and key read from one decoded song; shown beside each loaded track. */
+export function analyzeTrack(buffer: AudioBuffer): TrackRead {
+  const beat = beatProfile(buffer);
+  let bpm: number | null = null;
+  if (beat?.bpm) {
+    // The tracker folds tempo into 60–120; a read unfolds into the usual 70–180 band.
+    bpm = beat.bpm;
+    while (bpm < 70) bpm *= 2;
+    while (bpm >= 180) bpm /= 2;
+    bpm = Math.round(bpm);
+  }
+  const profile = keyProfile(buffer);
+  return { bpm, key: profile ? camelotKey(profile) : null };
+}
+
 export function analyzePair(a: DecodedSong, b: DecodedSong): PairCheck {
   const beatA = beatProfile(a.buffer);
   const beatB = beatProfile(b.buffer);
