@@ -2,44 +2,63 @@
  * Song Mashup Maker API.
  * Listen stays in the browser. These routes save settings, count exports,
  * and release saving and WAV export only to a caller whose paid plan the
- * server has on record (Stripe checkout, webhook and billing portal).
+ * server has on record (Waffo Pancake checkout, webhook and billing portal).
  */
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EVENT_NAME = /^[a-z][a-z0-9_]{0,63}$/;
 const SESSION_DAYS = 30;
 const OWNER_CONTACT_MAILBOX = "kevinzrzgg@gmail.com";
+import { createHash, createPrivateKey, createSign } from "node:crypto";
+import { WaffoPancake, WebhookEventType, verifyWebhook } from "@waffo/pancake-ts";
+
+// The contract's tiers: the free tier mixes and downloads for free in the
+// browser; every paid tier buys the metered cloud-separation lane (vocal and
+// accompaniment stems separated on the server). Prices and allowances are the
+// pricing contract's own numbers; /api/pay/plan reads them, so the page and
+// the checkout always state the same thing.
 const PLANS = {
   free: {
     id: "free",
     name: "Free",
     amount_usd: 0,
     interval: null,
-    saves_limit: 0,
-    exports_limit: 0,
-    batch_files: 2,
-    features: ["Hear the overlay in the browser", "No account required"],
+    cloud_separations_monthly: 0,
+    max_upload_mb: 50,
+    features: [
+      "Hear the overlay in the browser",
+      "Download the mix free as WAV or MP3, no watermark",
+      "No account required",
+    ],
   },
-  maker: {
-    id: "maker",
-    name: "Maker",
+  pro: {
+    id: "pro",
+    name: "Pro",
     amount_usd: 9,
     interval: "month",
     yearly_amount_usd: 90,
-    saves_limit: 15,
-    exports_limit: 30,
-    batch_files: 6,
-    features: ["15 saved mixes a month", "30 WAV exports a month", "6 files in a batch"],
+    cloud_separations_monthly: 50,
+    max_upload_mb: 100,
+    priority_queue: false,
+    features: [
+      "50 cloud separations a month",
+      "Files up to 100 MB each",
+      "Skip the wait — separation runs on the server",
+    ],
   },
-  "maker-annual": {
-    id: "maker-annual",
-    name: "Maker",
+  "pro-annual": {
+    id: "pro-annual",
+    name: "Pro",
     amount_usd: 90,
     interval: "year",
-    saves_limit: 15,
-    exports_limit: 30,
-    batch_files: 6,
-    features: ["15 saved mixes a month", "30 WAV exports a month", "6 files in a batch"],
+    cloud_separations_monthly: 50,
+    max_upload_mb: 100,
+    priority_queue: false,
+    features: [
+      "50 cloud separations a month",
+      "Files up to 100 MB each",
+      "Billed $90 yearly (about $7.50 a month)",
+    ],
   },
   studio: {
     id: "studio",
@@ -47,52 +66,136 @@ const PLANS = {
     amount_usd: 19,
     interval: "month",
     yearly_amount_usd: 190,
-    saves_limit: 60,
-    exports_limit: 120,
-    batch_files: 20,
-    features: ["60 saved mixes a month", "120 WAV exports a month", "20 files in a batch"],
+    cloud_separations_monthly: 200,
+    max_upload_mb: 500,
+    priority_queue: true,
+    features: [
+      "200 cloud separations a month",
+      "Files up to 500 MB each",
+      "Priority queue on the server",
+    ],
   },
   "studio-annual": {
     id: "studio-annual",
     name: "Studio",
     amount_usd: 190,
     interval: "year",
-    saves_limit: 60,
-    exports_limit: 120,
-    batch_files: 20,
-    features: ["60 saved mixes a month", "120 WAV exports a month", "20 files in a batch"],
+    cloud_separations_monthly: 200,
+    max_upload_mb: 500,
+    priority_queue: true,
+    features: [
+      "200 cloud separations a month",
+      "Files up to 500 MB each",
+      "Billed $190 yearly (about $15.83 a month)",
+    ],
+  },
+  "pack-s": {
+    id: "pack-s",
+    name: "10 Cloud Separations",
+    amount_usd: 9,
+    interval: null,
+    pack: true,
+    cloud_separations_total: 10,
+    max_upload_mb: 100,
+    features: ["10 cloud separations", "Never expire"],
+  },
+  "pack-l": {
+    id: "pack-l",
+    name: "50 Cloud Separations",
+    amount_usd: 39,
+    interval: null,
+    pack: true,
+    cloud_separations_total: 50,
+    max_upload_mb: 100,
+    features: ["50 cloud separations", "Never expire"],
   },
 };
 
-// The tier a yearly price renews (same allowances as its monthly tier).
-const TIER_OF_PRICE_VAR = {
-  STRIPE_PRICE_MAKER: "maker",
-  STRIPE_PRICE_MAKER_ANNUAL: "maker-annual",
-  STRIPE_PRICE_STUDIO: "studio",
-  STRIPE_PRICE_STUDIO_ANNUAL: "studio-annual",
+// Waffo is the site's one payment channel. The merchant id is shared by both
+// environments; the private key differs: PAYMENT_PRIVATE_KEY on production,
+// PAYMENT_TEST_PRIVATE_KEY on the preview. Product ids arrive as WAFFO_PRODUCT_*
+// vars once the store command has created the site's products in its own store;
+// a missing piece is the honest not-connected state: the payment routes answer
+// payment_not_connected and the pages say checkout is not connected yet.
+const WAFFO_PRODUCT_VAR = {
+  pro: "WAFFO_PRODUCT_PRO",
+  "pro-annual": "WAFFO_PRODUCT_PRO_ANNUAL",
+  studio: "WAFFO_PRODUCT_STUDIO",
+  "studio-annual": "WAFFO_PRODUCT_STUDIO_ANNUAL",
+  "pack-s": "WAFFO_PRODUCT_PACK_S",
+  "pack-l": "WAFFO_PRODUCT_PACK_L",
 };
-const PRICE_VAR_OF_TIER = Object.fromEntries(Object.entries(TIER_OF_PRICE_VAR).map(([k, v]) => [v, k]));
 const PLAIN_TAG = /^[a-z0-9][a-z0-9_.-]{0,39}$/;
 const MOMENTS = new Set(["wait", "limit", "result", "export", "return", "page"]);
 
-function stripeKey(env) {
-  // The owner's keys are bound as PAYMENT_* (live) and PAYMENT_TEST_* (preview).
-  // STRIPE_* is the older name, kept so a Worker that still has it keeps working.
-  const live = env.STRIPE_SECRET_KEY || env.PAYMENT_SECRET_KEY || "";
-  const test = env.STRIPE_TEST_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
-  return String(env.SHIPSITE_ENVIRONMENT === "production" ? live : test).trim();
+function waffoEnv(env) {
+  const production = env.SHIPSITE_ENVIRONMENT === "production";
+  const merchant = String(
+    production ? env.PAYMENT_MERCHANT_ID : env.PAYMENT_TEST_MERCHANT_ID || env.PAYMENT_MERCHANT_ID || ""
+  ).trim();
+  const key = String(production ? env.PAYMENT_PRIVATE_KEY : env.PAYMENT_TEST_PRIVATE_KEY || "").trim();
+  const storeId = String(env.WAFFO_STORE_ID || "").trim();
+  return { production, merchant, key, storeId, mode: production ? "live" : "test" };
 }
 
-async function stripe(env, method, path, form) {
-  const key = stripeKey(env);
-  if (!key) return null;
-  const response = await fetch(`https://api.stripe.com/v1${path}`, {
-    method,
-    headers: { authorization: `Bearer ${key}`, "content-type": "application/x-www-form-urlencoded" },
-    body: form ? new URLSearchParams(form).toString() : undefined,
-  });
+function waffoProductId(env, tier) {
+  const name = WAFFO_PRODUCT_VAR[tier];
+  return name ? String(env[name] || "").trim() : "";
+}
+
+function waffoConnected(env, tier) {
+  const w = waffoEnv(env);
+  return Boolean(w.merchant && w.key && w.storeId && (!tier || waffoProductId(env, tier)));
+}
+
+let waffoSdkPromise = null;
+async function waffoClient(env) {
+  const w = waffoEnv(env);
+  if (!w.merchant || !w.key) return null;
+  if (!waffoSdkPromise) waffoSdkPromise = import("@waffo/pancake-ts");
+  const sdk = await waffoSdkPromise;
+  const WaffoPancake = sdk.WaffoPancake || sdk.default?.WaffoPancake;
+  if (!WaffoPancake) return null;
+  return new WaffoPancake({ merchantId: w.merchant, privateKey: w.key });
+}
+
+/** One signed call to a Waffo action endpoint; the same signing the store command uses. */
+async function waffoAction(env, path, payload, idempotencyKey) {
+  const w = waffoEnv(env);
+  if (!w.merchant || !w.key) return null;
+  const body = JSON.stringify(payload || {});
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+  const digest = createHash("sha256").update(body).digest("base64");
+  const signer = createSign("RSA-SHA256");
+  signer.update(`POST\n${path}\n${timestamp}\n${digest}`);
+  const signature = signer.sign(createPrivateKey(w.key), "base64");
+  const headers = {
+    "content-type": "application/json",
+    "x-merchant-id": w.merchant,
+    "x-timestamp": timestamp,
+    "x-signature": signature,
+  };
+  if (idempotencyKey) headers["x-idempotency-key"] = idempotencyKey;
+  const response = await fetch(`https://api.waffo.ai${path}`, { method: "POST", headers, body });
   const data = await response.json().catch(() => ({}));
-  return response.ok ? data : { error: data?.error || { message: `stripe_${response.status}` } };
+  return response.ok ? data : { error: data?.error || data?.errors?.[0] || { message: `waffo_${response.status}` } };
+}
+
+/** A buyer counts as first-time when no paid order or active subscription is theirs. */
+async function firstTimeBuyer(env, identity) {
+  if (!env.DB || !identity) return true;
+  try {
+    const order = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM orders_plans WHERE user_id = ? AND status IN ('paid','active','refunded')"
+    ).bind(identity).first();
+    if (Number(order?.n || 0) > 0) return false;
+    const legacy = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM subscriptions WHERE user_id = ? AND status = 'active'"
+    ).bind(identity).first();
+    return Number(legacy?.n || 0) === 0;
+  } catch {
+    return true;
+  }
 }
 
 function isBrowserNavigation(request) {
@@ -157,6 +260,17 @@ async function sessionProfileColumns(env) {
   }
 }
 
+function decodeJwtPayload(jwt) {
+  try {
+    const part = String(jwt || "").split(".")[1];
+    if (!part) return null;
+    const json = atob(part.replace(/-/g, "+").replace(/_/g, "/"));
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(json, (c) => c.charCodeAt(0))));
+  } catch {
+    return null;
+  }
+}
+
 function profileFromGoogle(info) {
   const name = String(info?.name || "").trim().slice(0, 120);
   const picture = String(info?.picture || "").trim().slice(0, 500);
@@ -184,8 +298,8 @@ async function insertSession(env, hash, sub, email, expires, profile) {
 }
 
 const RECOVERY_PLANS = {
-  maker: { label: "Get Maker — first month $1", href: "/api/pay/checkout?plan=maker" },
-  "maker-annual": { label: "Get Maker — $90/year", href: "/api/pay/checkout?plan=maker-annual" },
+  pro: { label: "Get Pro — first month $1", href: "/api/pay/checkout?plan=pro" },
+  "pro-annual": { label: "Get Pro — $90/year", href: "/api/pay/checkout?plan=pro-annual" },
   studio: { label: "Get Studio — $19/month", href: "/api/pay/checkout?plan=studio" },
   "studio-annual": { label: "Get Studio — $190/year", href: "/api/pay/checkout?plan=studio-annual" },
 };
@@ -353,17 +467,52 @@ function originOf(request, env) {
   return new URL(request.url).origin;
 }
 
-async function verifyStripeSignature(request, env, rawBody) {
-  const secret = env.STRIPE_WEBHOOK_SECRET;
-  const header = request.headers.get("stripe-signature") || "";
-  if (!secret || !header) return false;
-  const parts = Object.fromEntries(header.split(",").map((part) => part.split("=").map((s) => s.trim())).filter((p) => p.length === 2));
-  if (!parts.t || !parts.v1) return false;
-  if (Math.abs(Date.now() / 1000 - Number(parts.t)) > 300) return false;
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${parts.t}.${rawBody}`).buffer);
-  const expected = hex(new Uint8Array(digest));
-  return parts.v1.split(" ").some((candidate) => candidate === expected);
+// Waffo Pancake (the payment platform). The environment decides which merchant keys
+// the Worker charges with — the preview's test keys, production's live ones — never
+// which key happens to be bound, so production always charges with the live keys.
+function waffoMode(env) {
+  return env.SHIPSITE_ENVIRONMENT === "production" ? "live" : "test";
+}
+
+function waffoCredentials(env) {
+  const mode = waffoMode(env);
+  const merchantId = (mode === "live" ? env.PAYMENT_MERCHANT_ID : env.PAYMENT_TEST_MERCHANT_ID) || "";
+  const privateKey = (mode === "live" ? env.PAYMENT_PRIVATE_KEY : env.PAYMENT_TEST_PRIVATE_KEY) || "";
+  return { mode, merchantId, privateKey };
+}
+
+function waffo(env) {
+  const creds = waffoCredentials(env);
+  if (!creds.merchantId || !creds.privateKey) return null;
+  return new WaffoPancake({ merchantId: creds.merchantId, privateKey: creds.privateKey });
+}
+
+// Each tier's own product id variable on this site's Waffo store. The values differ by
+// environment ([env.preview.vars] holds the test ids, [env.production.vars] the live
+// ones); production never falls back to a preview id.
+const PRICE_VAR_OF_TIER = {
+  pro: "WAFFO_PRODUCT_PRO",
+  "pro-annual": "WAFFO_PRODUCT_PRO_ANNUAL",
+  studio: "WAFFO_PRODUCT_STUDIO",
+  "studio-annual": "WAFFO_PRODUCT_STUDIO_ANNUAL",
+  "pack-s": "WAFFO_PRODUCT_PACK_S",
+  "pack-l": "WAFFO_PRODUCT_PACK_L",
+};
+
+function envPriceIds(env) {
+  return Object.fromEntries(Object.entries(PRICE_VAR_OF_TIER).map(([tier, variable]) => [tier, env[variable] || ""]));
+}
+
+// The site account behind an order's buyer email: their most recent session row.
+async function userSubForEmail(env, email) {
+  const lower = String(email || "").toLowerCase();
+  if (!lower || !env.DB) return null;
+  try {
+    const hit = await env.DB.prepare("SELECT user_sub FROM shipsite_sessions WHERE lower(user_email) = ? ORDER BY expires_at DESC LIMIT 1").bind(lower).first();
+    return hit?.user_sub || null;
+  } catch {
+    return null;
+  }
 }
 
 async function rateLimit(env, key) {
@@ -446,12 +595,19 @@ async function contactLimit(env, request) {
 
 function planPayload(tier, used, env) {
   const plan = PLANS[tier] || PLANS.free;
-  const spent = used || { saves: 0, exports: 0 };
+  const spent = used || { separations: 0 };
   const limits = limitsOf(plan);
-  const tierPrice = (item) => (item.id.endsWith("-annual") ? `${item.amount_usd} a year` : `${item.amount_usd} a month`);
+  const allowance = plan.pack ? plan.cloud_separations_total || 0 : plan.cloud_separations_monthly || 0;
+  const left = Math.max(0, allowance - (spent.separations || 0));
+  const tierPrice = (item) =>
+    item.id.endsWith("-annual")
+      ? `$${item.amount_usd} a year`
+      : item.pack
+        ? `$${item.amount_usd} one-time`
+        : `$${item.amount_usd} a month`;
   const intro = (item) =>
-    item.id === "maker"
-      ? { first_period_amount_usd: 1, then_amount_usd: item.amount_usd, interval: "month", label: "$1 for the first month, then $9 a month" }
+    item.id === "pro"
+      ? { first_period_amount_usd: 1, then_amount_usd: 9, interval: "month", label: "$1 for the first month, then $9 a month" }
       : null;
   const plans = Object.values(PLANS).map((item) => ({
     id: item.id,
@@ -463,31 +619,26 @@ function planPayload(tier, used, env) {
     price_label: item.amount_usd === 0 ? "Free" : tierPrice(item),
     intro: intro(item),
     ...limitsOf(item),
-    saves_limit: item.saves_limit,
-    exports_limit: item.exports_limit,
-    batch_files: item.batch_files,
     features: item.features,
+    checkout: item.id === "free" ? null : `/api/pay/checkout?plan=${item.id}`,
   }));
   return {
     paid: plan.id !== "free",
     plan: plan.id === "free" ? null : plan.id,
     limits,
     used: spent,
-    saves_limit: plan.saves_limit,
-    saves_used: spent.saves,
-    saves_remaining: Math.max(0, plan.saves_limit - spent.saves),
-    exports_limit: plan.exports_limit,
-    exports_used: spent.exports,
-    exports_remaining: Math.max(0, plan.exports_limit - spent.exports),
-    batch_files: plan.batch_files,
+    cloud_separations_monthly: plan.pack ? 0 : plan.cloud_separations_monthly || 0,
+    cloud_separations_total: plan.pack ? plan.cloud_separations_total : null,
+    cloud_separations_limit: allowance,
+    cloud_separations_used: spent.separations || 0,
+    cloud_separations_remaining: left,
+    remaining: { cloud_separations: left },
     plans,
     current: {
       id: plan.id,
       ...limits,
-      saves_used: spent.saves,
-      saves_remaining: Math.max(0, plan.saves_limit - spent.saves),
-      exports_used: spent.exports,
-      exports_remaining: Math.max(0, plan.exports_limit - spent.exports),
+      used: spent,
+      remaining: { cloud_separations: left },
     },
     offers: [],
   };
@@ -573,7 +724,7 @@ export async function handleApi(request, env) {
       if (candidate.startsWith("/") && !candidate.startsWith("//")) returnTo = candidate.slice(0, 300);
     } catch {}
     const redirect = `${originOf(request, env)}/api/auth/google/callback`;
-    const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+    const tokenRes = await fetch("https://accounts.google.com/o/oauth2/token", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
@@ -586,11 +737,11 @@ export async function handleApi(request, env) {
     });
     if (!tokenRes.ok) return backTo("failed");
     const token = await tokenRes.json();
-    const infoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-      headers: { authorization: `Bearer ${token.access_token}` },
-    });
-    if (!infoRes.ok) return backTo("failed");
-    const info = await infoRes.json();
+    // The id_token comes straight from the token endpoint over TLS to this
+    // authenticated client, so its payload is trusted without a network round
+    // trip to a userinfo host (Google's own guidance for this flow).
+    const info = decodeJwtPayload(token?.id_token);
+    if (!info?.sub) return backTo("failed");
     const sessionToken = randomHex(32);
     const hash = await sha256(sessionToken);
     const expires = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();

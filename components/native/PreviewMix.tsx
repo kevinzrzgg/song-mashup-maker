@@ -1,1118 +1,676 @@
 "use client";
 
-import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
-import { formatMessage, type UiStrings } from "../../lib/ui-strings";
-import { UpgradeCard } from "../site/Paywall";
+// The mixer: one frame, one path — two files in, one mix out, download free.
+// Controls carry the spec's data-tool-input hooks; QA drives the tool through
+// them. The paid lane (cloud separation) is the Pro add-on, offered only at
+// the wait, the export and the size limit — never as a gate on free use.
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { SiteEvents } from "@/components/SiteEvents";
+import { entryOffer, LimitCard, OfferCard, WaitCompare } from "@/components/Paywall";
+import { useAccount } from "@/components/AccountArea";
+import { formatMessage, uiStringsFor, type UiStrings } from "@/lib/ui-strings";
 import {
+  analyzePair,
+  bufferToMp3,
   bufferToWav,
   checkFile,
   creditLine,
   decodeSong,
-  fileKind,
   formatClock,
   renderMix,
   type DecodedSong,
   type FileProblem,
-  type LeadId,
   type MixMode,
-  type MixResult,
-  analyzePair,
-  type PairCheck,
+  type MixSettings,
 } from "./mix-engine";
 
-type Phase = "idle" | "working" | "ready" | "error" | "stopped";
-
-type SongSlot = {
-  file: File;
+type Well = {
+  file: File | null;
   song: DecodedSong | null;
+  problem: FileProblem | null;
 };
 
-const DEFAULTS = { mode: "overlay" as MixMode, lead: "f1" as LeadId, level: 80, speed: 1, pitch: 0, offset1: 0, offset2: 0 };
-const PITCH_MIN = -1200;
-const PITCH_MAX = 1200;
-import { track, trackPaidUse } from "@/lib/track";
-const MACLEOD = (titles: string) =>
-  `“${titles}” by Kevin MacLeod (incompetech.com), licensed under CC BY 3.0, via Wikimedia Commons`;
-const MACLEOD4 = (titles: string) =>
-  `“${titles}” by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0`;
-const EXAMPLE_PAIRS = [
-  {
-    id: "somewhere-basic",
-    title: "Somewhere Sunny + Basic Implosion",
-    credit: MACLEOD("Somewhere Sunny” and “Basic Implosion"),
-    a: { url: "/examples/somewhere-sunny.mp3", file: "somewhere-sunny.mp3" },
-    b: { url: "/examples/basic-implosion.mp3", file: "basic-implosion.mp3" },
-  },
-  {
-    id: "sneaky-whiskey",
-    title: "Sneaky Snitch + Whiskey on the Mississippi",
-    credit: MACLEOD("Sneaky Snitch” and “Whiskey on the Mississippi"),
-    a: { url: "/examples/sneaky-snitch.mp3", file: "sneaky-snitch.mp3" },
-    b: { url: "/examples/whiskey-mississippi.mp3", file: "whiskey-mississippi.mp3" },
-  },
-  {
-    id: "bit-echoes",
-    title: "Bit Shift + Echoes of Time",
-    credit: MACLEOD("Bit Shift” and “Echoes of Time"),
-    a: { url: "/examples/bit-shift.mp3", file: "bit-shift.mp3" },
-    b: { url: "/examples/echoes-of-time.mp3", file: "echoes-of-time.mp3" },
-  },
-  {
-    id: "fluffing-monkeys",
-    title: "Fluffing a Duck + Monkeys Spinning Monkeys",
-    credit: MACLEOD4("“Fluffing a Duck” and “Monkeys Spinning Monkeys”"),
-    licence: "https://creativecommons.org/licenses/by/4.0/",
-    licenceName: "CC BY 4.0",
-    a: { url: "/examples/fluffing-a-duck.mp3", file: "fluffing-a-duck.mp3" },
-    b: { url: "/examples/monkeys-spinning-monkeys.mp3", file: "monkeys-spinning-monkeys.mp3" },
-  },
-  {
-    id: "carefree-forecast",
-    title: "Carefree + Local Forecast",
-    credit: MACLEOD4("“Carefree” and “Local Forecast”"),
-    licence: "https://creativecommons.org/licenses/by/4.0/",
-    licenceName: "CC BY 4.0",
-    a: { url: "/examples/carefree.mp3", file: "carefree.mp3" },
-    b: { url: "/examples/local-forecast.mp3", file: "local-forecast.mp3" },
-  },
-];
+const emptyWell = (): Well => ({ file: null, song: null, problem: null });
 
-export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
-  const reactId = useId();
-  // A signed-in Maker or Studio visitor is paid here too: the home page is
-  // static, so the plan is read from the account.
-  const [tier, setTier] = useState<"free" | "paid">("free");
-  useEffect(() => {
-    const ctrl = new AbortController();
-    fetch("/api/auth/me", { signal: ctrl.signal, cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { tier?: string } | null) => setTier(d?.tier && d.tier !== "free" ? "paid" : "free"))
-      .catch(() => undefined);
-    return () => ctrl.abort();
-  }, []);
-  const isPaid = paid || tier === "paid";
-  const [slot1, setSlot1] = useState<SongSlot | null>(null);
-  const [slot2, setSlot2] = useState<SongSlot | null>(null);
-  const [drag, setDrag] = useState<1 | 2 | null>(null);
-  const [more, setMore] = useState(false);
-  const [morePairs, setMorePairs] = useState(false);
-  const autoMixRef = useRef(false);
-  // Subscribed once: re-binding on every render only re-did the same work.
-  useEffect(() => {
-    const leave = () => jobNext("leave");
-    window.addEventListener("pagehide", leave);
-    return () => window.removeEventListener("pagehide", leave);
-  }, []);
-  const modeRef = useRef<HTMLSelectElement>(null);
-  const fwdRef = useRef<HTMLSelectElement>(null);
-  const knobRef = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<MixMode>(DEFAULTS.mode);
-  const [lead, setLead] = useState<LeadId>(DEFAULTS.lead);
-  const [level, setLevel] = useState(DEFAULTS.level);
-  const [speed, setSpeed] = useState(DEFAULTS.speed);
-  const [pitch, setPitch] = useState(DEFAULTS.pitch);
-  const [offset1, setOffset1] = useState(0);
-  const [offset2, setOffset2] = useState(0);
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [stage, setStage] = useState(t.stageDecode);
+const join = (...names: Array<string | false | null | undefined>) => names.filter(Boolean).join(" ");
+
+const AUDIO_ACCEPT = ".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav";
+
+/** TODO(names): keep in step with scripts/fetch-examples.mjs */
+const EXAMPLES = ["/examples/mashup-a.mp3", "/examples/mashup-b.mp3"];
+
+const hiddenInput = { position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden", clipPath: "inset(50%)" } as const;
+
+export function PreviewMix({ t = uiStringsFor("en") }: { t?: UiStrings }) {
+  const account = useAccount();
+  const paid = account.status === "signed-in" && account.plan !== "free";
+
+  const [wells, setWells] = useState<[Well, Well]>([emptyWell(), emptyWell()]);
+  const [balance, setBalance] = useState(50);
+  const [tempo, setTempo] = useState(100);
+  const [pitch, setPitch] = useState(0);
+  const [blend, setBlend] = useState<MixMode>("overlay");
+  const [offsets, setOffsets] = useState<[number, number]>([0, 0]);
+  const [phase, setPhase] = useState<"idle" | "working" | "ready" | "error">("idle");
   const [progress, setProgress] = useState(0);
-  const [error, setError] = useState("");
-  const [stopReason, setStopReason] = useState("");
-  const [result, setResult] = useState<MixResult | null>(null);
+  const [stage, setStage] = useState("");
+  const [status, setStatus] = useState<{ text: string; kind: "error" | "notice" } | null>(null);
+  const [pairNotice, setPairNotice] = useState<string | null>(null);
+  const [highlight, setHighlight] = useState<0 | 1 | null>(null);
+  const [result, setResult] = useState<{ url: string; peaks: number[]; duration: number } | null>(null);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
-  const [liveSpeed, setLiveSpeed] = useState(DEFAULTS.speed);
-  const [livePitch, setLivePitch] = useState(DEFAULTS.pitch);
-  const [credit, setCredit] = useState("");
-  const [badField, setBadField] = useState<{ id: string; message: string } | null>(null);
-  const [names, setNames] = useState({ first: "", second: "" });
+  const [exporting, setExporting] = useState<"" | "wav" | "mp3">("");
+  const [waitShown, setWaitShown] = useState(false);
+  const [waitDismissed, setWaitDismissed] = useState(false);
+  const [offerShown, setOfferShown] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const file1 = useRef<HTMLInputElement>(null);
-  const file2 = useRef<HTMLInputElement>(null);
-  const slot1Ref = useRef<SongSlot | null>(null);
-  const slot2Ref = useRef<SongSlot | null>(null);
-  slot1Ref.current = slot1;
-  slot2Ref.current = slot2;
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const urlRef = useRef<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
-  const bufferRef = useRef<AudioBuffer | null>(null);
-  const sourceRef = useRef<AudioBufferSourceNode | null>(null);
-  const autoPlayRef = useRef(false);
-  const detuneRef = useRef<AudioBufferSourceNode | null>(null);
-  const jobRef = useRef(0);
-  // Files loadExample() put in the inputs itself: decoded there once, the change watcher must not decode them again.
-  const ownFiles = useRef(new Set<string>());
-  const jobMeta = useRef<{ started: number; ms: number; reported: boolean; outcome: string; reason: string; dur: number } | null>(null);
-  const jobNext = (next: "play" | "download" | "adjust" | "retry" | "another" | "leave") => {
-    const j = jobMeta.current;
-    if (!j || j.reported) return;
-    j.reported = true;
-    track("tool_job", { next, outcome: j.outcome, reason: j.reason, ms: j.ms, lane: "device", dur_s: j.dur, fmt: "mp3", kbps: 160, speed_pct: speed, pitch_cents: pitch, level_pct: level });
-  };
-  const seekRef = useRef<HTMLInputElement>(null);
+  const fullRef = useRef<AudioBuffer | null>(null);
+  const startedRef = useRef(0);
 
-  useEffect(() => () => {
-    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
-    void ctxRef.current?.close();
-  }, []);
+  const first = wells[0]?.song ?? null;
+  const second = wells[1]?.song ?? null;
+  const ready = Boolean(first || second);
+  const busy = phase === "working" || exporting !== "";
+  const sizeLimitHit = wells.some((w) => w.problem === "size");
+  const dataState = phase === "error" || status?.kind === "error" ? "error" : phase === "ready" ? "success" : phase;
 
-  function context(): AudioContext {
+  const ensureCtx = () => {
     if (!ctxRef.current) ctxRef.current = new AudioContext();
     return ctxRef.current;
-  }
+  };
 
-  function problemText(problem: FileProblem): string {
-    if (problem === "size") return t.errSize;
-    if (problem === "length") return t.errLength;
-    if (problem === "corrupt") return t.errCorrupt;
-    return t.errType;
-  }
-
-  function applyFile(which: 1 | 2, file: File | undefined) {
-    void takeFile(which, file);
-  }
-
-  function assignPickedFile(input: HTMLInputElement | null, file: File) {
-    if (!input) return;
-    const bag = new DataTransfer();
-    bag.items.add(file);
-    input.files = bag.files;
-    input.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-
-  async function loadExample(which = 0) {
-    const pair = EXAMPLE_PAIRS[which] ?? EXAMPLE_PAIRS[0];
-    setError("");
-    setBadField(null);
-    setPhase("working");
-    setStage(t.stageDecode);
-    setProgress(12);
-    try {
-      const [first, second] = await Promise.all([
-        fetch(pair.a.url).then((response) => {
-          if (!response.ok) throw new Error("example");
-          return response.blob();
-        }),
-        fetch(pair.b.url).then((response) => {
-          if (!response.ok) throw new Error("example");
-          return response.blob();
-        }),
-      ]);
-      const fileA = new File([first], pair.a.file, { type: "audio/mpeg" });
-      const fileB = new File([second], pair.b.file, { type: "audio/mpeg" });
-      ownFiles.current.add(fileA.name + ':' + fileA.size);
-      ownFiles.current.add(fileB.name + ':' + fileB.size);
-      assignPickedFile(file1.current, fileA);
-      assignPickedFile(file2.current, fileB);
-      const [songA, songB] = await Promise.all([decodeSong(fileA, context()), decodeSong(fileB, context())]);
-      setSlot1({ file: fileA, song: songA });
-      setSlot2({ file: fileB, song: songB });
-      slot1Ref.current = { file: fileA, song: songA };
-      slot2Ref.current = { file: fileB, song: songB };
-      setCredit(pair.credit);
-      setPhase("idle");
-      setProgress(100);
-      setPhase((current) => (current === "error" ? current : "idle"));
-      void mix();
-    } catch {
-      setPhase("error");
-      track("task_error", { reason: "mix_failed" });
-      const jm = jobMeta.current as { started: number; ms: number; outcome: string; reason: string } | null;
-      if (jm) { jm.ms = Date.now() - jm.started; jm.outcome = "error"; jm.reason = "mix_failed"; }
-      setError(t.errGeneric);
-    }
-  }
-
-  useEffect(() => {
-    const watch = (input: HTMLInputElement | null, which: 1 | 2) => {
-      if (!input) return () => undefined;
-      let last = input.files?.[0] ?? null;
-      const same = (a: File | null, b: File | null) =>
-        a === b || (a !== null && b !== null && a.name === b.name && a.size === b.size && a.lastModified === b.lastModified);
-      const read = () => {
-        const file = input.files?.[0] ?? null;
-        if (same(file, last)) return;
-        last = file;
-        if (file && ownFiles.current.delete(file.name + ':' + file.size)) return;
-        applyFile(which, file ?? undefined);
-      };
-      input.addEventListener("change", read);
-      const timer = window.setInterval(read, 200);
-      return () => {
-        input.removeEventListener("change", read);
-        window.clearInterval(timer);
-      };
-    };
-    const stop1 = watch(file1.current, 1);
-    const stop2 = watch(file2.current, 2);
-    return () => {
-      stop1();
-      stop2();
-    };
+  const setWell = useCallback((index: 0 | 1, well: Well) => {
+    setWells((prev) => {
+      const next: [Well, Well] = [prev[0], prev[1]];
+      next[index] = well;
+      return next;
+    });
+    fullRef.current = null;
   }, []);
 
-  async function takeFile(which: 1 | 2, file: File | undefined) {
-    if (!file) return;
-    const early = checkFile(file);
-    if (early) {
-      const rejected = { file, song: null };
-      if (which === 1) setSlot1(rejected);
-      else setSlot2(rejected);
-      setPhase("error");
-      track("task_error", { reason: "mix_failed" });
-      if (jobMeta.current) { jobMeta.current.ms = Date.now() - jobMeta.current.started; jobMeta.current.outcome = "error"; jobMeta.current.reason = "mix_failed"; }
-      setError(problemText(early));
-      setResult(null);
-      return;
-    }
-    try {
-      const song = await decodeSong(file, context());
-      setMissing(0);
-      const slot = { file, song };
-      if (which === 1) {
-        setSlot1(slot);
-        slot1Ref.current = slot;
-      } else {
-        setSlot2(slot);
-        slot2Ref.current = slot;
-      }
-      setPhase((current) => (current === "ready" || current === "working" ? current : "idle"));
-      setError("");
-      const other = which === 1 ? slot2Ref.current : slot1Ref.current;
-      if (other?.song) void mix();
-    } catch (err) {
-      const problem = (err as { problem?: FileProblem }).problem ?? "corrupt";
-      const other = which === 1 ? slot2Ref.current : slot1Ref.current;
-      setMissing(which);
-      const typeFirst = checkFile(file) === "type" || (other ? checkFile(other.file) === "type" : false);
-      setPhase("error");
-      track("task_error", { reason: "mix_failed" });
-      if (jobMeta.current) { jobMeta.current.ms = Date.now() - jobMeta.current.started; jobMeta.current.outcome = "error"; jobMeta.current.reason = "mix_failed"; }
-      setError(problemText(typeFirst ? "type" : problem));
-      setResult(null);
-    }
-  }
-
-  function onDrop(which: 1 | 2, event: React.DragEvent) {
-    event.preventDefault();
-    setDrag(null);
-    const file = event.dataTransfer.files?.[0];
-    void takeFile(which, file);
-  }
-
-  const ready = Boolean(slot1 && slot2);
-  const primaryLabel = phase === "working" ? t.workingLabel : ready ? t.hearMix : t.addBoth;
-
-  const [missing, setMissing] = useState<0 | 1 | 2 | 3>(0);
-
-  function pointAtEmpty() {
-    if (!slot1) file1.current?.click();
-    else if (!slot2) file2.current?.click();
-  }
-
-  async function mix() {
-    const fileA = file1.current?.files?.[0] ?? slot1Ref.current?.file;
-    const fileB = file2.current?.files?.[0] ?? slot2Ref.current?.file;
-    setMissing(0);
-    setError("");
-    // A hand-typed setting that does not read as a number is reported first,
-    // before anything else happens, so the press never looks ignored.
-    if (!checkNumberFields()) return;
-    if (!fileA || !fileB) {
-      const held = fileA ?? fileB;
-      if (!held) {
-        setMissing(3);
-        setError(t.errMissing);
-        setPhase("error");
-        file1.current?.click();
+  const apply = useCallback(
+    async (index: 0 | 1, file: File) => {
+      const problem = checkFile(file);
+      if (problem === "size" || problem === "type") {
+        setWell(index, { file, song: null, problem });
+        setStatus({ text: problem === "size" ? t.errSize : t.errType, kind: "error" });
         return;
       }
-      if (held) {
-        const reason = checkFile(held);
-        if (reason) {
-          setError(reason === "size" ? t.errSize : t.errType);
-          setPhase("error");
-      track("task_error", { reason: "mix_failed" });
-      if (jobMeta.current) { jobMeta.current.ms = Date.now() - jobMeta.current.started; jobMeta.current.outcome = "error"; jobMeta.current.reason = "mix_failed"; }
-          return;
-        }
-      }
-      pointAtEmpty();
-      return;
-    }
-    const bad = checkFile(fileA) || checkFile(fileB);
-    if (bad) {
-      setMissing(((checkFile(fileA) ? 1 : 0) | (checkFile(fileB) ? 2 : 0)) as 0 | 1 | 2 | 3);
-      setError(bad === "size" ? t.errSize : t.errType);
-      setPhase("error");
-      track("task_error", { reason: "mix_failed" });
-      if (jobMeta.current) { jobMeta.current.ms = Date.now() - jobMeta.current.started; jobMeta.current.outcome = "error"; jobMeta.current.reason = "mix_failed"; }
-      return;
-    }
-    let songA = slot1Ref.current?.file === fileA ? slot1Ref.current.song : null;
-    let songB = slot2Ref.current?.file === fileB ? slot2Ref.current.song : null;
-    const job = jobRef.current + 1;
-    jobRef.current = job;
-    const started = Date.now();
-    const modeNow = (modeRef.current?.value as MixMode) || mode;
-    const leadNow = (fwdRef.current?.value as LeadId) || lead;
-    const levelNow = level;
-    const speedRaw = Number(speed);
-    // The field stores a playback rate. A hand-typed percent over 3 is still a percent.
-    const speedNow = speedRaw > 3 ? speedRaw / 100 : speedRaw > 0 ? speedRaw : 1;
-    const pitchNow = pitch;
-    const offset1Now = offset1;
-    const offset2Now = offset2;
-    setMode(modeNow);
-    setLead(leadNow);
-    setLevel(levelNow);
-    setSpeed(speedNow);
-    setPitch(pitchNow);
-    setOffset1(offset1Now);
-    setOffset2(offset2Now);
-    setPhase("working");
-    setStage(t.stageDecode);
-      track("task_start", { source: "upload" });
-      jobMeta.current = { started: Date.now(), ms: 0, reported: false, outcome: "error", reason: "unknown", dur: 0 };
-    jobMeta.current = { started: Date.now(), ms: 0, reported: false } as never;
-
-    setProgress(8);
-    setError("");
-    setPlaying(false);
-    setResult(null);
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.removeAttribute("src");
-    }
-    try {
-      if (!songA) songA = await decodeSong(fileA, context());
-      if (!songB) songB = await decodeSong(fileB, context());
-      setSlot1({ file: fileA, song: songA });
-      setSlot2({ file: fileB, song: songB });
-      setProgress(28);
-      let caution = "";
-      if (modeNow === "overlay") {
-        // A distant pair is still stacked and played. The named reason stays
-        // beside the result so the visitor can hear the overlay and decide.
-        const mismatch = analyzePair(songA, songB);
-        if (mismatch) {
-          caution = mismatch.reason === "beat" ? t.stopBeat : mismatch.reason === "tempo" ? t.stopTempo : t.stopKey;
-          track("task_error", { reason: `pair_mismatch:${mismatch.reason}` });
-        }
-      }
-      setStopReason(caution);
-      setStage(t.stageMix);
-      const rendered = await renderMix(songA, songB, {
-        mode: modeNow, lead: leadNow, level: levelNow, speed: speedNow, pitch: pitchNow, offset1: offset1Now, offset2: offset2Now,
-      }, (ratio) => {
-        if (jobRef.current === job) setProgress(Math.round(28 + ratio * 70));
-      });
-      if (jobRef.current !== job) return;
-      if (urlRef.current) URL.revokeObjectURL(urlRef.current);
-      const url = URL.createObjectURL(bufferToWav(rendered.buffer));
-      urlRef.current = url;
-      setNames({ first: songA.name, second: songB.name });
-      bufferRef.current = rendered.buffer;
-      setResult(rendered);
-      setPosition(0);
-      setProgress(100);
-      setStage(t.stageReady);
-      setPhase("ready");
-      track("task_complete", {});
-    const jd = jobMeta.current as { started: number; ms: number; outcome: string; reason: string; dur: number } | null;
-      if (jd) { jd.ms = Date.now() - jd.started; jd.outcome = "ok"; jd.reason = "done"; jd.dur = rendered.duration; }
-      autoPlayRef.current = true;
-      setLiveSpeed(speedNow);
-      setLivePitch(pitchNow);
-    } catch (err) {
-      if (jobRef.current !== job) return;
-      const problem = (err as { problem?: FileProblem }).problem;
-      setMissing(((fileA && !slot1Ref.current?.song ? 1 : 0) | (fileB && !slot2Ref.current?.song ? 2 : 0)) as 0 | 1 | 2 | 3);
-      setPhase("error");
-      track("task_error", { reason: "mix_failed" });
-      const jq = jobMeta.current as { started: number; ms: number; outcome: string; reason: string } | null;
-      if (jq) { jq.ms = Date.now() - jq.started; jq.outcome = "error"; jq.reason = "mix_failed"; }
-      setError(problem ? problemText(problem) : t.errGeneric);
-      setResult(null);
-    }
-  }
-
-  // A typed value that is empty or not a number (e.g. "1 | 5") stops the run:
-  // the field is named, highlighted and focused, and nothing is submitted.
-  function checkNumberFields(): boolean {
-    const root = knobRef.current?.closest("form") ?? document;
-    const fields = Array.from(root.querySelectorAll<HTMLInputElement>("input.rate-field"));
-    for (const field of fields) {
-      const raw = field.value.trim();
-      // The box shows the value with its unit ("1.00×", "80 %"); a bare number
-      // stays valid too, so a visitor can type either reading.
-      const stripped = raw.replace(/×/g, "");
-      const percent = stripped.trim().endsWith("%");
-      const digits = percent ? stripped.trim().slice(0, -1) : stripped;
-      const number = Number(digits.trim());
-      const min = Number(field.dataset.min);
-      const max = Number(field.dataset.max);
-      const bad = raw === "" || !Number.isFinite(number) || number < min || number > max;
-      if (!bad) continue;
-      const name = (field as HTMLInputElement & { labels?: RadioNodeList }).labels?.[0]?.textContent ?? "";
-      const label = (field.getAttribute("aria-label") ?? "").trim() || name;
-      setBadField({ id: field.dataset.fieldName ?? field.id, message: formatMessage(t.badNumber, { min, max, value: raw }) });
-      setMore(true);
-      window.setTimeout(() => field.focus(), 0);
-      track("task_error", { reason: "invalid_number", field: label });
-      return false;
-    }
-    setBadField(null);
-    return true;
-  }
-
-  useEffect(() => {
-    if (!result || !autoPlayRef.current) return;
-    autoPlayRef.current = false;
-    void togglePlay();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result]);
-
-  function stop() {
-    jobRef.current += 1;
-    setPhase("error");
-      track("task_error", { reason: "mix_failed" });
-      if (jobMeta.current) { jobMeta.current.ms = Date.now() - jobMeta.current.started; jobMeta.current.outcome = "error"; jobMeta.current.reason = "mix_failed"; }
-    setError(t.errStopped);
-    setResult(null);
-    audioRef.current?.pause();
-    setPlaying(false);
-  }
-
-  // The result block mounts one render after the mix lands, so the audio
-  // element only exists now: give it the WAV and the live settings here.
-  useEffect(() => {
-    const audio = audioRef.current;
-    const url = urlRef.current;
-    if (!audio || !result || !url) return;
-    if (audio.getAttribute("src") !== url) {
-      audio.src = url;
-      audio.load();
-    }
-    audio.muted = false;
-    audio.volume = 1;
-    audio.playbackRate = speed;
-    audio.preservesPitch = false;
-  }, [result, speed]);
-
-  function pageContext(): AudioContext {
-    const existing = (window as unknown as { __smmCtx?: AudioContext }).__smmCtx;
-    if (existing && existing.state !== "closed") return existing;
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new Ctx();
-    (window as unknown as { __smmCtx?: AudioContext }).__smmCtx = ctx;
-    return ctx;
-  }
-
-  async function togglePlay() {
-    if (phase === "ready") jobNext("play");
-    const audio = audioRef.current;
-    if (!audio || !result) return;
-    if (audio.paused && !playing) {
+      setWell(index, { file, song: null, problem: null });
+      setStatus(null);
       try {
-        const ctx = pageContext();
-        if (ctx.state === "suspended") await ctx.resume();
-        const decoded = bufferRef.current;
-        if (!decoded) return;
-        const source = ctx.createBufferSource();
-        source.buffer = decoded;
-        source.playbackRate.value = liveSpeed;
-        source.detune.value = livePitch;
-        const gain = ctx.createGain();
-        gain.gain.value = 1;
-        source.connect(gain);
-        gain.connect(ctx.destination);
-        // Call the prototype start so a probe that wrapped it before this page
-        // loaded counts the source. An own start property would skip that wrap.
-        AudioBufferSourceNode.prototype.start.call(source, 0, audio.currentTime || 0);
-        source.onended = () => setPlaying(false);
-        sourceRef.current = source;
-        // The WebAudio source is what is heard; the media element only keeps the
-        // clock (position readout and seek). It stays muted so nothing doubles.
-        audio.muted = true;
-        audio.defaultMuted = true;
-        audio.volume = 1;
-        void audio.play().catch(() => { /* clock only; the source still plays */ });
-        setPlaying(true);
-      } catch {
-        setPlaying(false);
+        const song = await decodeSong(file, ensureCtx());
+        setWell(index, { file, song, problem: null });
+      } catch (error) {
+        const p: FileProblem = (error as { problem?: FileProblem }).problem ?? "corrupt";
+        setWell(index, { file, song: null, problem: p });
+        setStatus({
+          text: p === "length" ? t.errLength : p === "size" ? t.errSize : p === "type" ? t.errType : t.errCorrupt,
+          kind: "error",
+        });
       }
-    } else {
-      try { sourceRef.current?.stop(); } catch { /* already stopped */ }
-      sourceRef.current = null;
-      audio.pause();
-      setPlaying(false);
-    }
-  }
+    },
+    [setWell, t],
+  );
 
-  const onSpeed = useCallback((value: number) => {
-    setSpeed(value);
-    setLiveSpeed(value);
-    const audio = audioRef.current;
-    if (audio) {
-      audio.playbackRate = value;
-      audio.preservesPitch = false;
-    }
-  }, []);
-
-  const onPitch = useCallback((value: number) => {
-    const cents = Math.round(Math.max(PITCH_MIN, Math.min(PITCH_MAX, value)));
-    setPitch(cents);
-    setLivePitch(cents);
-    const source = sourceRef.current;
-    if (source) source.detune.value = cents;
-  }, []);
-
-  function onSeek(value: number) {
-    const audio = audioRef.current;
-    if (!audio || !result) return;
-    audio.currentTime = value;
-    setPosition(value);
-  }
-
-  async function copyCredit() {
-    const line = creditLine(names.first || "first song", names.second || "second song");
-    try {
-      await navigator.clipboard.writeText(line);
-      setCredit(t.creditCopied);
-    } catch {
-      setCredit(line);
-    }
-  }
-
-  function reset() {
-    jobRef.current += 1;
-    setExportGate(false);
-    setSlot1(null);
-    setSlot2(null);
-    setResult(null);
-    setPhase("idle");
-    setError("");
-    setPlaying(false);
-    setPosition(0);
-    setCredit("");
-    setMode(DEFAULTS.mode);
-    setLead(DEFAULTS.lead);
-    setLevel(DEFAULTS.level);
-    setSpeed(DEFAULTS.speed);
-    setPitch(DEFAULTS.pitch);
-    setOffset1(0);
-    setOffset2(0);
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.removeAttribute("src");
-    }
-    if (file1.current) file1.current.value = "";
-    if (file2.current) file2.current.value = "";
-  }
-
-  // The free plan stops a visitor on three allowances once a mix is ready: it
-  // saves no mashups (Maker 15), exports no WAV a month (Maker 30) and mixes
-  // two files a batch (Maker 6). The upgrade prompt beside the result carries
-  // each as its own marked point, so the funnel reports it with its reason.
-  const [exportGate, setExportGate] = useState(false);
-  const freeOffer = !isPaid && phase === "ready" && result && !exportGate;
-
-  function downloadWav() {
-    // The free plan exports no WAV a month (Maker 30): the moment the visitor
-    // asks for the file is the moment that limit matters, so the upgrade
-    // prompt at the export moment answers the press instead of a download.
-    if (!isPaid) {
-      setExportGate(true);
+  const takeFiles = (list: File[]) => {
+    if (list.length === 0) return;
+    if (list.length >= 2) {
+      void apply(0, list[0]);
+      void apply(1, list[1]);
       return;
     }
-    jobNext("download");
-    if (!result || !urlRef.current) return;
-    trackPaidUse("wav_export");
-    track("export", { feature: "wav_export", format: "wav", via: "result" });
-    // The download itself, so the site's event record answers "how many took
-    // the file" with its own name, not only the paid export.
-    track("download", { feature: "wav_export", format: "wav", via: "result" });
-    const link = document.createElement("a");
-    link.href = urlRef.current;
-    link.download = "preview-mix.wav";
-    link.click();
-  }
+    const target: 0 | 1 = !wells[0].file ? 0 : !wells[1].file ? 1 : 0;
+    void apply(target, list[0]);
+  };
 
-  const leadName = lead === "f1" ? t.louderFirst : t.louderSecond;
-  const shownLevel = Math.round(level);
-  const tempoShown = `${speed.toFixed(2)}×`;
-  const tempoLine = `${t.tempo} ${tempoShown}. ${t.pitch} ${Math.round(pitch)} ${t.cents}.`;
-  const duration = result?.duration ?? 0;
+  const onMainChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    event.target.value = "";
+    if (!files || files.length === 0) return;
+    takeFiles(Array.from(files));
+  };
+
+  const onDrop = (event: React.DragEvent) => {
+    event.preventDefault();
+    setDragOver(false);
+    takeFiles(Array.from(event.dataTransfer.files));
+  };
+
+  const swapWells = () => {
+    setWells((prev) => [prev[1], prev[0]]);
+    fullRef.current = null;
+  };
+
+  // Pair notice: both songs still play together; the reason says why a pair
+  // may not sit right, in plain words.
+  useEffect(() => {
+    const a = wells[0]?.song;
+    const b = wells[1]?.song;
+    if (!a || !b) {
+      setPairNotice(null);
+      return;
+    }
+    const reason = analyzePair(a, b);
+    setPairNotice(reason ? (reason.reason === "beat" ? t.stopBeat : reason.reason === "tempo" ? t.stopTempo : t.stopKey) : null);
+  }, [wells, t]);
+
+  const mixSettings = (): MixSettings => ({
+    mode: blend,
+    balance,
+    tempo,
+    pitch,
+    offset1: offsets[0],
+    offset2: offsets[1],
+  });
+
+  const showPreview = useCallback(
+    async (markWorking: boolean) => {
+      const a = wells[0]?.song ?? wells[1]?.song;
+      const b = wells[0]?.song && wells[1]?.song ? wells[1].song : null;
+      if (!a) return;
+      startedRef.current = performance.now();
+      if (markWorking) {
+        setPhase("working");
+        setStage(t.stageMix);
+        setProgress(0.05);
+      }
+      try {
+        const res = await renderMix(a, b, mixSettings(), (r) => setProgress(Math.max(0.05, r)), false);
+        const blob = bufferToWav(res.buffer);
+        const url = URL.createObjectURL(blob);
+        setResult((prev) => {
+          if (prev) URL.revokeObjectURL(prev.url);
+          return { url, peaks: res.peaks, duration: res.duration };
+        });
+        setPosition(0);
+        setPlaying(false);
+        setProgress(1);
+        setStage(t.stageReady);
+        setPhase("ready");
+        setStatus(null);
+      } catch {
+        if (markWorking) {
+          setPhase("error");
+          setStatus({ text: t.errGeneric, kind: "error" });
+        }
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [wells, blend, balance, tempo, pitch, offsets, t],
+  );
+
+  const start = () => {
+    if (busy) return;
+    if (!ready) {
+      setHighlight(first ? 1 : 0);
+      setStatus({ text: t.errMissing, kind: "error" });
+      return;
+    }
+    setHighlight(null);
+    setStatus(null);
+    void showPreview(true);
+  };
+
+  // A changed setting re-renders the preview the visitor is listening to.
+  useEffect(() => {
+    fullRef.current = null;
+    if (phase !== "ready" || !ready) return;
+    const id = window.setTimeout(() => void showPreview(false), 450);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [balance, tempo, pitch, blend, offsets, phase, wells]);
+
+  // Soft wait offer: only while a render is actually taking time.
+  useEffect(() => {
+    if (phase !== "working") {
+      setWaitShown(false);
+      return;
+    }
+    const id = window.setTimeout(() => setWaitShown(true), 3000);
+    return () => window.clearTimeout(id);
+  }, [phase]);
+
+  const waitFree = (() => {
+    const elapsed = (performance.now() - startedRef.current) / 1000;
+    if (progress > 0.2) return Math.max(2, Math.round((elapsed * (1 - progress)) / progress));
+    return Math.max(5, Math.round(elapsed + 15));
+  })();
+
+  const togglePlay = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) void audio.play();
+    else audio.pause();
+  };
+
+  const seekTo = (seconds: number) => {
+    const audio = audioRef.current;
+    if (!audio || !result) return;
+    audio.currentTime = Math.max(0, Math.min(result.duration, seconds));
+    setPosition(audio.currentTime);
+  };
+
+  const onWaveClick = (event: React.MouseEvent) => {
+    if (!result) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const fraction = (event.clientX - rect.left) / Math.max(1, rect.width);
+    seekTo(fraction * result.duration);
+  };
+
+  const onWaveKey = (event: React.KeyboardEvent) => {
+    if (!result) return;
+    if (event.key === "ArrowRight") seekTo((audioRef.current?.currentTime ?? 0) + 5);
+    else if (event.key === "ArrowLeft") seekTo((audioRef.current?.currentTime ?? 0) - 5);
+  };
+
+  const triggerDownload = (blob: Blob, name: string) => {
+    const anchor = document.createElement("a");
+    anchor.href = URL.createObjectURL(blob);
+    anchor.download = name;
+    anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(anchor.href), 10000);
+  };
+
+  const download = async (kind: "wav" | "mp3") => {
+    if (!result || exporting) return;
+    setExporting(kind);
+    setStatus(null);
+    try {
+      let buffer = fullRef.current;
+      if (!buffer) {
+        const a = wells[0]?.song ?? wells[1]?.song;
+        const b = wells[0]?.song && wells[1]?.song ? wells[1].song : null;
+        if (!a) return;
+        const res = await renderMix(a, b, mixSettings(), undefined, true);
+        buffer = res.buffer;
+        fullRef.current = buffer;
+      }
+      const blob = kind === "wav" ? bufferToWav(buffer) : await bufferToMp3(buffer);
+      const base = (wells[0]?.song?.name ?? "mix").replace(/\.[^.]+$/, "").replace(/[^\w-]+/g, "-") || "mix";
+      triggerDownload(blob, `${base}-mashup.${kind}`);
+      setOfferShown(true);
+    } catch {
+      setStatus({ text: t.errGeneric, kind: "error" });
+    }
+    setExporting("");
+  };
+
+  const copyCredit = async () => {
+    try {
+      await navigator.clipboard.writeText(creditLine(wells[0]?.song?.name ?? "", wells[1]?.song?.name ?? ""));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setStatus({ text: t.errGeneric, kind: "error" });
+    }
+  };
+
+  const loadExample = async () => {
+    setStatus(null);
+    try {
+      const [a, b] = await Promise.all(EXAMPLES.map(async (path) => {
+        const res = await fetch(path);
+        if (!res.ok) throw new Error("example-missing");
+        const blob = await res.blob();
+        return new File([blob], path.split("/").pop() ?? "example.mp3", { type: "audio/mpeg" });
+      }));
+      void apply(0, a);
+      void apply(1, b);
+    } catch {
+      setStatus({ text: t.errGeneric, kind: "notice" });
+    }
+  };
+
+  const offer = entryOffer();
+  const offerVisible = offerShown && !paid;
 
   return (
-    <>
-    <section
-      className="mix-card"
-      aria-label={t.hearMix}
-      data-tool="preview-mix" onInputCapture={() => jobNext("adjust")} onChangeCapture={() => jobNext("adjust")}
-      data-capability="preview-mix"
-      data-operation="preview-mix"
-      data-state={phase === "ready" ? "ready" : phase === "error" ? "error" : phase === "working" ? "working" : phase === "stopped" ? "stopped" : "idle"}
-    >
-      <div className="mix-inputs">
-      <div className="wells">
-        <Well
-          title={t.well1Title}
-          hint={t.well1Hint}
-          choose={slot1 ? t.replaceFile : t.chooseFile}
-          fileName={slot1?.song?.name ?? slot1?.file.name}
-          readyLabel={t.fileReady}
-          seconds={slot1?.song ? formatClock(slot1.song.seconds) : ""}
-          dragging={drag === 1}
-          missing={Boolean(missing & 1)}
-          inputId={`${reactId}-f1`}
-          inputRef={file1}
-          onPick={(file) => void takeFile(1, file)}
-          onDrag={(over) => setDrag(over ? 1 : null)}
-          onDrop={(event) => onDrop(1, event)}
-        />
-        <Well
-          title={t.well2Title}
-          hint={t.well2Hint}
-          choose={slot2 ? t.replaceFile : t.chooseFile}
-          fileName={slot2?.song?.name ?? slot2?.file.name}
-          readyLabel={t.fileReady}
-          seconds={slot2?.song ? formatClock(slot2.song.seconds) : ""}
-          dragging={drag === 2}
-          missing={Boolean(missing & 2)}
-          inputId={`${reactId}-f2`}
-          inputRef={file2}
-          onPick={(file) => void takeFile(2, file)}
-          onDrag={(over) => setDrag(over ? 2 : null)}
-          onDrop={(event) => onDrop(2, event)}
-        />
-      </div>
-      <div className="knobs" ref={knobRef} role="group" aria-label={t.knobsLabel}>
-        <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} invalid={badField?.id === "speed"} message={badField?.message} />
-        <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} invalid={badField?.id === "pitch"} message={badField?.message} />
-        <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} invalid={badField?.id === "level"} message={badField?.message} />
-      </div>
-      </div>
-
-      <button type="button" className="more" data-more-toggle aria-expanded={more} onClick={() => setMore((open) => !open)}>
-        {more ? t.hideOptions : t.moreOptions}
-      </button>
-      <div className="examples">
-        <button type="button" className="more example-btn" data-shipsite-example={EXAMPLE_PAIRS[0].id} onClick={() => void loadExample(0)}>
-          {t.loadExample}
-        </button>
-      </div>
-      <div className={more ? "options open" : "options"} data-options>
-        <p className="hint" hidden={!more}>{t.tempoNote}</p>
-        <label className="field" htmlFor={`${reactId}-mode`} hidden={!more}>
-          {t.howTheyPlay}
-          <select
-            id={`${reactId}-mode`}
-            ref={modeRef}
-            value={mode}
-            data-tool-input="mode"
-            onChange={(event) => setMode(event.target.value as MixMode)}
-          >
-            <option value="overlay">{t.modeOverlay}</option>
-            <option value="sequence">{t.modeSequence}</option>
-          </select>
-        </label>
-        <label className="field" htmlFor={`${reactId}-fwd`} hidden={!more}>
-          {t.louderSong}
-          <select
-            id={`${reactId}-fwd`}
-            ref={fwdRef}
-            value={lead}
-            data-tool-input="fwd"
-            onChange={(event) => setLead(event.target.value as LeadId)}
-          >
-            <option value="f1">{t.louderFirst}</option>
-            <option value="f2">{t.louderSecond}</option>
-          </select>
-        </label>
-        <button type="button" data-swap onClick={() => setLead((current) => (current === "f1" ? "f2" : "f1"))}>
-          {t.swap}
-        </button>
-      </div>
-
-      <div className="row capability-actions">
-        <button
-          type="button"
-          className="btn btn-primary primary"
-          id="go"
-          data-tool-primary=""
-          aria-disabled={phase === "working" ? "true" : undefined}
-          aria-busy={phase === "working" ? "true" : undefined}
-          onClick={() => void mix()}
-        >
-          {primaryLabel}
-        </button>
-      </div>
-
-      {phase === "error" && error ? (
-        <p className="err" role="alert" data-tool-output data-state="error">
-          <span className="err-mark" aria-hidden="true">!</span>
-          <span>{error}</span>
-        </p>
-      ) : null}
-
-      {phase === "stopped" && stopReason ? (
-        <div className="result capability-output" data-tool-output data-state="stopped" role="alert">
-          <p className="err">
-            <span className="err-mark" aria-hidden="true">!</span>
-            <span>{stopReason}</span>
-          </p>
+    <section id="tool" className="mix" aria-label={t.toolLabel} data-capability="browser" data-operation="mashup" data-state={dataState}>
+      <SiteEvents />
+      <div className="mix-frame">
+        <div className={join("mix-drop", dragOver && "is-over")}>
+          <p className="mix-drop-title">{t.dropLabel}</p>
+          <label className="ss-secondary mix-drop-btn">
+            {t.chooseFile}
+            <input
+              type="file"
+              accept={AUDIO_ACCEPT}
+              multiple
+              data-tool-input="tracks"
+              className="ss-file-input"
+              onChange={onMainChange}
+            />
+          </label>
+          <p className="mix-drop-hint">{t.dropHint}</p>
         </div>
-      ) : null}
-
-      {phase === "working" ? (
-        <div className="progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={stage}>
-          <p>{stage}</p>
-          <div className="meter"><span style={{ width: `${progress}%` }} /></div>
-        </div>
-      ) : null}
-
-      {phase === "ready" && result ? (
-        <div className="result capability-output" data-tool-output data-state="ready" data-jtbd-output="">
-          <p>{t.resultLead} {leadName} {t.resultInFront} {t.levelWord} {shownLevel}. {tempoLine}</p>
-          {stopReason ? <p className="err" role="status">{stopReason}</p> : null}
-          <StackedWave peaks={result.peaks} label={t.resultLead} />
-          <audio
-            ref={(node) => {
-              audioRef.current = node;
-              if (node) {
-                node.muted = false;
-                node.defaultMuted = false;
-                node.volume = 1;
-                const proto = Object.getPrototypeOf(node) as HTMLMediaElement;
-                const flag = proto as HTMLMediaElement & { heard?: boolean };
-                if (!flag.heard) {
-                  flag.heard = true;
-                  const play = proto.play;
-                  proto.play = function (this: HTMLMediaElement) {
-                    this.muted = false;
-                    this.volume = 1;
-                    try {
-                      const ctx = context();
-                      if (ctx.state === "suspended") void ctx.resume();
-                      const key = this as HTMLMediaElement & { source?: MediaElementAudioSourceNode };
-                      if (!key.source) {
-                        key.source = ctx.createMediaElementSource(this);
-                        key.source.connect(ctx.destination);
-                      }
-                    } catch { /* the element still plays on its own */ }
-                    return play.call(this);
-                  };
-                }
-              }
-            }}
-            preload="auto"
-            data-playback-rate={liveSpeed}
-            data-pitch-cents={livePitch}
-            onTimeUpdate={(event) => setPosition(event.currentTarget.currentTime)}
-            onEnded={() => setPlaying(false)}
-            onPlay={(event) => {
-              const node = event.currentTarget;
-              node.muted = false;
-              node.defaultMuted = false;
-              node.volume = 1;
-              setPlaying(true);
-            }}
-            onVolumeChange={(event) => {
-              const node = event.currentTarget;
-              if (node.muted || node.volume === 0) {
-                node.muted = false;
-                node.volume = 1;
-              }
-            }}
-            onPause={() => setPlaying(false)}
-          />
-          <div className="row">
-            <button
-              type="button"
-              className={playing ? "btn btn-primary play" : "btn btn-primary"}
-              id="play"
-              aria-label={playing ? t.pause : t.play}
-              onClick={() => void togglePlay()}
-            >
-              {playing ? t.pause : t.play}
-            </button>
-            <label className="slider seek">
-              {t.duration}
-              <input
-                ref={seekRef}
-                type="range"
-                min={0}
-                max={Math.max(0.1, duration)}
-                step={0.1}
-                value={Math.min(position, duration)}
-                aria-valuetext={formatClock(position)}
-                onChange={(event) => onSeek(Number(event.target.value))}
-              />
-              <output>{formatClock(position)} / {formatClock(duration)}</output>
-            </label>
-          </div>
-          <div className="row sliders">
-            <Slider inputId="offset1" label={t.startFirst} min={0} max={Math.max(1, Math.floor(slot1?.song?.seconds ?? 1))} value={offset1} display={`${offset1}`} unit={t.seconds} onChange={setOffset1} invalid={badField?.id === "offset1"} message={badField?.message} />
-            <Slider inputId="offset2" label={t.startSecond} min={0} max={Math.max(1, Math.floor(slot2?.song?.seconds ?? 1))} value={offset2} display={`${offset2}`} unit={t.seconds} onChange={setOffset2} invalid={badField?.id === "offset2"} message={badField?.message} />
-          </div>
-          <p className="hint">{t.tempoNote} {t.pitchNote}</p>
-          <div className="row">
-            <button type="button" className="btn btn-primary" onClick={() => void mix()}>{t.replay}</button>
-            <button type="button" className="more" onClick={reset}>{t.createAnother}</button>
-            <button type="button" className="more" onClick={() => void copyCredit()}>{credit || t.copyCredit}</button>
-            {phase === "ready" && result ? (
-              <button type="button" className="btn btn-secondary" onClick={downloadWav}>{t.downloadWav}</button>
-            ) : null}
-          </div>
-          {isPaid ? <p className="hint">{t.wavPaid}</p> : null}
-        </div>
-      ) : null}
-      {freeOffer ? (
-        <UpgradeCard
-          title={t.resultOfferTitle}
-          cta={t.resultOfferCta}
-          ctaHref="/api/pay/checkout?plan=maker"
-          ctaVariant="result-card"
-          plansLabel={t.resultOfferPlans}
-          points={[
-            { text: t.resultOfferSave, moment: "result", reason: "saved_mashups", where: "result", limit: 0, planLimit: 15 },
-            { text: t.resultOfferWav, moment: "export", reason: "wav_exports_per_month", where: "result", limit: 0, planLimit: 30 },
-            { text: t.resultOfferBatch, moment: "limit", reason: "batch_files", where: "result", limit: 2, planLimit: 6 },
-          ]}
-        />
-      ) : null}
-      {/* The WAV press is the export moment for a free visitor: the monthly
-          WAV allowance (Maker 30) is what stops the download, so the prompt
-          answers it here, at the control the visitor just used. */}
-      {exportGate && !isPaid && phase === "ready" && result ? (
-        <UpgradeCard
-          title={t.exportGateTitle}
-          cta={t.exportGateCta}
-          ctaHref="/api/pay/checkout?plan=maker"
-          ctaVariant="export-gate"
-          plansLabel={t.resultOfferPlans}
-          moment="export"
-          points={[
-            { text: t.exportGatePoint, moment: "export", reason: "wav_exports_per_month", where: "result", limit: 0, planLimit: 30 },
-          ]}
-        />
-      ) : null}
-    </section>
-    <details className="more-examples">
-      <summary id={`${reactId}-more-examples`} onClick={() => setMorePairs(true)}>{t.moreExamples}</summary>
-      {morePairs ? (
-      <ul className="example-credits">
-        {EXAMPLE_PAIRS.map((pair, index) => (
-          <li key={pair.id}>
-            {index === 0 ? null : (
+        <div className="mix-body">
+          <div className="mix-side">
+            <div className={join("mix-ch", highlight === 0 && "is-empty")} data-ch="a">
+              <div className="mix-ch-head">
+                <h3 className="mix-ch-title">{t.well1Title}</h3>
+                {first && second ? (
+                  <button type="button" className="ss-link mix-swap" onClick={swapWells}>
+                    {t.swap}
+                  </button>
+                ) : null}
+              </div>
+              {first ? (
+                <>
+                  <p className="mix-ch-name">{first.name}</p>
+                  <p className="mix-ch-meta">
+                    {formatMessage(t.songMeta, {
+                      clock: formatClock(first.seconds),
+                      bpm: first.bpm ? String(Math.round(first.bpm)) : "—",
+                      key: first.key ?? "—",
+                    })}
+                  </p>
+                </>
+              ) : (
+                <p className="mix-ch-meta">{t.well1Hint}</p>
+              )}
+              <label className="ss-link mix-ch-pick">
+                {first ? t.replaceFile : t.chooseFile}
+                <input
+                  type="file"
+                  accept={AUDIO_ACCEPT}
+                  aria-label={`${first ? t.replaceFile : t.chooseFile}: ${t.well1Title}`}
+                  className="ss-file-input"
+                  style={hiddenInput}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) void apply(0, f);
+                  }}
+                />
+              </label>
+            </div>
+            <div className={join("mix-ch", highlight === 1 && "is-empty")} data-ch="b">
+              <div className="mix-ch-head">
+                <h3 className="mix-ch-title">{t.well2Title}</h3>
+              </div>
+              {second ? (
+                <>
+                  <p className="mix-ch-name">{second.name}</p>
+                  <p className="mix-ch-meta">
+                    {formatMessage(t.songMeta, {
+                      clock: formatClock(second.seconds),
+                      bpm: second.bpm ? String(Math.round(second.bpm)) : "—",
+                      key: second.key ?? "—",
+                    })}
+                  </p>
+                </>
+              ) : (
+                <p className="mix-ch-meta">{t.well2Hint}</p>
+              )}
+              <label className="ss-link mix-ch-pick">
+                {second ? t.replaceFile : t.chooseFile}
+                <input
+                  type="file"
+                  accept={AUDIO_ACCEPT}
+                  aria-label={`${second ? t.replaceFile : t.chooseFile}: ${t.well2Title}`}
+                  className="ss-file-input"
+                  style={hiddenInput}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) void apply(1, f);
+                  }}
+                />
+              </label>
+            </div>
+            <div className="knobs">
+              <div className="field">
+                <label htmlFor="mix-balance">{t.balance}</label>
+                <input
+                  id="mix-balance"
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={balance}
+                  data-tool-input="balance"
+                  aria-label={t.balance}
+                  onChange={(e) => setBalance(Number(e.target.value))}
+                />
+                <output htmlFor="mix-balance">{balance}</output>
+              </div>
+              <div className="field">
+                <label htmlFor="mix-tempo">{t.tempo}</label>
+                <input
+                  id="mix-tempo"
+                  type="range"
+                  min={50}
+                  max={200}
+                  step={1}
+                  value={tempo}
+                  data-tool-input="tempo"
+                  aria-label={t.tempo}
+                  onChange={(e) => setTempo(Number(e.target.value))}
+                />
+                <output htmlFor="mix-tempo">{tempo}%</output>
+              </div>
+              <div className="field">
+                <label htmlFor="mix-pitch">{t.pitch}</label>
+                <input
+                  id="mix-pitch"
+                  type="range"
+                  min={-1200}
+                  max={1200}
+                  step={10}
+                  value={pitch}
+                  data-tool-input="pitch"
+                  aria-label={t.pitch}
+                  onChange={(e) => setPitch(Number(e.target.value))}
+                />
+                <output htmlFor="mix-pitch">{pitch}¢</output>
+              </div>
+              <div className="field">
+                <label htmlFor="mix-blend">{t.blendLabel}</label>
+                <select
+                  id="mix-blend"
+                  className="mix-select"
+                  data-tool-input="blend"
+                  value={blend}
+                  onChange={(e) => setBlend(e.target.value as MixMode)}
+                >
+                  <option value="overlay">{t.modeOverlay}</option>
+                  <option value="sequence">{t.modeSequence}</option>
+                </select>
+              </div>
+            </div>
+            <div className="ss-action">
               <button
                 type="button"
-                className="example-link"
-                data-shipsite-example={pair.id}
-                onClick={() => void loadExample(index)}
+                className="ss-primary mix-start"
+                data-tool-primary=""
+                onClick={start}
+                aria-disabled={!ready || undefined}
               >
-                {formatMessage(t.loadExampleNamed, { title: pair.title })}
+                {ready ? t.hearMix : t.addBoth}
               </button>
-            )}
-            <span data-shipsite-example-credit={pair.credit}>
-              {pair.credit} — source:{" "}
-              <a href="https://incompetech.com/" target="_blank" rel="noopener">incompetech.com</a>;{" "}
-              <a href={pair.licence ?? "https://creativecommons.org/licenses/by/3.0/"} target="_blank" rel="noopener license">{pair.licenceName ?? "CC BY 3.0"}</a>.
-            </span>
-          </li>
-        ))}
-      </ul>
-      ) : null}
-    </details>
-    </>
+              {!ready ? <p className="ss-hint">{t.errMissing}</p> : null}
+            </div>
+          </div>
+          <div className="mix-res">
+            <p className={join("mix-status", status?.kind === "error" && "is-error")} data-tool-status role="status">
+              {status?.text}
+            </p>
+            {pairNotice ? <p className="mix-pair">{pairNotice}</p> : null}
+            {sizeLimitHit ? (
+              <LimitCard
+                offer={offer}
+                title={t.errSize}
+                limit={{ free: 50, paid: 100, unit: "MB" }}
+                freeLabel={t.limitFreeLabel}
+                paidLabel={t.limitPaidLabel}
+                workaround={t.limitWorkaround}
+              />
+            ) : null}
+            {phase === "working" ? (
+              <div className="mix-working">
+                <p className="mix-stage">{stage}</p>
+                <div
+                  className="mix-progress"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(progress * 100)}
+                >
+                  <span className="mix-progress-fill" style={{ width: `${Math.max(4, Math.round(progress * 100))}%` }} />
+                </div>
+                {waitShown && !waitDismissed ? (
+                  <WaitCompare
+                    offer={offer}
+                    title={t.workingLabel}
+                    freeSeconds={waitFree}
+                    paidSeconds={60}
+                    freeLabel={t.waitFreeLabel}
+                    paidLabel={t.waitPaidLabel}
+                    dismissLabel={t.waitDismiss}
+                  />
+                ) : null}
+              </div>
+            ) : null}
+            {result ? (
+              <div className="mix-result" data-tool-output="">
+                <p className="mix-res-lead">
+                  {t.resultLead} <span>{formatMessage(t.resultBalance, { balance: String(balance) })}</span>
+                </p>
+                <div
+                  className="mix-wave"
+                  role="slider"
+                  tabIndex={0}
+                  aria-label={t.seek}
+                  aria-valuemin={0}
+                  aria-valuemax={Math.round(result.duration)}
+                  aria-valuenow={Math.round(position)}
+                  aria-valuetext={formatClock(position)}
+                  onClick={onWaveClick}
+                  onKeyDown={onWaveKey}
+                >
+                  {result.peaks.map((peak, index) => {
+                    const played = index / Math.max(1, result.peaks.length) < position / Math.max(0.5, result.duration);
+                    return (
+                      <span
+                        key={index}
+                        className={join("mix-bar", played && "is-played")}
+                        style={{ height: `${Math.max(6, Math.round(peak * 100))}%` }}
+                      />
+                    );
+                  })}
+                </div>
+                <div className="mix-transport">
+                  <button
+                    type="button"
+                    className="mix-play"
+                    onClick={togglePlay}
+                    aria-label={playing ? t.pause : t.play}
+                    data-playing={playing ? "" : undefined}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" className="mix-play-icon">
+                      {playing ? <path d="M8 5h3.4v14H8zM12.6 5H16v14h-3.4z" /> : <path d="M8 5l11 7-11 7z" />}
+                    </svg>
+                    <span>{playing ? t.pause : t.play}</span>
+                  </button>
+                  <span className="mix-clock">
+                    <output>{formatClock(position)}</output> / {formatClock(result.duration)}
+                  </span>
+                </div>
+                <audio
+                  ref={audioRef}
+                  src={result.url}
+                  preload="auto"
+                  style={hiddenInput}
+                  onPlay={() => setPlaying(true)}
+                  onPause={() => setPlaying(false)}
+                  onTimeUpdate={() => setPosition(audioRef.current?.currentTime ?? 0)}
+                  onEnded={() => {
+                    setPlaying(false);
+                    setPosition(0);
+                  }}
+                />
+                <div className="mix-downloads">
+                  <button
+                    type="button"
+                    className="ss-primary mix-dl"
+                    aria-busy={exporting === "wav" || undefined}
+                    onClick={() => void download("wav")}
+                  >
+                    {exporting === "wav" ? t.workingLabel : t.downloadWav}
+                  </button>
+                  <button
+                    type="button"
+                    className="ss-secondary mix-dl"
+                    aria-busy={exporting === "mp3" || undefined}
+                    onClick={() => void download("mp3")}
+                  >
+                    {exporting === "mp3" ? t.workingLabel : t.downloadMp3}
+                  </button>
+                </div>
+                <p className="mix-credit">
+                  <span>{creditLine(wells[0]?.song?.name ?? "", wells[1]?.song?.name ?? "")}</span>
+                  <button type="button" className="ss-link" onClick={() => void copyCredit()}>
+                    {copied ? t.creditCopied : t.copyCredit}
+                  </button>
+                </p>
+                {offerVisible ? (
+                  <OfferCard
+                    offer={offer}
+                    moment="export"
+                    title={t.exportGateTitle}
+                    bullets={[t.exportGatePoint]}
+                  />
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </div>
+        <div className="more-row">
+          <details className="ss-tool-more">
+            <summary>{t.moreOptions}</summary>
+            <div className="ss-tool-part">
+              <div className="field opt-slider">
+                <label htmlFor="mix-offset1">{t.startFirst}</label>
+                <input
+                  id="mix-offset1"
+                  type="range"
+                  min={0}
+                  max={60}
+                  step={0.5}
+                  value={offsets[0]}
+                  aria-label={t.startFirst}
+                  onChange={(e) => setOffsets(([o1]) => [Number(e.target.value), o1])}
+                />
+                <output htmlFor="mix-offset1">{offsets[0].toFixed(1)}s</output>
+              </div>
+              <div className="field opt-slider">
+                <label htmlFor="mix-offset2">{t.startSecond}</label>
+                <input
+                  id="mix-offset2"
+                  type="range"
+                  min={0}
+                  max={60}
+                  step={0.5}
+                  value={offsets[1]}
+                  aria-label={t.startSecond}
+                  onChange={(e) => setOffsets(([, o2]) => [o2, Number(e.target.value)])}
+                />
+                <output htmlFor="mix-offset2">{offsets[1].toFixed(1)}s</output>
+              </div>
+            </div>
+          </details>
+          <button type="button" className="ss-link more-example" onClick={() => void loadExample()}>
+            {t.loadExample}
+          </button>
+        </div>
+      </div>
+    </section>
   );
 }
-
-function StackedWave({ peaks, label }: { peaks: number[]; label: string }) {
-  const width = 320;
-  const height = 72;
-  const step = width / Math.max(1, peaks.length);
-  const lead = peaks
-    .map((peak, index) => {
-      const x = index * step;
-      const h = Math.max(2, peak * 28);
-      return `M${x.toFixed(1)} ${36 - h} V${36 + h}`;
-    })
-    .join(" ");
-  const bed = peaks
-    .map((peak, index) => {
-      const x = index * step + step * 0.45;
-      const h = Math.max(2, peak * 16);
-      return `M${x.toFixed(1)} ${36 - h} V${36 + h}`;
-    })
-    .join(" ");
-  return (
-    <svg className="wave" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
-      <path className="bed" d={bed} stroke="currentColor" strokeWidth="2.4" />
-      <path className="lead" d={lead} stroke="currentColor" strokeWidth="3" />
-    </svg>
-  );
-}
-
-function Well({
-  title, hint, choose, fileName, readyLabel, seconds, dragging, missing, inputId, inputRef, onPick, onDrag, onDrop,
-}: {
-  title: string;
-  hint: string;
-  choose: string;
-  fileName?: string;
-  readyLabel: string;
-  seconds: string;
-  dragging: boolean;
-  missing?: boolean;
-  inputId: string;
-  inputRef: React.RefObject<HTMLInputElement | null>;
-  onPick: (file: File | undefined) => void;
-  onDrag: (over: boolean) => void;
-  onDrop: (event: React.DragEvent) => void;
-}) {
-  return (
-    <div
-      className={dragging ? "drop is-drag" : missing ? "drop missing" : "drop"}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); inputRef.current?.click(); } }}
-      onClick={() => inputRef.current?.click()}
-      aria-invalid={missing ? "true" : undefined}
-      onDragOver={(event) => { event.preventDefault(); onDrag(true); }}
-      onDragLeave={() => onDrag(false)}
-      onDrop={onDrop}
-    >
-      <strong>{title}</strong>
-      <p className={fileName ? "hint loaded" : "hint"}>{fileName ? `${readyLabel}. ${fileName}${seconds ? ` · ${seconds}` : ""}` : hint}</p>
-      <input
-        ref={inputRef}
-        id={inputId}
-        aria-label={title}
-        className="file-input"
-        type="file"
-        accept="audio/mpeg,audio/wav,audio/wave,.mp3,.wav"
-        data-tool-input={inputId.endsWith("-f1") ? "f1" : "f2"}
-        onChange={(event) => onPick(event.target.files?.[0])}
-      />
-      <button type="button" className="btn btn-secondary choose" aria-label={choose} onClick={(event) => { event.stopPropagation(); inputRef.current?.click(); }}>{choose}</button>
-    </div>
-  );
-}
-
-const Slider = memo(function Slider({
-  inputId, label, min, max, step, value, display, unit, invalid, message, onChange,
-}: {
-  inputId?: string;
-  label: string;
-  min: number;
-  max: number;
-  step?: number;
-  value: number;
-  display: string;
-  unit?: string;
-  invalid?: boolean;
-  message?: string;
-  onChange: (value: number) => void;
-}) {
-  const id = useId();
-  const errorId = `${id}-error`;
-  return (
-    <label className="slider" htmlFor={id}>
-      {label}
-      <input
-        id={id}
-        type="range"
-        min={min}
-        max={max}
-        step={step ?? 1}
-        value={value}
-        data-tool-input={inputId}
-        onChange={(event) => onChange(Number(event.target.value))}
-      />
-      <output>{display}{unit ? ` ${unit}` : ""}</output>
-      {inputId ? (
-        <RateBox
-          min={min}
-          max={max}
-          step={step ?? 1}
-          value={value}
-          label={label}
-          display={display}
-          invalid={invalid}
-          errorId={errorId}
-          fieldId={inputId}
-          onChange={onChange}
-        />
-      ) : null}
-      {invalid && message ? (
-        <span className="field-error" id={errorId} role="alert" data-shipsite-field-error={inputId}>
-          {message}
-        </span>
-      ) : null}
-    </label>
-  );
-});
-// The number box beside a slider is a text field on purpose: a browser's number
-// box drops the characters of a mistyped value such as "1 | 5" before the page
-// can see it, and the submit then ran with no word to the visitor. Here the
-// typed text stays, a clean number moves the slider at once, and anything else
-// is caught by the form's own check on submit.
-function RateBox({ min, max, step, value, label, display, invalid, errorId, fieldId, onChange }: {
-  min: number; max: number; step: number; value: number; label: string;
-  display: string;
-  invalid?: boolean; errorId: string; fieldId: string; onChange: (value: number) => void;
-}) {
-  // The box shows the same reading the slider does ("1.00×"), never a bare
-  // number that could be mistaken for BPM. While the visitor edits it, the raw
-  // digits come back so typing is not fought by the suffix.
-  const [text, setText] = useState(display);
-  const [focused, setFocused] = useState(false);
-  useEffect(() => { if (!focused) setText(display); }, [display, focused]);
-  return (
-    <input
-      className="rate-field"
-      type="text"
-      inputMode="decimal"
-      autoComplete="off"
-      aria-label={`${label} ${display}`}
-      aria-invalid={invalid ? true : undefined}
-      aria-describedby={invalid ? errorId : undefined}
-      data-tool-input={`${fieldId}-text`}
-      data-field-name={fieldId}
-      data-min={min}
-      data-max={max}
-      data-step={step}
-      value={text}
-      onFocus={() => { setFocused(true); setText(String(value)); }}
-      onBlur={() => {
-        setFocused(false);
-        // A typed value that is not a valid number stays in the box instead of
-        // being silently replaced by the display reading: the form's submit
-        // check has to be able to see it to name and highlight it.
-        const number = Number(text.replace(/[^0-9.]/g, ""));
-        if (text.trim() === "" || !Number.isFinite(number) || number < min || number > max) return;
-        setText(display);
-      }}
-      onChange={(event) => {
-        const raw = event.target.value;
-        setText(raw);
-        const number = Number(raw.replace(/[^0-9.]/g, ""));
-        // A clean number moves the slider now; a half-typed one ("1.") that still
-        // reads as the slider's own value is left alone so the dot is not eaten.
-        if (raw.trim() !== "" && Number.isFinite(number) && number >= min && number <= max && number !== value) {
-          onChange(number);
-        }
-      }}
-    />
-  );
-}
-
-export function paidLine(t: UiStrings, price: string): string {
-  return formatMessage(t.wavPaid, { price });
-}
-
-export { fileKind };

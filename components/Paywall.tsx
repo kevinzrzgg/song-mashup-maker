@@ -69,6 +69,17 @@ export function offerIsShowable(offer: PaywallOffer | null | undefined): offer i
   return checkoutOffer(offer) !== null;
 }
 
+/** The site's entry offer, per the owner's frozen pricing decision: Maker's first month $1, then $9/month. */
+export function entryOffer(): PaywallOffer {
+  return {
+    id: "maker-intro",
+    tierId: "maker",
+    button: "Get Maker — first month $1",
+    terms: "then $9/month. Cancel anytime.",
+    href: "/api/pay/checkout?plan=maker",
+  };
+}
+
 // The entry contract supplies a plan URL and a separate offer id. Carry
 // introductory terms through a plain link even without analytics or JS.
 function checkoutOffer(offer: PaywallOffer | null | undefined): PaywallOffer | null {

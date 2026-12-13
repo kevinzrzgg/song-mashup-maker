@@ -6,13 +6,16 @@ import type { PageContent } from "../../lib/content";
 
 import { HomePage } from "./HomePage";
 import { AboutPage } from "./AboutPage";
+import { AccountPage } from "./AccountPage";
 import { CheckoutPage } from "./CheckoutPage";
 import { ContactPage } from "./ContactPage";
+import { CookiesPage } from "./CookiesPage";
+import { GuidePage } from "./GuidePage";
 import { PricingPage } from "./PricingPage";
 import { PrivacyPage } from "./PrivacyPage";
+import { RefundPolicyPage } from "./RefundPolicyPage";
 import { RefundsPage } from "./RefundsPage";
 import { TermsPage } from "./TermsPage";
-import { GuidePage } from "./GuidePage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
 // merged per route from each accepted patch; hand edits are overwritten.
@@ -27,15 +30,18 @@ export type NativeRouteProps = {
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
   "/about/": AboutPage,
+  "/account/": AccountPage,
   "/checkout/": CheckoutPage,
   "/contact/": ContactPage,
+  "/cookies/": CookiesPage,
+  "/how-to-make-a-song-mashup/": GuidePage,
+  "/mix-two-songs-together/": GuidePage,
   "/pricing/": PricingPage,
   "/privacy/": PrivacyPage,
+  "/refund/": RefundPolicyPage,
   "/refunds/": RefundsPage,
-  "/terms/": TermsPage,
-  "/how-to-make-a-song-mashup/": GuidePage,
-  "/what-is-a-song-mashup/": GuidePage,
   "/song-mashup-maker-vs-lacuna/": GuidePage,
-  "/mix-two-songs-together/": GuidePage,
+  "/terms/": TermsPage,
+  "/what-is-a-song-mashup/": GuidePage,
 };
 
