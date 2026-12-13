@@ -14,27 +14,27 @@ const TIERS = [
     name: "Free",
     monthly: 0,
     yearly: 0,
-    blurb: "Preview the pair on this page. No account is needed for that listen.",
-    points: ["Preview mix in the browser", "No saved mashups", "No WAV export"],
+    blurb: "Mix two songs in your browser and download the result. No account, nothing uploaded.",
+    points: ["Browser mixing of two tracks", "WAV download of the mix", "No sign-up, no counter"],
     cta: "Make a preview mix",
     href: "/",
     paid: false,
     popular: false,
   },
   {
-    id: "maker",
-    name: "Maker",
+    id: "pro",
+    name: "Pro",
     monthly: 9,
     yearly: 90,
     // The owner's intro offer, shown on the card no matter which secrets are bound:
     // first month $1 (a first-customer $8-off coupon applied automatically at checkout), then $9/mo.
     intro: 1,
-    blurb: "First month $1, then $9 a month. A handful of saved mixes a month, plus a WAV you can take home.",
-    points: ["15 saved mashups", "30 WAV exports a month", "6 files in a batch"],
-    cta: "Get Maker — first month $1",
-    annualCta: "Get Maker — $90/year",
-    href: "/api/pay/checkout?plan=maker",
-    annualHref: "/api/pay/checkout?plan=maker-annual",
+    blurb: "First month $1, then $9 a month. For regular creators: the stronger cloud model takes each song apart when the laptop cannot.",
+    points: ["50 cloud separations a month", "Credits reset each billing cycle", "Cancel anytime"],
+    cta: "Get Pro — first month $1",
+    annualCta: "Get Pro — $90/year",
+    href: "/api/pay/checkout?plan=pro",
+    annualHref: "/api/pay/checkout?plan=pro-annual",
     paid: true,
     popular: true,
   },
@@ -43,12 +43,38 @@ const TIERS = [
     name: "Studio",
     monthly: 19,
     yearly: 190,
-    blurb: "For someone who keeps several mashups in progress.",
-    points: ["60 saved mashups", "120 WAV exports a month", "20 files in a batch"],
+    blurb: "For a producer who separates every day.",
+    points: ["200 cloud separations a month", "Credits reset each billing cycle", "Cancel anytime"],
     cta: "Get Studio — $19/month",
     annualCta: "Get Studio — $190/year",
     href: "/api/pay/checkout?plan=studio",
     annualHref: "/api/pay/checkout?plan=studio-annual",
+    paid: true,
+    popular: false,
+  },
+  {
+    id: "pack-s",
+    name: "10 separations",
+    once: 9,
+    monthly: 9,
+    yearly: 0,
+    blurb: "One-time pack for finishing one mashup without a subscription.",
+    points: ["10 cloud separations that never expire", "$0.90 a separation"],
+    cta: "Buy 10 separations — $9",
+    href: "/api/pay/checkout?plan=pack-s",
+    paid: true,
+    popular: false,
+  },
+  {
+    id: "pack-l",
+    name: "50 separations",
+    once: 39,
+    monthly: 39,
+    yearly: 0,
+    blurb: "One-time pack that never expires.",
+    points: ["50 cloud separations that never expire", "$0.78 a separation against $0.90 on the small pack"],
+    cta: "Buy 50 separations — $39",
+    href: "/api/pay/checkout?plan=pack-l",
     paid: true,
     popular: false,
   },
@@ -111,8 +137,9 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
           ) : null}
           <div className="tier-row" data-shipsite-paywall data-shipsite-moment="page">
             {TIERS.map((tier) => {
-              const intro = "intro" in tier && tier.intro && !yearly;
-              const figure = intro ? 1 : yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly;
+              const intro = "intro" in tier && Boolean(tier.intro) && !yearly;
+              const once = "once" in tier ? tier.once : 0;
+              const figure = intro ? 1 : once || (yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly);
               return (
                 <article key={tier.id} className={tier.popular ? "tier is-popular" : "tier"}>
                   {tier.popular ? (
@@ -124,11 +151,13 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                   <h2>{tier.name}</h2>
                   <p className="price">
                     <span className="price-figure">{money(figure)}</span>
-                    <span className="price-unit">{intro ? "first month" : tier.monthly === 0 ? "" : "/mo"}</span>
+                    <span className="price-unit">{intro ? "first month" : once ? "once" : tier.monthly === 0 ? "" : "/mo"}</span>
                     {intro ? <span className="was">{money(tier.monthly)}/mo</span> : null}
                   </p>
                   {intro ? (
                     <p className="price-aside">Then $9/mo. Cancel before renewal.</p>
+                  ) : once ? (
+                    <p className="price-aside">Never expires.</p>
                   ) : yearly && tier.yearly > 0 ? (
                     <p className="price-aside">Save ${tier.monthly * 12 - tier.yearly} a year. Billed {money(tier.yearly)} yearly.</p>
                   ) : (
@@ -142,8 +171,8 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                     <span className="btn btn-secondary" data-shipsite-coming-soon>Coming soon</span>
                   ) : tier.paid ? (
                     [
-                      { product: tier.id, href: tier.href, label: tier.cta, on: !(yearly && tier.annualHref) },
-                      ...(tier.annualHref ? [{ product: tier.id + "-annual", href: tier.annualHref, label: tier.annualCta, on: yearly }] : []),
+                      { product: tier.id, href: tier.href, label: tier.cta, on: !("annualHref" in tier && yearly) },
+                      ...("annualHref" in tier && tier.annualHref ? [{ product: tier.id + "-annual", href: tier.annualHref, label: tier.annualCta, on: yearly }] : []),
                     ].map((link) => (
                       <a
                         key={link.product}

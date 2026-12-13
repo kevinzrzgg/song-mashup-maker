@@ -8,15 +8,15 @@ import { PageSections } from "./page-blocks";
 import { RichText } from "./rich-text";
 
 const PLANS: Record<string, { name: string; price: string; period: string; cta: string }> = {
-  maker: { name: "Maker", price: "$1", period: "first month, then $9/month", cta: "Get Maker — first month $1" },
-  "maker-annual": { name: "Maker", price: "$90", period: "a year", cta: "Get Maker — $90/year" },
+  pro: { name: "Pro", price: "$1", period: "first month, then $9/month", cta: "Get Pro — first month $1" },
+  "pro-annual": { name: "Pro", price: "$90", period: "a year", cta: "Get Pro — $90/year" },
   studio: { name: "Studio", price: "$19", period: "a month", cta: "Get Studio — $19/month" },
   "studio-annual": { name: "Studio", price: "$190", period: "a year", cta: "Get Studio — $190/year" },
 };
 
 export function CheckoutPage({ route, content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
-  const [plan, setPlan] = useState("maker");
+  const [plan, setPlan] = useState("pro");
   if (typeof window !== "undefined") {
     const query = new URLSearchParams(window.location.search).get("plan");
     if (query && PLANS[query] && query !== plan) setPlan(query);

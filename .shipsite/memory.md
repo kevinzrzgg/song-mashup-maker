@@ -32,7 +32,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 - 2026-11-29 · Maker chose build: The home tool and the pricing page must do what the approved plan already says, and the Worker must sell the same numbers the pricing contract already sets. Hom — why: The approved plan already sells this. tool-specs.json requires a mode select (overlay/sequence) and the overlay-both sample sets mode=overlay; the built tool has no such input, so the e2e sample fails with tool_input_missing:mode and no bro (from run_0ec32fda-43f-infra-qa)
 
 ## Open issues
-_(none yet)_
+- 2026-12-13 · QA keeps finding: commerce:site-payment-unwired:pro:/pricing/ — the pricing page sells the "pro" plan but has no checkout link for it: give that plan's call to action <a href="/api/pay/checkout?plan=pro" data-shipsite-ch — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 5×] (from run_a21ca8c4-b60-infra-qa)
 
 ## Lessons
 - 2026-12-13 · Mashup Maker home: control edges must hit 3:1 against their panel — flat surface-alt fills alone measured 1.0:1; upload slots carry a 2px rgba(243,234,217,.5) edge, secondary buttons and selects are flat fills with no bo — why: QA-measured blocking findings (controls:contrast, design-tell:shadow, outlined-box, mobile layout_integrity) on the rendered home, 2026-12 run. (from run_d21adced-cef)

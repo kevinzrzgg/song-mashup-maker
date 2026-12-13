@@ -235,10 +235,16 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       const same = (a: File | null, b: File | null) =>
         a === b || (a !== null && b !== null && a.name === b.name && a.size === b.size && a.lastModified === b.lastModified);
       const read = () => {
-        const file = input.files?.[0] ?? null;
+        const files = Array.from(input.files ?? []);
+        const file = files[0] ?? null;
         if (same(file, last)) return;
         last = file;
-        if (file && ownFiles.current.delete(file.name + ':' + file.size)) return;
+        if (files.length && files.every((f) => ownFiles.current.delete(f.name + ':' + f.size))) return;
+        if (files.length >= 2 && which === 1) {
+          applyFile(1, files[0]);
+          applyFile(2, files[1]);
+          return;
+        }
         applyFile(which, file ?? undefined);
       };
       input.addEventListener("change", read);
@@ -688,7 +694,14 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
               missing={Boolean(missing & 1)}
               inputId={`${reactId}-f1`}
               inputRef={file1}
+              dataInput="tracks"
+              multiple
               onPick={(file) => void takeFile(1, file)}
+              onFiles={(files) => {
+                if (!files.length) return;
+                void takeFile(1, files[0]);
+                if (files.length >= 2) void takeFile(2, files[1]);
+              }}
               onDrag={(over) => setDrag(over ? 1 : null)}
               onDrop={(event) => onDrop(1, event)}
             />
@@ -895,7 +908,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       {freeOffer ? (
         <OfferCard
           moment="result"
-          offer={{ id: "maker", tierId: "maker", button: t.resultOfferCta, terms: t.resultOfferTerms, href: "/api/pay/checkout?plan=maker" }}
+          offer={{ id: "pro", tierId: "pro", button: t.resultOfferCta, terms: t.resultOfferTerms, href: "/api/pay/checkout?plan=pro" }}
           title={t.resultOfferTitle}
           bullets={[t.resultOfferSave, t.resultOfferWav, t.resultOfferBatch]}
           workaround={t.resultOfferFree}
@@ -907,7 +920,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       {exportGate && !isPaid && phase === "ready" && result ? (
         <OfferCard
           moment="export"
-          offer={{ id: "maker", tierId: "maker", button: t.exportGateCta, terms: null, href: "/api/pay/checkout?plan=maker" }}
+          offer={{ id: "pro", tierId: "pro", button: t.exportGateCta, terms: null, href: "/api/pay/checkout?plan=pro" }}
           title={t.exportGateTitle}
           bullets={[t.resultOfferWav, t.resultOfferSave, t.resultOfferBatch]}
         />
@@ -970,7 +983,7 @@ function StackedWave({ peaks, label }: { peaks: number[]; label: string }) {
 }
 
 function Well({
-  title, hint, choose, fileName, readyLabel, seconds, dragging, missing, inputId, inputRef, onPick, onDrag, onDrop,
+  title, hint, choose, fileName, readyLabel, seconds, dragging, missing, inputId, inputRef, onPick, onFiles, dataInput, multiple, onDrag, onDrop,
 }: {
   title: string;
   hint: string;
@@ -983,6 +996,9 @@ function Well({
   inputId: string;
   inputRef: React.RefObject<HTMLInputElement | null>;
   onPick: (file: File | undefined) => void;
+  onFiles?: (files: File[]) => void;
+  dataInput?: string;
+  multiple?: boolean;
   onDrag: (over: boolean) => void;
   onDrop: (event: React.DragEvent) => void;
 }) {
@@ -1004,8 +1020,13 @@ function Well({
         className="file-input"
         type="file"
         accept="audio/mpeg,audio/wav,audio/wave,.mp3,.wav"
-        data-tool-input={inputId.endsWith("-f1") ? "f1" : "f2"}
-        onChange={(event) => onPick(event.target.files?.[0])}
+        multiple={multiple || undefined}
+        data-tool-input={dataInput ?? (inputId.endsWith("-f1") ? "f1" : "f2")}
+        onChange={(event) => {
+          const files = Array.from(event.target.files ?? []);
+          if (onFiles && files.length > 1) onFiles(files);
+          else onPick(files[0]);
+        }}
       />
       <button type="button" className="btn btn-secondary choose" aria-label={choose} onClick={(event) => { event.stopPropagation(); inputRef.current?.click(); }}>{choose}</button>
     </div>

@@ -1,8 +1,8 @@
 {
   "title": "Checkout — Song Mashup Maker",
-  "description": "How payment works on Song Mashup Maker: pick a plan on the pricing page, pay by card through Stripe, and your cloud separations are ready right away.",
+  "description": "How payment works on Song Mashup Maker: pick a plan on the pricing page, pay by card through Waffo, and your cloud separations are ready right away.",
   "h1": "Checkout",
-  "heroText": "Payment on this site is one card form and nothing else. You choose a plan on the pricing page, pay through Stripe, and the cloud separations on that plan are ready in the tool straight away.",
+  "heroText": "Payment on this site is one card form and nothing else. You choose a plan on the pricing page, pay through Waffo, and the cloud separations on that plan are ready in the tool straight away.",
   "ctas": [
     {
       "label": "Choose a plan",
@@ -22,7 +22,7 @@
         },
         {
           "title": "Pay by card",
-          "body": "Checkout runs on Stripe, the payment provider. Your card details go to Stripe, not to this site."
+          "body": "Checkout runs on Waffo, the payment provider. Your card details go to Waffo, not to this site."
         },
         {
           "title": "The plan is active immediately",
@@ -37,7 +37,7 @@
     {
       "id": "after-payment",
       "title": "After payment",
-      "body": "A receipt arrives by email from Stripe for every charge. A one-time pack's credits never expire; a subscription renews on its billing cycle until you cancel it. If a charge looks wrong, or the tool did not deliver what you paid for, write to us through the contact form and we will fix it or refund it under our refund policy."
+      "body": "A receipt arrives by email from Waffo for every charge. A one-time pack's credits never expire; a subscription renews on its billing cycle until you cancel it. If a charge looks wrong, or the tool did not deliver what you paid for, write to us through the contact form and we will fix it or refund it under our refund policy."
     }
   ],
   "schema": {

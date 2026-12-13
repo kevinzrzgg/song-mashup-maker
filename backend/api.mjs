@@ -510,7 +510,7 @@ function planPayload(tier, used, env) {
   const limits = limitsOf(plan);
   const tierPrice = (item) => (item.id.endsWith("-annual") ? `${item.amount_usd} a year` : `${item.amount_usd} a month`);
   const intro = (item) =>
-    item.id === "maker"
+    item.id === "pro"
       ? { first_period_amount_usd: 1, then_amount_usd: item.amount_usd, interval: "month", label: "$1 for the first month, then $9 a month" }
       : null;
   const plans = Object.values(PLANS).map((item) => ({

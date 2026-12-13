@@ -43,7 +43,7 @@ function avatarColor(name: string): string {
 
 function IdentityChip({ me, menuOnly }: { me: Me; menuOnly?: boolean }) {
   const name = displayNameOf(me);
-  const paid = me.tier === "maker" || me.tier === "studio";
+  const paid = Boolean(me.tier && me.tier !== "free");
   return (
     <span className={menuOnly ? "who who-menu" : paid ? "who" : "who who-stacked"}>
       <a className="who-id" href="/account/" aria-label={name}>
@@ -214,7 +214,7 @@ function CheckoutRecovery() {
         const res = await fetch("/api/pay/recovery");
         const data = res.ok ? await res.json() : {};
         if (alive && data && data.pending && data.href) {
-          setOffer({ plan: String(data.plan || "maker"), label: String(data.label || "Maker"), href: String(data.href) });
+          setOffer({ plan: String(data.plan || "pro"), label: String(data.label || "Pro"), href: String(data.href) });
         }
       } catch { /* a missing recovery is not an error the visitor needs */ }
     })();
@@ -233,7 +233,7 @@ function CheckoutRecovery() {
   return (
     <div className="recovery-banner" role="region" aria-label="Continue the plan you left">
       <p>
-        You left checkout for {offer.plan === "maker" ? "Maker" : offer.label}. {offer.plan === "maker" ? "First month $1, then $9/month. Cancel anytime." : "The price you left is still the one on the button."}
+        You left checkout for {offer.label || "Pro"}. {offer.plan === "pro" ? "First month $1, then $9/month. Cancel anytime." : "The price you left is still the one on the button."}
         Continue that plan?
       </p>
       <a

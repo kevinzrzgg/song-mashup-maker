@@ -26,7 +26,7 @@
         },
         {
           "title": "Receipts",
-          "body": "Every charge with its Stripe receipt, for expenses or refunds."
+          "body": "Every charge with its receipt, for expenses or refunds."
         }
       ]
     },

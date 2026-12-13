@@ -47,7 +47,7 @@
       "items": [
         {
           "title": "Trust line",
-          "body": "Secure checkout through Stripe. Cancel anytime."
+          "body": "Secure checkout through Waffo. Cancel anytime."
         }
       ],
       "table": {
@@ -121,7 +121,7 @@
     {
       "id": "faq",
       "title": "Billing questions",
-      "body": "Questions the plan cards do not answer: billing, cancelling and refunds. The refund terms live on their [own page](/refunds/). This checkout runs on Stripe, so payment details stay with the payment provider, and a subscription can be cancelled anytime."
+      "body": "Questions the plan cards do not answer: billing, cancelling and refunds. The refund terms live on their [own page](/refunds/). This checkout runs on Waffo, so payment details stay with the payment provider, and a subscription can be cancelled anytime."
     }
   ],
   "faq": [
