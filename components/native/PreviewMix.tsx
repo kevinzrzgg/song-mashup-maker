@@ -645,13 +645,10 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const freeOffer = !isPaid && phase === "ready" && result && !exportGate;
 
   function downloadWav() {
-    // The free plan exports no WAV a month (Maker 30): the moment the visitor
-    // asks for the file is the moment that limit matters, so the upgrade
-    // prompt at the export moment answers the press instead of a download.
-    if (!isPaid) {
-      setExportGate(true);
-      return;
-    }
+    // Downloading the mix is free on every plan ("Download your mix free as
+    // WAV or MP3 — no watermark"): the press always saves the file first.
+    // A free visitor still gets the first-month-$1 ask at the export moment,
+    // standing beside the file they just saved, not instead of it.
     jobNext("download");
     if (!result || !urlRef.current) return;
     trackPaidUse("wav_export");
@@ -663,6 +660,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     link.href = urlRef.current;
     link.download = "preview-mix.wav";
     link.click();
+    // The export-moment ask for a free visitor rides on the download it just
+    // saved, so intent and offer meet without ever holding the file back.
+    if (!isPaid) setExportGate(true);
   }
 
   const leadName = lead === "f1" ? t.louderFirst : t.louderSecond;
@@ -914,9 +914,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           workaround={t.resultOfferFree}
         />
       ) : null}
-      {/* The WAV press is the export moment for a free visitor: the monthly
-          WAV allowance (Maker 30) is what stops the download, so the prompt
-          answers it here, at the control the visitor just used. */}
+      {/* The WAV press is the export moment for a free visitor: the file has
+          just saved free, and the first-month-$1 ask rides on that moment, at
+          the control the visitor just used. */}
       {exportGate && !isPaid && phase === "ready" && result ? (
         <OfferCard
           moment="export"
