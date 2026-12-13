@@ -111,7 +111,7 @@
     {
       "id": "export-your-mashup",
       "title": "Export your mashup",
-      "body": "When the preview sounds right, press Download WAV under the result: the mix you tuned is written to a WAV file in your browser, from the files that never left your device. Keeping and exporting a finished mix is part of a paid plan — if you have not chosen one yet, the site shows the choice at that moment, and the [pricing page](/pricing/) describes what a plan adds. Hearing the mix, tuning it and redoing it stay free either way."
+      "body": "When the preview sounds right, press Download WAV under the result: the mix you tuned is written to a WAV file in your browser, from the files that never left your device. The button itself tells you what a press needs before it writes that file. Hearing the mix, tuning it and redoing it stay free."
     },
     {
       "id": "common-failures",
