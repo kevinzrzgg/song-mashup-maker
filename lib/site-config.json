@@ -294,22 +294,6 @@
     {
       "label": "Pricing",
       "href": "/pricing/"
-    },
-    {
-      "label": "How to make a mashup",
-      "href": "/how-to-make-a-song-mashup/"
-    },
-    {
-      "label": "What is a mashup",
-      "href": "/what-is-a-song-mashup/"
-    },
-    {
-      "label": "Vs Lacuna",
-      "href": "/song-mashup-maker-vs-lacuna/"
-    },
-    {
-      "label": "Mix two songs",
-      "href": "/mix-two-songs-together/"
     }
   ],
   "navGroups": [],
@@ -1018,6 +1002,10 @@
         {
           "label": "Vs Lacuna",
           "href": "/song-mashup-maker-vs-lacuna/"
+        },
+        {
+          "label": "Mix two songs",
+          "href": "/mix-two-songs-together/"
         }
       ]
     },

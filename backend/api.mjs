@@ -95,6 +95,20 @@ async function stripe(env, method, path, form) {
   return response.ok ? data : { error: data?.error || { message: `stripe_${response.status}` } };
 }
 
+// Decodes the payload of a JWT the token endpoint returned (the sign-in start
+// asks for the openid scope, so the exchange answer carries it).
+function idTokenClaims(idToken) {
+  if (typeof idToken !== "string") return null;
+  const part = idToken.split(".")[1];
+  if (!part) return null;
+  try {
+    const b64 = part.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (part.length % 4)) % 4);
+    return JSON.parse(atob(b64));
+  } catch {
+    return null;
+  }
+}
+
 function isBrowserNavigation(request) {
   return (request.headers.get("sec-fetch-mode") || "") === "navigate" || (request.headers.get("accept") || "").includes("text/html");
 }
@@ -586,11 +600,11 @@ export async function handleApi(request, env) {
     });
     if (!tokenRes.ok) return backTo("failed");
     const token = await tokenRes.json();
-    const infoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-      headers: { authorization: `Bearer ${token.access_token}` },
-    });
-    if (!infoRes.ok) return backTo("failed");
-    const info = await infoRes.json();
+    // The token exchange talked to oauth2.googleapis.com directly over TLS; its
+    // id_token carries the same identity claims (sub, email, name, picture) the
+    // userinfo endpoint would return, so no second host is called.
+    const info = idTokenClaims(token.id_token);
+    if (!info || !info.sub) return backTo("failed");
     const sessionToken = randomHex(32);
     const hash = await sha256(sessionToken);
     const expires = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
