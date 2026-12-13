@@ -1,74 +1,57 @@
 {
   "title": "Contact Song Mashup Maker",
-  "description": "Write to Song Mashup Maker through the form on this page or by email to hello@song-mashup-maker.com.",
-  "h1": "Contact",
-  "heroText": "Write through the form on this page, or email hello@song-mashup-maker.com directly. The site keeps form messages for the owner.",
+  "description": "Write to the owner through the message form: a result that looks wrong, a missing feature, a billing question or a privacy request.",
+  "h1": "Contact Song Mashup Maker",
+  "heroText": "The message form on this page goes straight to the site owner. Every message is read, and a specific one gets a specific answer.",
   "ctas": [
     {
-      "label": "See plan limits",
-      "href": "/pricing/",
+      "label": "Read how the site works",
+      "href": "/about/",
       "primary": false
     }
   ],
   "sections": [
     {
       "id": "what-to-write",
-      "title": "What to include",
-      "body": "One message, one problem. The owner reads the form; this page does not name a reply hour.",
+      "title": "What to write",
+      "body": "Tell the owner what you were doing and what you expected, and include whatever lets the problem be reproduced.",
       "items": [
         {
-          "title": "A mix that sounds wrong",
-          "body": "Name both files' lengths, the tempo, pitch and level you set, and the result you expected. Do not attach copyrighted audio you cannot share."
-        },
-        {
-          "title": "A plan or a charge",
-          "body": "Include the plan name, the date of the charge, and the last four digits only if your bank shows them. Plan limits live on [pricing](/pricing/)."
-        },
-        {
-          "title": "A privacy or deletion request",
-          "body": "Say which account email to look up, and whether you want a copy or deletion. The [privacy](/privacy/) page says what a plan stores."
+          "title": "A result that looks wrong",
+          "body": "Include the two songs' formats and lengths, the tempo and pitch values you set, and the result you expected."
         },
         {
           "title": "A missing feature",
-          "body": "Say the job you wanted done and the two files you already have. The owner notes it. A new control is not added from one note."
+          "body": "Describe the step you were on and what you wanted the tool to do next."
+        },
+        {
+          "title": "Billing or a paid plan",
+          "body": "Include the email address you paid with and the plan. Refund terms are on the refunds page."
+        },
+        {
+          "title": "Privacy or deletion",
+          "body": "Say what you want removed and the email address on the account, if you have one."
         }
       ]
     },
     {
-      "id": "what-we-cannot-help",
-      "title": "What this page cannot do",
-      "body": "The form is not a rights desk and not a repair service for files the browser cannot decode.",
-      "items": [
-        {
-          "title": "Rights you do not hold",
-          "body": "The site cannot clear, license, or bless a song you do not have the right to use. Bring files you already may use, then mix them on the [home page](/)."
-        },
-        {
-          "title": "A live mix on a phone call",
-          "body": "There is no phone number. A call cannot be booked from this page."
-        },
-        {
-          "title": "Another product's account",
-          "body": "A login, a charge, or a file on another site has to go to that site. This form only reaches Song Mashup Maker."
-        }
-      ]
+      "id": "what-we-cannot-help-with",
+      "title": "What the site cannot help with",
+      "body": "No one here can clear rights for copyrighted songs or tell you whether your mix is allowed: that belongs with the rights holders, so mix rights-cleared audio. Questions about other sites' tools belong with those sites."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "ContactPage",
-    "name": "Contact Song Mashup Maker",
-    "url": "https://song-mashup-maker.com/contact/",
-    "description": "Message form for wrong mixes, missing features, billing and deletion requests.",
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": "Song Mashup Maker",
-      "url": "https://song-mashup-maker.com/"
+    "@type": "Article",
+    "headline": "Contact Song Mashup Maker",
+    "author": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker"
     },
     "publisher": {
       "@type": "Organization",
-      "name": "Song Mashup Maker",
-      "url": "https://song-mashup-maker.com/"
-    }
+      "name": "Song Mashup Maker"
+    },
+    "url": "https://song-mashup-maker.com/contact/"
   }
 }

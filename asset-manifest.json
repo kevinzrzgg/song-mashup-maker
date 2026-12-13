@@ -5,13 +5,17 @@
     "/images/hands-faders.png",
     "/images/headphones-listen.png",
     "/images/vision-manifest.json",
-    "/images/entities/saved-mashups.svg",
-    "/images/entities/wav-exports.svg",
-    "/images/entities/batch-files.svg",
-    "/images/entities/maker-monthly.svg",
-    "/images/entities/maker-yearly.svg",
-    "/images/entities/studio-monthly.svg",
-    "/images/entities/studio-yearly.svg"
+    "/images/entities/cmp-browser-mix.svg",
+    "/images/entities/cmp-separations.svg",
+    "/images/entities/cmp-expiry.svg",
+    "/images/entities/cmp-signup.svg",
+    "/images/entities/cmp-intro.svg",
+    "/images/entities/vs-lacuna-what-it-makes.svg",
+    "/images/entities/vs-lacuna-where-it-runs.svg",
+    "/images/entities/vs-lacuna-free-use.svg",
+    "/images/entities/vs-lacuna-stems.svg",
+    "/images/entities/vs-lacuna-download.svg",
+    "/images/entities/vs-lacuna-signup.svg"
   ],
   "missing": []
 }

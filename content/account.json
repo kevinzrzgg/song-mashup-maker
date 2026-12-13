@@ -1,0 +1,55 @@
+{
+  "title": "Your Account — Song Mashup Maker",
+  "description": "What your Song Mashup Maker account shows: your plan, the cloud separations left this month, and your receipts.",
+  "h1": "Your Account",
+  "heroText": "An account on this site does one job: it remembers what you bought. The free mixer needs none of it.",
+  "ctas": [
+    {
+      "label": "See plans and prices",
+      "href": "/pricing/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-you-see",
+      "title": "What you see",
+      "body": "After signing in, one screen answers the three questions a paying visitor has.",
+      "items": [
+        {
+          "title": "Your plan",
+          "body": "The plan you are on and when it next renews."
+        },
+        {
+          "title": "Separations left",
+          "body": "How many cloud separations your plan allows this month and how many you have used."
+        },
+        {
+          "title": "Receipts",
+          "body": "Every charge with its Stripe receipt, for expenses or refunds."
+        }
+      ]
+    },
+    {
+      "id": "manage-your-plan",
+      "title": "Changing or cancelling",
+      "body": "You can cancel your subscription yourself; the steps and what happens to the credits you have already paid for are on the refunds and cancellation page. To move to a bigger or smaller plan, choose a new one on the pricing page."
+    },
+    {
+      "id": "sign-in-trouble",
+      "title": "If you cannot sign in",
+      "body": "Write to us through the contact form with the email address you paid with, and say what happens when you try to sign in. We can match your purchase and get you back in."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Your Account",
+    "url": "https://song-mashup-maker.com/account/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker",
+      "url": "https://song-mashup-maker.com/"
+    }
+  }
+}

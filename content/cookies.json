@@ -1,0 +1,24 @@
+{
+  "title": "Cookie Policy — Song Mashup Maker",
+  "description": "Cookie Policy for Song Mashup Maker: data practices, commitments, and how to reach the operator.",
+  "h1": "Cookie Policy",
+  "heroText": "This page states the cookie policy for Song Mashup Maker. Practices change only after this page is updated.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "cookies",
+      "title": "Cookies",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described before any of them is set. The cookies the site does set are there for something you asked for: a session cookie that keeps you signed in after you sign in, and a short-lived cookie that carries your checkout state so the confirmation page knows which plan you were buying. Both expire on their own; clearing them in your browser ends those features until you sign in or check out again."
+    },
+    {
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "Song Mashup Maker is an independent site run by its owner. It is not affiliated with, endorsed by, or connected to lacuna.fm, RaveDJ, TwoShot, Musci, or any other product, service, or trademark holder its pages describe or compare itself with."
+    }
+  ],
+  "schema": {
+    "@type": "WebPage",
+    "name": "Cookie Policy",
+    "dateModified": "2026-12-13"
+  }
+}

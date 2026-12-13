@@ -1,122 +1,50 @@
 {
   "title": "Checkout — Song Mashup Maker",
-  "description": "Pay for Maker or Studio on Song Mashup Maker. The figure you confirm is the price for this period. Cancel later from your account.",
+  "description": "How payment works on Song Mashup Maker: pick a plan on the pricing page, pay by card through Stripe, and your cloud separations are ready right away.",
   "h1": "Checkout",
-  "heroText": "You chose a plan on the pricing page. This screen takes you to Stripe's secure checkout, where you confirm the plan name and price before you pay. Maker monthly is $1 for its first month, then $9 a month. Card details go to Stripe, never to a form on this site.",
+  "heroText": "Payment on this site is one card form and nothing else. You choose a plan on the pricing page, pay through Stripe, and the cloud separations on that plan are ready in the tool straight away.",
   "ctas": [
     {
-      "label": "Back to pricing",
+      "label": "Choose a plan",
       "href": "/pricing/",
-      "primary": false
+      "primary": true
     }
   ],
   "sections": [
     {
-      "id": "what-you-are-buying",
-      "title": "What you are buying",
-      "body": "On the provider’s screen, confirm the plan name beside the figure. A different plan is chosen on [pricing](/pricing/).",
-      "table": {
-        "caption": "Plans on sale",
-        "columns": [
-          "Plan",
-          "Status",
-          "Saved mashups",
-          "Wav exports / month",
-          "Batch files"
-        ],
-        "rows": [
-          {
-            "cells": [
-              "Maker, monthly",
-              "On sale",
-              "15",
-              "30",
-              "6"
-            ],
-            "status": "working",
-            "recordKey": "maker-monthly"
-          },
-          {
-            "cells": [
-              "Maker, yearly",
-              "On sale",
-              "15",
-              "30",
-              "6"
-            ],
-            "status": "working",
-            "recordKey": "maker-yearly"
-          },
-          {
-            "cells": [
-              "Studio, monthly",
-              "On sale",
-              "60",
-              "120",
-              "20"
-            ],
-            "status": "working",
-            "recordKey": "studio-monthly"
-          },
-          {
-            "cells": [
-              "Studio, yearly",
-              "On sale",
-              "60",
-              "120",
-              "20"
-            ],
-            "status": "working",
-            "recordKey": "studio-yearly"
-          }
-        ]
-      }
-    },
-    {
-      "id": "before-you-pay",
-      "title": "Before you pay",
-      "body": "Cancel anytime from your account. That stops the next charge.",
-      "items": [
+      "id": "how-checkout-works",
+      "title": "How it works",
+      "body": "Four steps, and none of them asks for anything but a card and an email address.",
+      "steps": [
         {
-          "title": "Cancel path",
-          "body": "A charge already made is not returned by cancel alone. The [refunds page](/refunds/) says how to ask."
+          "title": "Choose a plan",
+          "body": "Every plan and pack, with its price and allowance, sits on the pricing page. Pick the one that fits how often you separate tracks."
         },
         {
-          "title": "Receipt",
-          "body": "Stripe emails the receipt. Keep it if you later ask about that charge."
+          "title": "Pay by card",
+          "body": "Checkout runs on Stripe, the payment provider. Your card details go to Stripe, not to this site."
         },
         {
-          "title": "A mix problem is not a charge",
-          "body": "Paying does not repair a mix. Start again on the [home page](/)."
+          "title": "The plan is active immediately",
+          "body": "Your cloud separation count appears in your account as soon as the payment clears — no waiting, no manual step."
+        },
+        {
+          "title": "Use it from the tool",
+          "body": "Open the mixer, load the song you want split, and start a cloud separation like the free mixing you already know."
         }
       ]
-    }
-  ],
-  "faq": [
-    {
-      "question": "What if the charge fails?",
-      "answer": "The provider shows the failure on its own screen. Nothing is marked paid until that provider confirms the charge."
     },
     {
-      "question": "Is today's charge repeated today?",
-      "answer": "No. The next charge is at the renewal date the provider confirms. It is not a second charge today."
-    },
-    {
-      "question": "Where do I ask about a charge after I pay?",
-      "answer": "Use the [contact form](/contact/). Include the plan name, the date, and the account email. Do not send the card number."
+      "id": "after-payment",
+      "title": "After payment",
+      "body": "A receipt arrives by email from Stripe for every charge. A one-time pack's credits never expire; a subscription renews on its billing cycle until you cancel it. If a charge looks wrong, or the tool did not deliver what you paid for, write to us through the contact form and we will fix it or refund it under our refund policy."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Checkout — Song Mashup Maker",
+    "name": "Checkout",
     "url": "https://song-mashup-maker.com/checkout/",
-    "description": "Song Mashup Maker checkout for the Maker and Studio plans, paid through Stripe's secure checkout.",
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": "Song Mashup Maker",
-      "url": "https://song-mashup-maker.com/"
-    },
     "publisher": {
       "@type": "Organization",
       "name": "Song Mashup Maker",

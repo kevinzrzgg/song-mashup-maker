@@ -1,185 +1,181 @@
 {
-  "title": "How to Make a Song Mashup: Step-by-Step Guide",
-  "description": "A mashup maker that overlays two whole songs in the browser. You set tempo, pitch and level by hand. No auto stem split, no account to preview.",
-  "updatedAt": "2026-12-13",
-  "h1": "How to make a song mashup",
-  "heroText": "A song mashup maker, on this site, overlays two rights-cleared audio files so they play together at the same time. You can do it in your browser on the first screen, with no mixer, no download and no sign-in. Load your two files, nudge tempo, pitch and level until they sit, and hear the mix straight away. The tool does not split stems, and it does not stop because a pair is a poor match.",
-  "ctas": [
-    {
-      "label": "Try the overlay on the home page",
-      "href": "/",
-      "primary": true
-    }
-  ],
+  "title": "How to Make a Song Mashup (Beginner Guide)",
+  "description": "Make your first mashup in a browser in about twenty minutes: pick two songs that fit, match tempo and key, set the levels, and download the mix. No software to install.",
+  "h1": "How to Make a Song Mashup",
+  "heroText": "A mashup puts the vocal of one song over the instrumental of another, and you can build one in your browser without installing anything or signing up. This guide walks the whole job: choosing the two songs, matching their speed and key, setting the levels, and saving the mix.",
+  "ctas": [],
   "sections": [
     {
-      "id": "start-now",
-      "title": "Start here: follow along with the on-page tool",
-      "body": "The fastest way to learn how to mashup songs is to do one, end to end, and this guide follows the site's own mashup maker in the order you will use it. The maker is a browser mashup tool embedded on the [home page](/#mix-tool): you pick two songs, it mixes them locally without upload, and your files never leave your device while it works. A click of play returns a preview in about two seconds, and no login is required to try a pair. A song mashup creator in this shape leaves every call to you: it plays your two recordings whole rather than rewriting them, so the mix you end up with is the mix you tuned. Open it with your two files and follow the sections below."
+      "id": "answer",
+      "title": "How to make a song mashup, start to finish",
+      "body": "The whole job is five moves, and the free mixer on the [home page](/) does all of them. Most first mixes take well under an hour.",
+      "steps": [
+        {
+          "title": "Pick two songs that can share a beat",
+          "body": "Look for tracks whose speeds sit within about 10 BPM of each other and whose moods do not fight. Use rights-cleared audio, and start with songs you know well enough to hear when something slips."
+        },
+        {
+          "title": "Load both songs into the mixer",
+          "body": "The tool carries 2 tracks. Open the mixer, drop one song in each, and decide which one carries the vocal and which one carries the backing."
+        },
+        {
+          "title": "Set which song is louder",
+          "body": "One track leads and one supports. Nudge each track's loudness by hand until the lead voice sits in front and the backing sits under it instead of on top of it."
+        },
+        {
+          "title": "Match tempo and key by hand",
+          "body": "Trim one song's speed until both lock to the same beat, then move its pitch in whole semitones until the notes agree. Small moves; re-check after each one."
+        },
+        {
+          "title": "Preview the mix, then download it",
+          "body": "Listen as many times as you like, fix what sounds off, and download the finished mix. Nothing leaves your device on the free path."
+        }
+      ]
     },
     {
-      "id": "pick-your-tracks",
-      "title": "Pick two songs that fit (tempo and key)",
-      "body": "A mashup works when the two songs can agree before you touch a control. Listen to each track once and check two things by ear: tempo, whether the beats move at a similar pace, and key, whether the notes sit in compatible keys. You will nudge both later; the closer they already are, the fewer nudges you need. Pick two tracks of a similar mood first: wildly different genres can work, but a first mashup is easier when the two already feel related.",
+      "id": "pick-vocal",
+      "title": "Pick a vocal and a backing that fit",
+      "body": "The mashup lives or dies on the two parts you choose, long before any knob is touched.",
       "items": [
         {
-          "title": "Rights first",
-          "body": "Use audio you have the right to use: your own recordings, licensed material, or commercially adaptable samples with their credit. Each example this site serves comes with a short credit, so you know its source before you mix with it."
+          "title": "A vocal stem that stands alone",
+          "body": "A vocal stem is the isolated lead voice of a song. Pick one clean lead voice with few effects and no doubled or stacked vocals; busy, processed voices are hard to place over a different backing."
         },
         {
-          "title": "Lead and underlay",
-          "body": "Decide which track leads before you load anything. The lead is the one you want to hear in front; the underlay fills the space around it. That decision saves you adjusting levels later."
+          "title": "An instrumental stem with room",
+          "body": "An instrumental stem is the song's backing without its lead voice. Choose one that leaves space in the middle of the sound, and if the low end turns to mud, quiet one track's bass rather than both."
+        },
+        {
+          "title": "Speeds within a few BPM",
+          "body": "The closer the two tempos, the less stretching one of them needs, and the more natural both keep sounding. Ten BPM apart is workable; twenty is a fight."
+        },
+        {
+          "title": "A sample credit for both songs",
+          "body": "If you publish the mix, name both original songs and their performers in your description. A sample credit does not clear the rights by itself; for anything commercial, ask the rights holders first."
         }
       ]
     },
     {
-      "id": "align-them",
-      "title": "Three steps: load, align, balance",
-      "body": "The alignment is manual, by design: you make the calls, the tool plays the result. This is where two songs playing at once become a mashup — until tempo, pitch, level and start are set so the lead sits in front, you only have a stack. The [song mashup meaning](/what-is-a-song-mashup/) is the placed pair: both still themselves, and both agreeing enough to read as one piece.",
+      "id": "align",
+      "title": "Align the two songs",
+      "body": "Alignment is where a mashup is won. Work in this order and check with your ears at each step.",
       "steps": [
         {
-          "title": "Load both files",
-          "body": "Drop the lead into the first well and the underlay into the second. Both decode in your browser, and the overlay is ready to preview on the same screen."
+          "title": "Line up the downbeat",
+          "body": "Put bar one of the vocal on bar one of the backing. If the grid drifts over the first eight bars, trim the speed a little and listen again."
         },
         {
-          "title": "Align the two",
-          "body": "Nudge the tempo of one track toward the other until the beats stop drifting, then set the pitch so the notes agree rather than clash. Small moves beat large ones: listen to a few bars after each change, and only go as far as the voice or instrument still sounds natural."
+          "title": "Move the key in semitones",
+          "body": "When notes clash, shift one track's pitch up or down in whole semitones. One or two steps is usually enough; beyond that, the songs may be the wrong pair."
         },
         {
-          "title": "Balance the volume",
-          "body": "Raise the lead and lower the underlay until the front track sits clearly on top. If you cannot hear the underlay at all, bring it back up a little."
+          "title": "Balance the levels against each other",
+          "body": "Set the vocal track a touch forward, then bring the backing up until it drives the mix without covering the words. Adjust each track's loudness by hand rather than with one master volume."
+        },
+        {
+          "title": "Preview mix in short loops",
+          "body": "Loop the first eight bars and fix it there before you listen to the whole thing. A preview mix costs nothing and catches most problems early."
+        },
+        {
+          "title": "Download mix and listen once more",
+          "body": "Save the file, then play it start to finish somewhere else, like your phone. Anything that slides or clashes shows up on a second listen."
         }
       ]
-    },
-    {
-      "id": "preview-and-tune",
-      "title": "Listen to the preview and fine-tune",
-      "body": "Press play and hear the mix. Replay it as often as you like and redo the same mix with new settings until it sounds right — nothing is final until you are happy. After the first preview, the fine-tuning controls appear.",
-      "steps": [
-        {
-          "title": "Meet the bars with the start offsets",
-          "body": "Start of first song and Start of second song sit under the preview, in seconds. Each one skips the beginning of that file so the parts that should meet actually meet; the rest of the file still plays through. Move a slider a little and replay — do not jump it to a number you guessed."
-        },
-        {
-          "title": "Choose how they play",
-          "body": "Under More options, the How they play menu is the choice between overlay and sequence. Play both at once starts the two files together and stacks them for the length of the longer one. One after the other plays the first file through, then the second starts. There is no crossfade and no gap control between the two files; to lead with the other file, load it into the first well and preview again."
-        },
-        {
-          "title": "Pick the louder song",
-          "body": "Louder song, also under More options, picks which file sits in front when both play at once, and Swap flips that choice. A sequence plays each file at the same loudness, one after the other."
-        }
-      ],
-      "table": {
-        "caption": "The maker's controls and what each one changes",
-        "columns": [
-          "Control",
-          "Where it sits",
-          "What it changes"
-        ],
-        "rows": [
-          {
-            "cells": [
-              "Tempo, pitch, level",
-              "First screen",
-              "How fast the beats move, how high the notes sit, how loud each side plays"
-            ]
-          },
-          {
-            "cells": [
-              "Start of first song, Start of second song",
-              "Under the preview",
-              "Where each file begins, in seconds, so the right parts meet"
-            ]
-          },
-          {
-            "cells": [
-              "How they play",
-              "More options",
-              "Play both at once, or one after the other"
-            ]
-          },
-          {
-            "cells": [
-              "Louder song, Swap",
-              "More options",
-              "Which file sits in front when both play at once"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "id": "export-your-mashup",
-      "title": "Export your mashup",
-      "body": "When the preview sounds right, press Download WAV under the result: the mix you tuned is written to a WAV file in your browser, from the files that never left your device. The button itself tells you what a press needs before it writes that file. Hearing the mix, tuning it and redoing it stay free."
-    },
-    {
-      "id": "what-this-version-does-not-do",
-      "title": "What this version does not do",
-      "body": "Be clear on the edges. This version makes no automatic stem split, so your two files play as whole tracks, not as separated vocals and instruments. There is no AI rewrite: nothing is generated or rearranged, the mashup is your two files, overlaid. There is no catalog song pick: you bring your own audio, and the tool never pulls from a streaming service. The free tier completes the overlay with a friendly wait and no speed promise, and both files stay on your device while the mix is made."
     },
     {
       "id": "when-it-fails",
-      "title": "Common failures and how to fix them",
-      "body": "Most first mashups hit one of these, and each has a short fix.",
+      "title": "When it does not work",
+      "body": "Almost every failed mashup fails for one of four reasons, and each has a fix.",
       "items": [
         {
-          "title": "A file will not open",
-          "body": "The preview stops only when a file will not open or will not decode. The message names the file: replace it and run the same steps again. A poor musical match never stops the tool — a clash is yours to hear and fix."
+          "title": "The tempo drifts",
+          "body": "Long songs slowly fall out of sync even after a good start. Re-trim the speed partway through rather than restarting the whole mix."
         },
         {
-          "title": "The beats drift apart",
-          "body": "Go back to the tempo nudge in step two of the alignment and move in smaller steps, listening a few bars after each change."
+          "title": "The keys clash",
+          "body": "Sour, wavering notes mean the two songs are in keys that fight. Move one track a semitone or two; if nothing helps, swap the backing song."
         },
         {
-          "title": "The notes clash",
-          "body": "Nudge the pitch, only as far as the voice or instrument still sounds natural."
+          "title": "Two lead vocals fight",
+          "body": "A vocal over a vocal is noise, not a mashup. Pull the lead voice out of one song instead: the paid plans sell cloud separations, where a stronger cloud model splits a song into its vocal and backing parts."
         },
         {
-          "title": "One track buries the other",
-          "body": "Rebalance the level until the lead clearly sits on top of the underlay."
-        },
-        {
-          "title": "It still sounds wrong",
-          "body": "If tempo, pitch, level and start are all set and the pair still fights, these two tracks do not work together as music. Pick a different partner for your lead — the overlay stays open for the next pair."
+          "title": "The material was wrong, not the mix",
+          "body": "Some pairs never agree no matter the settings. That is a song choice problem; go back to the picking step before blaming your ears or the tool."
         }
       ]
     },
     {
-      "id": "rights",
-      "title": "A note on rights",
-      "body": "Only upload audio you are allowed to use. If a sample is included, it comes from commercially adaptable libraries, and the site gives a short credit for each one, so you know its source before you mix with it. Rights are the baseline for every mashup made here."
+      "id": "try-it",
+      "title": "Make your first one now",
+      "body": "Open the free mixer and run the five steps on two songs you already know."
     }
   ],
-  "faqTitle": "Mashup maker FAQ",
   "faq": [
     {
-      "question": "What does a song mashup maker do here?",
-      "answer": "It overlays two whole songs in the browser. You set tempo, pitch and level by hand. It does not split stems and it does not write a new song."
+      "question": "Do I need to install software or create an account?",
+      "answer": "No. The mixer runs in your browser: load two songs, adjust, preview and download, all without installing anything or signing in."
     },
     {
-      "question": "Do I need an account to make a mashup?",
-      "answer": "No. The overlay runs in your browser with no sign-in. Load two files and preview the mix straight away. A paid plan is only for saving and exporting, as described on the [pricing page](/pricing/)."
+      "question": "Is making a mashup free here?",
+      "answer": "Yes. Mixing and downloading two songs runs on your own device at no cost and with no usage counter. Only cloud separations are sold, on the [pricing page](/pricing/)."
     },
     {
-      "question": "Is this an AI mashup maker?",
-      "answer": "No. Nothing is generated, separated or rearranged: the tool plays your two recordings whole, and every tempo, pitch and level call is yours to make by ear."
+      "question": "Where are my audio files processed?",
+      "answer": "On the free path, in your browser on your own device, and the files are never uploaded. A cloud separation is different: that one file is sent to the site's server and processed there."
     },
     {
-      "question": "Which track should be the lead?",
-      "answer": "The lead is the track you want to hear in front; the underlay sits underneath it. Choose before you load, and set the level so the lead clearly sits on top."
+      "question": "Can I publish or sell my mashup?",
+      "answer": "Publishing a mashup made from copyrighted songs usually needs permission from the rights holders. Give both songs a sample credit if you post it, and for anything commercial, ask first. This guide is not legal advice."
     },
     {
-      "question": "Why did the tool stop?",
-      "answer": "Only because a file will not open or decode. A poor match does not stop the preview. Nudge tempo, pitch or level, or pick another file."
+      "question": "What is a vocal stem?",
+      "answer": "The isolated lead voice of a song, with the backing removed. A mashup pairs one song's vocal stem with another song's instrumental stem. Here you supply the parts or separate them with a paid cloud separation."
     },
     {
-      "question": "What should I try first if the beats drift apart?",
-      "answer": "Nudge the tempo of one track toward the other, a little at a time, and listen to a few bars after each change before moving on to pitch and level."
-    },
-    {
-      "question": "Where do I start?",
-      "answer": "Work down this page in order — pick the pair, then load, align and balance, then fine-tune and export. Each step maps to a control on the maker's first screen."
+      "question": "How long does a first mashup take?",
+      "answer": "Most first attempts come together in under an hour, including picking the songs and fixing alignment. A second mix on songs you have already prepared is much faster."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://song-mashup-maker.com/how-to-make-a-song-mashup/#article",
+        "headline": "How to Make a Song Mashup",
+        "author": {
+          "@type": "Organization",
+          "name": "Song Mashup Maker"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Song Mashup Maker"
+        },
+        "url": "https://song-mashup-maker.com/how-to-make-a-song-mashup/"
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://song-mashup-maker.com/how-to-make-a-song-mashup/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do I need to install software or create an account?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The mixer runs in your browser: load two songs, adjust, preview and download, all without installing anything or signing in."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is making a mashup free here?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Mixing and downloading two songs runs on your own device at no cost and with no usage counter."
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

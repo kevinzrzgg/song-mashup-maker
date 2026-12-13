@@ -109,6 +109,48 @@ function SignInControl({ menuOnly, me }: { menuOnly?: boolean; me: Me | null }) 
   );
 }
 
+/** The header's one secondary menu: the guides, grouped under their own
+ * trigger so the bar stays short (the owner, 2026-12: important entries in the
+ * header, the rest in a second-level menu, inner pages in the footer). */
+function GuidesMenu({ trigger, path, onNavigate }: { trigger: { label: string; href: string }; path: string; onNavigate?: () => void }) {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  const guides = [
+    { label: "How to make a mashup", href: "/how-to-make-a-song-mashup/" },
+    { label: "What is a mashup?", href: "/what-is-a-song-mashup/" },
+    { label: "Vs lacuna.fm", href: "/song-mashup-maker-vs-lacuna/" },
+  ];
+  return (
+    <div
+      className={`nav-group${open ? " is-open" : ""}`}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={close}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) close(); }}
+    >
+      <button
+        type="button"
+        className="links-link nav-trigger"
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        onKeyDown={(event) => { if (event.key === "Escape") { close(); (event.currentTarget as HTMLButtonElement).blur(); } }}
+      >
+        {trigger.label}
+      </button>
+      <div className="nav-panel" hidden={!open}>
+        <a href={trigger.href} aria-current={trigger.href === path ? "page" : undefined} onClick={() => { close(); onNavigate?.(); }}>
+          All guides
+        </a>
+        {guides.map((item) => (
+          <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined} onClick={() => { close(); onNavigate?.(); }}>
+            {item.label}
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath?: string }) {
   const t = uiStringsFor(config.language);
   const me = useMe();
@@ -118,17 +160,22 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   useEffect(() => {
     trackPageView();
   }, [path]);
+  const isGuides = (item: { label: string; href: string }) => /guide|what-is|vs-/.test(item.href);
   return (
     <>
     <header className="site-header">
       <div className="wrap bar-row">
         <Brand config={config} />
         <nav className="links" aria-label={config.brandName}>
-          {links.map((item) => (
-            <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined}>
-              {item.label}
-            </a>
-          ))}
+          {links.map((item) =>
+            isGuides(item) ? (
+              <GuidesMenu key={item.href} trigger={item} path={path} onNavigate={() => setOpen(false)} />
+            ) : (
+              <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined}>
+                {item.label}
+              </a>
+            )
+          )}
         </nav>
         <SignInControl me={me} />
         <button
@@ -142,11 +189,22 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
         </button>
       </div>
       <nav id="site-menu" aria-label={config.brandName} className={open ? "menu-panel is-open" : "menu-panel"} hidden={!open}>
-          {links.map((item) => (
+          {links.filter((item) => !isGuides(item)).map((item) => (
             <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined} onClick={() => setOpen(false)}>
               {item.label}
             </a>
           ))}
+          {links.filter(isGuides).map((item) => (
+            <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined} onClick={() => setOpen(false)}>
+              {item.label}
+            </a>
+          ))}
+          {links.filter(isGuides).flatMap((item) => [
+            { label: "What is a mashup?", href: "/what-is-a-song-mashup/" },
+            { label: "Vs lacuna.fm", href: "/song-mashup-maker-vs-lacuna/" },
+          ].map((g) => (
+            <a key={`${item.href}-${g.href}`} href={g.href} onClick={() => setOpen(false)}>{g.label}</a>
+          )))}
           <a href="/pricing/" onClick={() => setOpen(false)}>{t.saveExport}</a>
           <SignInControl menuOnly me={me} />
       </nav>

@@ -1,118 +1,59 @@
 {
   "title": "About Song Mashup Maker",
-  "description": "Song Mashup Maker overlays two rights-cleared songs in your browser. Manual tempo, pitch and level. No stem split. Independent, not affiliated with any label.",
+  "description": "What Song Mashup Maker is, how the mixer works in your browser, what it does not do, and who runs it.",
   "h1": "About Song Mashup Maker",
-  "heroText": "Song Mashup Maker is for people who already have two songs they may use and want to hear both together before they open a full editor.",
+  "heroText": "Song Mashup Maker is a free online mixer for people who want to hear two songs layered together without installing software or creating an account.",
   "ctas": [
     {
-      "label": "Make a mashup",
+      "label": "Try the mixer",
       "href": "/",
       "primary": true
-    },
-    {
-      "label": "Write to the owner",
-      "href": "/contact/",
-      "primary": false
     }
   ],
   "sections": [
     {
-      "id": "how-a-result-is-made",
-      "title": "How a result is made",
-      "body": "Follow the steps in order. Stop when a step refuses the file.",
-      "steps": [
+      "id": "what-it-is",
+      "title": "What it is",
+      "body": "The site does one job: overlay two songs so both still play in full, and let you hear the result before you commit to anything. It is for people who already have the audio, not for people who want new music written for them."
+    },
+    {
+      "id": "how-a-mix-is-made",
+      "title": "How a mix is made",
+      "body": "The mixer runs in your browser. You drop in two audio files; they are decoded on your device and never uploaded, and the mix you download is produced there too. You set the tempo match by hand until the beats lock, then adjust pitch and loudness.",
+      "items": [
         {
-          "title": "What it reads",
-          "body": "Two local audio files you already have the right to use. A phone recording, a voice memo, or a track you licensed counts. A file the browser cannot decode is refused before any mix starts."
+          "title": "The one step that leaves your device",
+          "body": "Splitting a finished song into a vocal stem and an instrumental stem needs a stronger cloud model, and that job runs on the site server. It is the only paid step, and the only one that sends your file anywhere."
         },
         {
-          "title": "Where it runs",
-          "body": "Browser separation keeps both decodes and the mix on this device. A phone browser can overlay the two files. There is no cloud step, and no account is required to hear the result."
-        },
-        {
-          "title": "What it returns",
-          "body": "Both songs still play in full, stacked or one after the other. You set which file is louder, then tempo, pitch and level, and download mix from the [home page](/)."
-        },
-        {
-          "title": "What the device limits",
-          "body": "A very long pair can stall a low-memory phone. Shorten the files or use a desktop browser. The tool does not invent missing audio when a decode fails."
-        },
-        {
-          "title": "What this method cannot do",
-          "body": "There is no instrumental stem split. There is no automatic key match, and the tool will not name a mismatch reason."
+          "title": "Where it works",
+          "body": "A recent desktop browser such as Chrome or Edge. Very long files depend on what your device memory can handle."
         }
       ]
     },
     {
       "id": "what-it-does-not-do",
-      "title": "What it leaves out",
-      "body": "These are product choices, not gaps in the player.",
-      "items": [
-        {
-          "title": "No song catalog",
-          "body": "The site does not hand you a beat or a song library to pick from. You bring both files, and the one credited example pair on the home page shows what a pair looks like. You keep the credit for anything you did not make."
-        },
-        {
-          "title": "No label desk",
-          "body": "There is no store upload, lyric video, or publishing paperwork. Those jobs stay in the tools built for them."
-        }
-      ]
+      "title": "What it does not do",
+      "body": "No song generation, no MIDI, no lyrics, no automatic syncing: you match the tracks by ear and by hand. The site does not host or publish mixes; the result lives on your device once you download it."
     },
     {
       "id": "who-runs-it",
       "title": "Who runs it",
-      "body": "Song Mashup Maker is an independent site run by its owner. It is not affiliated with, endorsed by, or sponsored by any record label, distributor, or other music product named on these pages.",
-      "items": [
-        {
-          "title": "No invented team",
-          "body": "There is no staff page, no named founder, and no credential the owner did not give. The site name is the only name used."
-        },
-        {
-          "title": "How to reach the owner",
-          "body": "Use the form on the [contact page](/contact/). That form is how a visitor reaches the owner."
-        },
-        {
-          "title": "Plans, if you save mixes",
-          "body": "Hearing a mix is free on the [home page](/). Saving mixes and wav exports sit on [pricing](/pricing/)."
-        }
-      ]
+      "body": "Song Mashup Maker is an independent site run by its owner. Corrections, questions and deletion requests reach the owner through the contact form."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "AboutPage",
-        "name": "About Song Mashup Maker",
-        "url": "https://song-mashup-maker.com/about/",
-        "description": "How Song Mashup Maker overlays two rights-cleared songs in the browser, what it leaves out, and who runs it.",
-        "isPartOf": {
-          "@type": "WebSite",
-          "name": "Song Mashup Maker",
-          "url": "https://song-mashup-maker.com/"
-        },
-        "publisher": {
-          "@type": "Organization",
-          "name": "Song Mashup Maker",
-          "url": "https://song-mashup-maker.com/"
-        }
-      },
-      {
-        "@type": "Article",
-        "headline": "About Song Mashup Maker",
-        "author": {
-          "@type": "Organization",
-          "name": "Song Mashup Maker",
-          "url": "https://song-mashup-maker.com/"
-        },
-        "publisher": {
-          "@type": "Organization",
-          "name": "Song Mashup Maker",
-          "url": "https://song-mashup-maker.com/"
-        },
-        "mainEntityOfPage": "https://song-mashup-maker.com/about/",
-        "about": "Browser overlay of two rights-cleared audio files with manual tempo, pitch and level."
-      }
-    ]
+    "@type": "Article",
+    "headline": "About Song Mashup Maker",
+    "author": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker"
+    },
+    "url": "https://song-mashup-maker.com/about/"
   }
 }
