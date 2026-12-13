@@ -82,6 +82,28 @@ export function PageFaq({ faq, title }: { faq: PageContent["faq"]; title?: strin
   );
 }
 
+/** A long guide's "On this page" index: one link per rendered section (plus the
+ *  FAQ when the page has one), so the page's own headings are reachable by
+ *  click and not only by scroll. The same rule as components/PageIndex.tsx,
+ *  which serves the Layout-based reading pages. */
+export function PageToc({ content }: { content: PageContent }) {
+  const entries = [
+    ...content.sections.map((section) => ({ id: section.id, title: section.title })),
+    ...(content.faq && content.faq.length > 0 ? [{ id: "faq", title: content.faqTitle ?? "FAQ" }] : []),
+  ];
+  if (entries.length < 4) return null;
+  return (
+    <nav className="page-toc" aria-label="On this page">
+      <p className="page-toc-label">On this page</p>
+      <ol>
+        {entries.map((entry) => (
+          <li key={entry.id}><a href={`#${entry.id}`}>{entry.title}</a></li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 export function PageShell({
   content,
   children,
@@ -107,6 +129,7 @@ export function PageShell({
           </p>
         ) : null}
       </header>
+      {layout === "guide" ? <PageToc content={content} /> : null}
       {children}
       <PageSections sections={content.sections} />
       <PageFaq faq={content.faq} title={content.faqTitle} />
