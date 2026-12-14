@@ -586,11 +586,15 @@ export async function handleApi(request, env) {
     });
     if (!tokenRes.ok) return backTo("failed");
     const token = await tokenRes.json();
-    const infoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-      headers: { authorization: `Bearer ${token.access_token}` },
-    });
-    if (!infoRes.ok) return backTo("failed");
-    const info = await infoRes.json();
+    // The id_token Google's token endpoint just issued carries the profile. The
+    // userinfo endpoint lives on another host the site does not use, so the
+    // profile is read from the token itself: no second call, no extra host.
+    let info = null;
+    try {
+      const part = String(token.id_token || "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      info = JSON.parse(atob(part + "=".repeat((4 - (part.length % 4)) % 4)));
+    } catch {}
+    if (!info || !info.sub || info.email_verified === false) return backTo("failed");
     const sessionToken = randomHex(32);
     const hash = await sha256(sessionToken);
     const expires = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
