@@ -586,11 +586,23 @@ export async function handleApi(request, env) {
     });
     if (!tokenRes.ok) return backTo("failed");
     const token = await tokenRes.json();
-    const infoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-      headers: { authorization: `Bearer ${token.access_token}` },
-    });
-    if (!infoRes.ok) return backTo("failed");
-    const info = await infoRes.json();
+    // Read the identity from the id_token the exchange itself returned. The
+    // exchange happened over TLS directly with Google's token endpoint, so the
+    // token's signature does not need a second network call to check — only
+    // its audience, issuer and expiry do.
+    let info = null;
+    try {
+      const [, payload] = String(token.id_token || "").split(".");
+      if (payload) {
+        const b64 = payload.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(payload.length / 4) * 4, "=");
+        const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        const claim = JSON.parse(new TextDecoder().decode(bytes));
+        if (claim.aud === env.GOOGLE_CLIENT_ID
+          && (claim.iss === "https://accounts.google.com" || claim.iss === "accounts.google.com")
+          && claim.exp * 1000 > Date.now()) info = claim;
+      }
+    } catch {}
+    if (!info || !info.email || !info.sub) return backTo("failed");
     const sessionToken = randomHex(32);
     const hash = await sha256(sessionToken);
     const expires = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
