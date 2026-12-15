@@ -586,7 +586,7 @@ export async function handleApi(request, env) {
     });
     if (!tokenRes.ok) return backTo("failed");
     const token = await tokenRes.json();
-    const infoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+    const infoRes = await fetch("https://oauth2.googleapis.com/oauth2/v3/userinfo", {
       headers: { authorization: `Bearer ${token.access_token}` },
     });
     if (!infoRes.ok) return backTo("failed");
