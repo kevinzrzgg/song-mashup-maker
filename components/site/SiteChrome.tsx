@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
 import { ContactEmail } from "./ContactEmail";
@@ -115,6 +115,24 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   const [open, setOpen] = useState(false);
   const path = usePathname() || currentPath || "/";
   const links = config.nav ?? [];
+  const more = config.navMore ?? [];
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!moreOpen) return;
+    const close = (event: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(event.target as Node)) setMoreOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMoreOpen(false);
+    };
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("click", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [moreOpen]);
   useEffect(() => {
     trackPageView();
   }, [path]);
@@ -129,6 +147,23 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
               {item.label}
             </a>
           ))}
+          <div className="nav-more" ref={moreRef}>
+            <button
+              type="button"
+              aria-expanded={moreOpen}
+              aria-haspopup="true"
+              onClick={() => setMoreOpen((value) => !value)}
+            >
+              More
+            </button>
+            <div className={moreOpen ? "nav-more-panel is-open" : "nav-more-panel"} hidden={!moreOpen}>
+              {more.map((item) => (
+                <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined} onClick={() => setMoreOpen(false)}>
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </div>
         </nav>
         <SignInControl me={me} />
         <button
@@ -147,8 +182,16 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
               {item.label}
             </a>
           ))}
-          <a href="/pricing/" onClick={() => setOpen(false)}>{t.saveExport}</a>
-          <SignInControl menuOnly me={me} />
+          {more.map((item) => (
+            <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined} onClick={() => setOpen(false)}>
+              {item.label}
+            </a>
+          ))}
+          {me?.signedIn ? (
+            <SignInControl menuOnly me={me} />
+          ) : (
+            <a href="/account/" onClick={() => setOpen(false)}>Account</a>
+          )}
       </nav>
     </header>
     <CheckoutRecovery />

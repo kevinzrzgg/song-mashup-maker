@@ -79,6 +79,41 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   padding: 0 8px;
   border-radius: 10px;
 }
+/* One "More" dropdown keeps the inner pages out of the bar: the bar itself
+   only ever holds Maker, Pricing, the dropdown and the account control. */
+.nav-more { position: relative; display: inline-flex; align-items: center; }
+.nav-more > button {
+  background: none;
+  border: 0;
+  color: var(--paper);
+  cursor: pointer;
+  font: inherit;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border-radius: 10px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nav-more > button:hover { color: var(--accent); }
+.nav-more-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 30;
+  min-width: 230px;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+.nav-more-panel a { display: flex; min-height: 44px; align-items: center; padding: 0 10px; border-radius: 8px; white-space: nowrap; }
+.nav-more-panel a:hover { color: var(--accent); }
 .links a:hover, .far:hover, .menu-panel a:hover { background: #243e58; color: var(--paper); }
 .links a[aria-current="page"] { font-weight: 700; }
 .menu { display: none; }
