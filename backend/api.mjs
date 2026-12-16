@@ -62,6 +62,17 @@ const PLANS = {
     batch_files: 20,
     features: ["60 saved mixes a month", "120 WAV exports a month", "20 files in a batch"],
   },
+  credits: {
+    id: "credits",
+    name: "Credit pack",
+    amount_usd: 9,
+    interval: null,
+    one_off: true,
+    saves_limit: 0,
+    exports_limit: 10,
+    batch_files: 6,
+    features: ["10 WAV exports, one-off", "No subscription, no renewal", "Never expires"],
+  },
 };
 
 // The tier a yearly price renews (same allowances as its monthly tier).
@@ -70,6 +81,7 @@ const TIER_OF_PRICE_VAR = {
   STRIPE_PRICE_MAKER_ANNUAL: "maker-annual",
   STRIPE_PRICE_STUDIO: "studio",
   STRIPE_PRICE_STUDIO_ANNUAL: "studio-annual",
+  STRIPE_PRICE_CREDITS: "credits",
 };
 const PRICE_VAR_OF_TIER = Object.fromEntries(Object.entries(TIER_OF_PRICE_VAR).map(([k, v]) => [v, k]));
 const PLAIN_TAG = /^[a-z0-9][a-z0-9_.-]{0,39}$/;
@@ -234,9 +246,18 @@ async function noteAbandonedCheckout(env, sid, plan) {
 async function subscriptionFor(env, userSub) {
   if (!userSub) return null;
   const row = await env.DB.prepare(
-    "SELECT * FROM shipsite_subscriptions WHERE user_id = ? AND status = 'active' ORDER BY updated_at DESC LIMIT 1",
+    "SELECT * FROM shipsite_subscriptions WHERE user_id = ? AND status = 'active' AND tier != 'credits' ORDER BY updated_at DESC LIMIT 1",
   ).bind(userSub).first();
   return row || null;
+}
+
+// Active credit packs, oldest first. A pack never shadows a subscription row.
+async function packsFor(env, userSub) {
+  if (!userSub) return [];
+  const rows = await env.DB.prepare(
+    "SELECT updated_at FROM shipsite_subscriptions WHERE user_id = ? AND status = 'active' AND tier = 'credits' ORDER BY updated_at ASC",
+  ).bind(userSub).all();
+  return (rows.results || []).map((r) => r.updated_at).filter(Boolean);
 }
 
 function monthStart() {
@@ -244,11 +265,11 @@ function monthStart() {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
 }
 
-async function usageFor(env, userSub) {
+async function usageFor(env, userSub, since) {
   if (!userSub) return { saves: 0, exports: 0 };
-  const since = monthStart();
-  const saves = await env.DB.prepare("SELECT COUNT(*) AS n FROM mashups WHERE user_id = ? AND created_at >= ?").bind(userSub, since).first();
-  const exports = await env.DB.prepare("SELECT COUNT(*) AS n FROM export_events WHERE user_id = ? AND created_at >= ?").bind(userSub, since).first();
+  const from = since || monthStart();
+  const saves = await env.DB.prepare("SELECT COUNT(*) AS n FROM mashups WHERE user_id = ? AND created_at >= ?").bind(userSub, from).first();
+  const exports = await env.DB.prepare("SELECT COUNT(*) AS n FROM export_events WHERE user_id = ? AND created_at >= ?").bind(userSub, from).first();
   return { saves: Number(saves?.n || 0), exports: Number(exports?.n || 0) };
 }
 
@@ -259,10 +280,20 @@ function limitsOf(plan) {
 // What a paid action is released against: the caller's plan and what is left of it.
 async function entitlementFor(env, session) {
   const sub = await subscriptionFor(env, session?.sub);
-  const tier = sub?.tier && PLANS[sub.tier] ? sub.tier : "free";
-  const plan = PLANS[tier];
-  const used = await usageFor(env, session?.sub);
-  return { tier, plan, used };
+  const packs = await packsFor(env, session?.sub);
+  if (sub?.tier && PLANS[sub.tier]) {
+    // A subscription with packs beside it: each pack's exports add to the month's.
+    const plan = packs.length
+      ? { ...PLANS[sub.tier], exports_limit: PLANS[sub.tier].exports_limit + packs.length * PLANS.credits.exports_limit }
+      : PLANS[sub.tier];
+    return { tier: sub.tier, plan, used: await usageFor(env, session?.sub) };
+  }
+  if (packs.length) {
+    // Packs only: the allowance is the packs' exports, counted from the first pack onward.
+    const plan = { ...PLANS.credits, exports_limit: packs.length * PLANS.credits.exports_limit };
+    return { tier: "credits", plan, used: await usageFor(env, session?.sub, packs[0]) };
+  }
+  return { tier: "free", plan: PLANS.free, used: await usageFor(env, session?.sub) };
 }
 
 async function grantSubscription(env, userSub, tier, periodEnd, providerId, sessionId, customerId) {
@@ -611,7 +642,11 @@ export async function handleApi(request, env) {
     const plan = { ...planPayload(ent.tier, ent.used), plan: ent.tier === "free" ? null : ent.tier };
     const esc = (v) => String(v).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
     const name = plan.plan ? (PLANS[plan.plan] || {}).name || plan.plan : "Free";
-    const paid = plan.plan ? "<p>Renewals and cancellation run in the billing portal.</p>" : "<p>Free plan. <a href=\"/pricing/\">See the paid plans</a> to save mixes and export WAV.</p>";
+    const paid = plan.plan === "credits"
+      ? "<p>The pack never expires and nothing renews. Buy another on the <a href=\"/pricing/\">pricing page</a> when its exports run out.</p>"
+      : plan.plan
+        ? "<p>Renewals and cancellation run in the billing portal.</p>"
+        : "<p>Free plan. <a href=\"/pricing/\">See the paid plans</a> to save mixes and export WAV.</p>";
     const checkoutNote = new URL(request.url).searchParams.get("checkout") === "already"
       ? "<p>This account already has an active paid plan, so a new checkout was not opened.</p>"
       : "";
@@ -627,12 +662,13 @@ export async function handleApi(request, env) {
     const session = await sessionFrom(request, env);
     if (!session) return json({ signedIn: false });
     const sub = await subscriptionFor(env, session.sub);
+    const packs = await packsFor(env, session.sub);
     return json({
       signedIn: true,
       email: session.email,
       name: session.name || "",
       picture: session.picture || "",
-      tier: sub?.tier || "free",
+      tier: sub?.tier || (packs.length ? "credits" : "free"),
     });
   }
 
@@ -749,7 +785,16 @@ export async function handleApi(request, env) {
 
   if (path === "/api/pay/status" && method === "GET") {
     const key = stripeKey(env);
-    return json({ keysBound: Boolean(key), mode: key.startsWith("sk_live_") || key.startsWith("rk_live_") ? "live" : "test" });
+    const products = {};
+    for (const [v, tier] of Object.entries(TIER_OF_PRICE_VAR)) {
+      if (env[v]) products[tier] = env[v];
+    }
+    return json({
+      keysBound: Boolean(key),
+      mode: key.startsWith("sk_live_") || key.startsWith("rk_live_") ? "live" : "test",
+      project: env.SHIPSITE_PROJECT_ID || null,
+      products,
+    });
   }
 
   if (path === "/api/pay/plans" && method === "GET") {
@@ -763,7 +808,7 @@ export async function handleApi(request, env) {
         name: item.name,
         amount_usd: item.amount_usd,
         interval: item.interval,
-        price_label: item.amount_usd === 0 ? "Free" : item.id.endsWith("-annual") ? `${item.amount_usd} a year` : `${item.amount_usd} a month`,
+        price_label: item.amount_usd === 0 ? "Free" : item.one_off ? `${item.amount_usd} one-off` : item.id.endsWith("-annual") ? `${item.amount_usd} a year` : `${item.amount_usd} a month`,
         intro: intro(item),
         ...limitsOf(item),
         features: item.features,
@@ -797,7 +842,7 @@ export async function handleApi(request, env) {
       // Stripe's Search API is the one that filters by metadata; a list with a metadata query is not filtered.
       const annual = plan.endsWith("-annual");
       const found = await stripe(env, "GET", "/prices/search?query=" + encodeURIComponent(`metadata['shipsite_tier_id']:'${plan}'`) + "&limit=100");
-      priceId = !found || found.error ? "" : (found.data || []).find((p) => p.active !== false && p.currency === "usd" && p.unit_amount > 0 && p.recurring?.interval === (annual ? "year" : "month") && sameProject(p.metadata?.shipsite_project_id))?.id || "";
+      priceId = !found || found.error ? "" : (found.data || []).find((p) => p.active !== false && p.currency === "usd" && p.unit_amount > 0 && (plan === "credits" ? !p.recurring : p.recurring?.interval === (annual ? "year" : "month")) && sameProject(p.metadata?.shipsite_project_id))?.id || "";
     }
     if (!priceId) {
       await recordEvent(env, "checkout_error", { plan, stage: "price", error: "price_missing" }, sidFromRequest(request));
@@ -816,13 +861,15 @@ export async function handleApi(request, env) {
         headers: { location: `/api/auth/google/start?return=${encodeURIComponent(returnTo)}`, "cache-control": "no-store" },
       });
     }
-    // A visitor who already pays does not get a second Checkout Session, and never
-    // the first-month promotion code again. The billing portal is the next step;
-    // with no customer on file they land on their account instead.
+    // A visitor who already pays does not get a second Checkout Session for the
+    // plan they hold, and never the first-month promotion code again. The billing
+    // portal is the next step; with no customer on file they land on their account.
+    // A credit pack is a one-off top-up, not a plan: it can be bought again beside
+    // any active plan.
     const activePaid = await env.DB.prepare(
       "SELECT customer_id, tier FROM shipsite_subscriptions WHERE user_id = ? AND status = 'active' AND tier != 'free' ORDER BY updated_at DESC LIMIT 1",
     ).bind(who.sub).first();
-    if (activePaid) {
+    if (activePaid && plan !== "credits") {
       if (activePaid.customer_id) {
         const portal = await stripe(env, "POST", "/billing_portal/sessions", {
           customer: activePaid.customer_id,
@@ -858,14 +905,16 @@ export async function handleApi(request, env) {
     // (STRIPE_PROMO_MAKER_FIRST_MONTH, bound in both environments), so a returning
     // buyer pays full price. The visitor never types a code.
     const sessionFields = {
-      mode: "subscription",
+      mode: plan === "credits" ? "payment" : "subscription",
       "line_items[0][price]": priceId,
       "line_items[0][quantity]": "1",
       ...(customer?.customer_id ? { customer: customer.customer_id } : who?.email ? { customer_email: who.email } : {}),
       ...(who?.sub ? { client_reference_id: who.sub } : {}),
       ...promo,
       ...metaFields("metadata["),
-      ...metaFields("subscription_data[metadata]["),
+      // subscription_data only exists on subscription-mode sessions; a one-off
+      // credit pack carries its tier on the session metadata above.
+      ...(plan === "credits" ? {} : metaFields("subscription_data[metadata][")),
       // The visitor's anonymous session rides on the checkout, so the webhook's
       // paid confirmation (which carries no cookie) joins the same funnel.
       ...(sidFromRequest(request) ? { "metadata[shipsite_sid]": sidFromRequest(request) } : {}),
@@ -1177,7 +1226,12 @@ export async function handleApi(request, env) {
   async function paidGate(env, who, kind) {
     const { tier, plan, used } = await entitlementFor(env, who);
     if (tier === "free") return err(403, "plan_required", "A paid plan is required to save or export.");
-    if (used[kind] >= plan[`${kind}_limit`]) return err(403, "plan_limit", `This plan's ${kind} for the month are used. The count restarts next month.`);
+    if (!plan[`${kind}_limit`])
+      return err(403, "plan_required", "A credit pack covers WAV exports only. Get Maker or Studio on the pricing page to save mashups.");
+    if (used[kind] >= plan[`${kind}_limit`])
+      return err(403, "plan_limit", tier === "credits"
+        ? "Your credit pack's exports are used up. Buy another pack on the pricing page to keep exporting."
+        : `This plan's ${kind} for the month are used. The count restarts next month.`);
     return null;
   }
 }

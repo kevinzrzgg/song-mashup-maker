@@ -52,6 +52,30 @@
       ]
     },
     {
+      "id": "worked-example",
+      "title": "A worked example: a 120 BPM lead meets a 90 BPM underlay",
+      "body": "How do you make a mashup of songs when the two tempos sit far apart? Follow one through, because the example shows every call in the order you will make it. Suppose the lead is a 120 BPM electro instrumental and the underlay is a 90 BPM lo-fi beat. Load the electro track into the first well and the beat into the second, and leave both tempo sliders at 1.00× for the first listen: you are hearing the raw pair before any tuning. The jump from 90 to 120 is a factor of 1.33, and the next section explains why you should not stretch either file that far. So align them in time instead. Set Start of second song until a downbeat of the beat lands exactly where a downbeat of the electro track does — at 120 and 90 the two pulse patterns realign every two seconds, four beats of the fast track against three of the slow one, which reads as a deliberate push-pull rather than a mistake. Nudge the pitch slider so the notes agree rather than clash, raise the electro track's level until it clearly sits in front, and replay. If you would rather have a straight beat-matched mix, the fix is in the pairing: pick a partner inside ten percent of your lead. A 98 BPM partner beside a 120 BPM lead meets at 108 BPM, and both moves — up by ×1.10, down by ×0.90 — stay inside the safe range set out next."
+    },
+    {
+      "id": "tempo-limits",
+      "title": "How much tempo adjustment is safe",
+      "body": "The tempo slider will go further than the music survives. Past about eight to ten percent, a stretched recording starts to smear: vocals wobble, drum hits lose their snap, sustained notes flutter. Inside that range the change is hard to hear as a change at all.",
+      "items": [
+        {
+          "title": "Within ±8%",
+          "body": "Safe territory. A 90 BPM track nudged to 96 BPM (about +6%) still sounds like itself."
+        },
+        {
+          "title": "±8–10%",
+          "body": "The edge. Fine for an instrumental or a short stretch; listen to a vocal line at the top of this range before you commit."
+        },
+        {
+          "title": "Past 10%",
+          "body": "Artifacts pile up fast. Split a wider gap between the two files — a 100 BPM track and a 120 BPM track can meet at 110 BPM, and each file moves only about ten percent — or align the pair in time, as the worked example above does."
+        }
+      ]
+    },
+    {
       "id": "preview-and-tune",
       "title": "Listen to the preview and fine-tune",
       "body": "Press play and hear the mix. Replay it as often as you like and redo the same mix with new settings until it sounds right — nothing is final until you are happy. After the first preview, the fine-tuning controls appear.",
@@ -149,6 +173,32 @@
       "id": "rights",
       "title": "A note on rights",
       "body": "Only upload audio you are allowed to use. If a sample is included, it comes from commercially adaptable libraries, and the site gives a short credit for each one, so you know its source before you mix with it. Rights are the baseline for every mashup made here."
+    },
+    {
+      "id": "crediting",
+      "title": "Crediting the original songs when you publish",
+      "body": "When you publish a mashup, credit both original recordings. A credit is not permission — it is honesty layered on top of rights you already hold. Name each source so its listener could find it: song title, artist, and where you got the audio. Two lines in a video description or post caption do it: \"Lead: the first song, by its artist. Underlay: the second song, by its artist.\" When a license makes attribution a condition — the Creative Commons BY family does — the credit is part of the license, not a courtesy, so keep it attached to every copy you publish, and call the piece a mashup of those two songs rather than passing it off as an original. This tool cannot clear rights for you and does not check them; the short credit shown beside each example on the home page is the pattern to follow."
+    },
+    {
+      "id": "how-long",
+      "title": "How long a mashup takes",
+      "body": "A first attempt usually takes thirty to sixty minutes, and most of that is listening rather than moving sliders: checking the pair's tempo and key, trying start offsets, replaying after each small move. Practiced, the same job takes ten to fifteen minutes, because you stop guessing at numbers and go straight to the two or three moves that matter — a tempo nudge, a pitch nudge, a level balance. The loop is short because the preview is short: the free mashup maker on the home page answers every change in about two seconds, so tuning time is listening time, not render time. Writing the WAV adds about a minute when you press Download."
+    },
+    {
+      "id": "glossary",
+      "title": "A short glossary of mashup terms",
+      "body": "The five words this guide and the maker's controls lean on, in one table.",
+      "table": {
+        "caption": "Mashup terms, from BPM to beatmatch",
+        "columns": ["Term", "What it means"],
+        "rows": [
+          { "cells": ["BPM", "Beats per minute — a track's tempo. Two tracks whose BPM is close, or sits in a simple ratio, are easier to overlay."] },
+          { "cells": ["Key", "The musical pitch centre of a track. Tracks in the same key, or a related one, overlay without the notes fighting each other."] },
+          { "cells": ["Overlay", "Two recordings played at the same time so they read as one piece — what this song mashup maker does the moment both files are in."] },
+          { "cells": ["Stem", "One separated part of a track, such as the vocals alone. This tool does not split stems: your two files play whole."] },
+          { "cells": ["Beatmatch", "Adjusting tempo so two tracks' beats land together. Here it is a manual tempo nudge plus the start offsets — nothing automatic."] }
+        ]
+      }
     }
   ],
   "faqTitle": "Mashup maker FAQ",

@@ -35,6 +35,10 @@
         {
           "title": "Studio, billed yearly",
           "body": "Studio on a yearly bill: one payment for twelve months, at the yearly rate shown on the card."
+        },
+        {
+          "title": "Credit pack",
+          "body": "A one-off purchase beside the plans: ten WAV exports for $9, with no subscription and nothing that renews. The pack never expires."
         }
       ]
     },
@@ -97,6 +101,10 @@
     {
       "question": "I have not made a mashup before. Where do I start?",
       "answer": "Read the [step-by-step guide](/how-to-make-a-song-mashup/). It walks through picking two tracks and setting tempo, pitch and level by ear. The overlay itself is free on the [home page](/); a plan is for keeping the result."
+    },
+    {
+      "question": "What is the credit pack?",
+      "answer": "A one-off purchase: ten WAV exports for $9, with no subscription and nothing that renews. It never expires, and you can buy it beside a plan or on its own."
     },
     {
       "question": "Does yearly renew by itself?",

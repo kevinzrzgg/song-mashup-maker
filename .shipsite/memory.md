@@ -32,7 +32,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 - 2026-11-29 · Maker chose build: The home tool and the pricing page must do what the approved plan already says, and the Worker must sell the same numbers the pricing contract already sets. Hom — why: The approved plan already sells this. tool-specs.json requires a mode select (overlay/sequence) and the overlay-both sample sets mode=overlay; the built tool has no such input, so the e2e sample fails with tool_input_missing:mode and no bro (from run_0ec32fda-43f-infra-qa)
 
 ## Open issues
-- 2026-12-15 · Deployed production /api/pay/* handler is still the site's own Stripe-only code; implementing the pay routes on Waffo (checkout, status, webhook, per .shipsite/plan/owner-accounts.md) is the site engineer's job, not the  (from run_39c381d3-859)
+_(none yet)_
 
 ## Lessons
 - 2026-12-14 · Live Waffo payments are NOT yet wired: backend/api.mjs is still Stripe-era (stripeKey() reads STRIPE_SECRET_KEY||PAYMENT_SECRET_KEY; pay routes ~L775-1000 with verifyStripeSignature/applyStripeEvent/grantSubscription; wr — why: Research run ended at hand-in with the SDK mapped (client.checkout.authenticated.create, .expireSession, subscriptionProducts.create/.publish, coupons with restrictions.perCustomerLimit:1, verifyWebhook env prod, subscription.*/order.completed/refund.* events) (from run_1bcfeae5-fad)

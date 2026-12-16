@@ -14,10 +14,13 @@ const TIERS = [
     name: "Free",
     monthly: 0,
     yearly: 0,
+    oneOff: false,
     blurb: "Preview the pair on this page. No account is needed for that listen.",
     points: ["Preview mix in the browser", "No saved mashups", "No WAV export"],
     cta: "Make a preview mix",
     href: "/",
+    annualCta: "",
+    annualHref: "",
     paid: false,
     popular: false,
   },
@@ -26,6 +29,7 @@ const TIERS = [
     name: "Maker",
     monthly: 9,
     yearly: 90,
+    oneOff: false,
     // The owner's intro offer, shown on the card no matter which secrets are bound:
     // first month $1 (a first-customer $8-off coupon applied automatically at checkout), then $9/mo.
     intro: 1,
@@ -43,12 +47,28 @@ const TIERS = [
     name: "Studio",
     monthly: 19,
     yearly: 190,
+    oneOff: false,
     blurb: "For someone who keeps several mashups in progress.",
     points: ["60 saved mashups", "120 WAV exports a month", "20 files in a batch"],
     cta: "Get Studio — $19/month",
     annualCta: "Get Studio — $190/year",
     href: "/api/pay/checkout?plan=studio",
     annualHref: "/api/pay/checkout?plan=studio-annual",
+    paid: true,
+    popular: false,
+  },
+  {
+    id: "credits",
+    name: "Credit pack",
+    monthly: 9,
+    yearly: 0,
+    oneOff: true,
+    blurb: "Ten WAV exports in one go, with no subscription and nothing that renews.",
+    points: ["10 WAV exports, one-off", "No subscription, no renewal", "Never expires"],
+    cta: "Buy 10 exports — $9",
+    href: "/api/pay/checkout?plan=credits",
+    annualCta: "",
+    annualHref: "",
     paid: true,
     popular: false,
   },
@@ -124,11 +144,13 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                   <h2>{tier.name}</h2>
                   <p className="price">
                     <span className="price-figure">{money(figure)}</span>
-                    <span className="price-unit">{intro ? "first month" : tier.monthly === 0 ? "" : "/mo"}</span>
+                    <span className="price-unit">{intro ? "first month" : tier.oneOff ? "one-off" : tier.monthly === 0 ? "" : "/mo"}</span>
                     {intro ? <span className="was">{money(tier.monthly)}/mo</span> : null}
                   </p>
                   {intro ? (
                     <p className="price-aside">Then $9/mo. Cancel before renewal.</p>
+                  ) : tier.oneOff ? (
+                    <p className="price-aside">Pay once. Nothing renews.</p>
                   ) : yearly && tier.yearly > 0 ? (
                     <p className="price-aside">Save ${tier.monthly * 12 - tier.yearly} a year. Billed {money(tier.yearly)} yearly.</p>
                   ) : (
