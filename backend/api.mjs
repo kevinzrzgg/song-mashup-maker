@@ -2,8 +2,10 @@
  * Song Mashup Maker API.
  * Listen stays in the browser. These routes save settings, count exports,
  * and release saving and WAV export only to a caller whose paid plan the
- * server has on record (Stripe checkout, webhook and billing portal).
+ * server has on record (Waffo checkout, webhook and order lookup).
  */
+
+import { createHash, createPrivateKey, createSign } from "node:crypto";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EVENT_NAME = /^[a-z][a-z0-9_]{0,63}$/;
@@ -75,36 +77,64 @@ const PLANS = {
   },
 };
 
-// The tier a yearly price renews (same allowances as its monthly tier).
-const TIER_OF_PRICE_VAR = {
-  STRIPE_PRICE_MAKER: "maker",
-  STRIPE_PRICE_MAKER_ANNUAL: "maker-annual",
-  STRIPE_PRICE_STUDIO: "studio",
-  STRIPE_PRICE_STUDIO_ANNUAL: "studio-annual",
-  STRIPE_PRICE_CREDITS: "credits",
+// The tier a product id charges (the WAFFO_PRODUCT_* vars live in wrangler.toml
+// under each environment: test ids on the preview, live ids in production).
+const TIER_OF_PRODUCT_VAR = {
+  WAFFO_PRODUCT_MAKER: "maker",
+  WAFFO_PRODUCT_MAKER_ANNUAL: "maker-annual",
+  WAFFO_PRODUCT_STUDIO: "studio",
+  WAFFO_PRODUCT_STUDIO_ANNUAL: "studio-annual",
+  WAFFO_PRODUCT_CREDITS: "credits",
 };
-const PRICE_VAR_OF_TIER = Object.fromEntries(Object.entries(TIER_OF_PRICE_VAR).map(([k, v]) => [v, k]));
+const PRODUCT_VAR_OF_TIER = Object.fromEntries(Object.entries(TIER_OF_PRODUCT_VAR).map(([k, v]) => [v, k]));
 const PLAIN_TAG = /^[a-z0-9][a-z0-9_.-]{0,39}$/;
 const MOMENTS = new Set(["wait", "limit", "result", "export", "return", "page"]);
 
-function stripeKey(env) {
-  // The owner's keys are bound as PAYMENT_* (live) and PAYMENT_TEST_* (preview).
-  // STRIPE_* is the older name, kept so a Worker that still has it keeps working.
-  const live = env.STRIPE_SECRET_KEY || env.PAYMENT_SECRET_KEY || "";
-  const test = env.STRIPE_TEST_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
-  return String(env.SHIPSITE_ENVIRONMENT === "production" ? live : test).trim();
+function waffoCreds(env) {
+  // The environment the Worker runs in picks the keyset: the preview signs with
+  // PAYMENT_TEST_* (mode test), production with PAYMENT_* (mode live). Production
+  // never falls back to the test keys and the preview never charges live.
+  const production = env.SHIPSITE_ENVIRONMENT === "production";
+  const merchant = String(production ? env.PAYMENT_MERCHANT_ID : env.PAYMENT_TEST_MERCHANT_ID || "").trim();
+  const rawKey = String(production ? env.PAYMENT_PRIVATE_KEY : env.PAYMENT_TEST_PRIVATE_KEY || "").replace(/\\n/g, "\n").trim();
+  return { merchant, key: rawKey, environment: production ? "prod" : "test", mode: production ? "live" : "test" };
 }
 
-async function stripe(env, method, path, form) {
-  const key = stripeKey(env);
-  if (!key) return null;
-  const response = await fetch(`https://api.stripe.com/v1${path}`, {
-    method,
-    headers: { authorization: `Bearer ${key}`, "content-type": "application/x-www-form-urlencoded" },
-    body: form ? new URLSearchParams(form).toString() : undefined,
+function waffoPrivateKey(raw) {
+  // The secret may arrive as PEM or as raw base64 DER (pkcs8 or pkcs1).
+  try { return createPrivateKey(raw); } catch { return createPrivateKey(Buffer.from(raw, "base64")); }
+}
+
+// One signed POST to Waffo. The signature covers method, path, timestamp and the
+// body digest; the environment header picks the store's test or live side.
+async function waffo(env, path, body) {
+  const creds = waffoCreds(env);
+  if (!creds.merchant || !creds.key) return { error: { message: "waffo_keys_missing" } };
+  const payload = JSON.stringify(body || {});
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const digest = createHash("sha256").update(payload).digest("base64");
+  const signature = createSign("RSA-SHA256").update(`POST\n${path}\n${timestamp}\n${digest}`).sign(waffoPrivateKey(creds.key), "base64");
+  const response = await fetch(`https://api.waffo.ai${path}`, {
+    method: "POST",
+    headers: {
+      "x-merchant-id": creds.merchant,
+      "x-timestamp": timestamp,
+      "x-signature": signature,
+      "x-environment": creds.environment,
+      "content-type": "application/json",
+    },
+    body: payload,
   });
   const data = await response.json().catch(() => ({}));
-  return response.ok ? data : { error: data?.error || { message: `stripe_${response.status}` } };
+  return response.ok ? (data?.data ?? data) : { error: data?.error || { message: `waffo_${response.status}` } };
+}
+
+function envProductIds(env) {
+  const products = {};
+  for (const [v, tier] of Object.entries(TIER_OF_PRODUCT_VAR)) {
+    if (env[v]) products[tier] = env[v];
+  }
+  return products;
 }
 
 function isBrowserNavigation(request) {
