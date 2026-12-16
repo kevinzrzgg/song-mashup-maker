@@ -6,6 +6,7 @@
  */
 
 import { createHash, createPrivateKey, createSign } from "node:crypto";
+import { verifyWebhook } from "@waffo/pancake-ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EVENT_NAME = /^[a-z][a-z0-9_]{0,63}$/;
@@ -814,14 +815,14 @@ export async function handleApi(request, env) {
   }
 
   if (path === "/api/pay/status" && method === "GET") {
-    const key = stripeKey(env);
+    const creds = waffoCreds(env);
     const products = {};
-    for (const [v, tier] of Object.entries(TIER_OF_PRICE_VAR)) {
+    for (const [v, tier] of Object.entries(TIER_OF_PRODUCT_VAR)) {
       if (env[v]) products[tier] = env[v];
     }
     return json({
-      keysBound: Boolean(key),
-      mode: key.startsWith("sk_live_") || key.startsWith("rk_live_") ? "live" : "test",
+      keysBound: Boolean(creds.merchant && creds.key),
+      mode: creds.mode,
       project: env.SHIPSITE_PROJECT_ID || null,
       products,
     });
@@ -860,22 +861,15 @@ export async function handleApi(request, env) {
   if (path === "/api/pay/checkout" && method === "GET") {
     const plan = url.searchParams.get("plan") || "";
     if (!PLANS[plan] || plan === "free") return htmlPage("Checkout", "That plan is not for sale.");
-    const key = stripeKey(env);
-    // The STRIPE_PRICE_* vars hold this environment's own price ids (test ids on the
-    // preview, live ids in [env.production.vars]); production never falls back to the
-    // preview's price id — a tier with no recorded id is found by its tag below.
-    let priceId = env[PRICE_VAR_OF_TIER[plan]] || "";
-    if (!key) return htmlPage("Checkout", "Checkout is not connected yet. Please try again later.");
-    const sameProject = (id) => { const norm = (x) => String(x || "").replace(/-/g, "_"); return !env.SHIPSITE_PROJECT_ID || norm(id) === norm(env.SHIPSITE_PROJECT_ID); };
-    if (!priceId) {
-      // No id recorded for this environment: the tier's own tagged price on the account.
-      // Stripe's Search API is the one that filters by metadata; a list with a metadata query is not filtered.
-      const annual = plan.endsWith("-annual");
-      const found = await stripe(env, "GET", "/prices/search?query=" + encodeURIComponent(`metadata['shipsite_tier_id']:'${plan}'`) + "&limit=100");
-      priceId = !found || found.error ? "" : (found.data || []).find((p) => p.active !== false && p.currency === "usd" && p.unit_amount > 0 && (plan === "credits" ? !p.recurring : p.recurring?.interval === (annual ? "year" : "month")) && sameProject(p.metadata?.shipsite_project_id))?.id || "";
-    }
-    if (!priceId) {
-      await recordEvent(env, "checkout_error", { plan, stage: "price", error: "price_missing" }, sidFromRequest(request));
+    const creds = waffoCreds(env);
+    if (!creds.merchant || !creds.key) return htmlPage("Checkout", "Checkout is not connected yet. Please try again later.");
+    // The WAFFO_PRODUCT_* vars hold this environment's own product ids (test ids on
+    // the preview, live ids in [env.production.vars]); production never falls back to
+    // the preview's product id. A tier with no recorded id has no product to charge,
+    // so checkout cannot open for it.
+    const productId = env[PRODUCT_VAR_OF_TIER[plan]] || "";
+    if (!productId) {
+      await recordEvent(env, "checkout_error", { plan, stage: "product", error: "product_missing" }, sidFromRequest(request));
       return htmlPage("Checkout", "Checkout is not connected yet. Please try again later.");
     }
     // A purchase belongs to the buyer's account, so a signed-out visitor signs in
@@ -900,21 +894,6 @@ export async function handleApi(request, env) {
       "SELECT customer_id, tier FROM shipsite_subscriptions WHERE user_id = ? AND status = 'active' AND tier != 'free' ORDER BY updated_at DESC LIMIT 1",
     ).bind(who.sub).first();
     if (activePaid && plan !== "credits") {
-      if (activePaid.customer_id) {
-        const portal = await stripe(env, "POST", "/billing_portal/sessions", {
-          customer: activePaid.customer_id,
-          return_url: `${originOf(request, env)}/account/`,
-        });
-        if (portal && !portal.error && portal.url) {
-          return new Response(null, { status: 303, headers: { location: portal.url, "cache-control": "no-store" } });
-        }
-        console.error("stripe_portal_failed", JSON.stringify(portal));
-        return htmlPage(
-          "You already have a plan",
-          "This account already has an active paid plan. The billing portal did not open, so manage it from your account.",
-          { href: "/account/?checkout=already", label: "Go to your account" },
-        );
-      }
       return new Response(null, { status: 302, headers: { location: "/account/?checkout=already", "cache-control": "no-store" } });
     }
     const sfr = url.searchParams.get("sfr") || "";
@@ -924,70 +903,29 @@ export async function handleApi(request, env) {
     ];
     const meta = { shipsite_project_id: env.SHIPSITE_PROJECT_ID || "", shipsite_tier_id: plan, shipsite_plan: plan };
     for (const [name, value] of funnel) if (value) meta[`shipsite_${name}`] = value;
-    // Stripe takes metadata as key-value fields, not one JSON string (the 502 on preview).
-    const metaFields = (prefix) => Object.fromEntries(Object.entries(meta).map(([k, v]) => [`${prefix}${k}`, v]));
-    const customer = await env.DB.prepare("SELECT customer_id FROM shipsite_subscriptions WHERE user_id = ? AND customer_id IS NOT NULL ORDER BY updated_at DESC LIMIT 1").bind(who.sub).first();
-    const promo = plan === "maker" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
-      ? { "discounts[0][promotion_code]": env.STRIPE_PROMO_MAKER_FIRST_MONTH }
-      : {};
-    // The owner's intro price on the Maker monthly plan: the first period is $1,
-    // then $9 a month. The coupon sits behind a first-time-customer promotion code
-    // (STRIPE_PROMO_MAKER_FIRST_MONTH, bound in both environments), so a returning
-    // buyer pays full price. The visitor never types a code.
-    const sessionFields = {
-      mode: plan === "credits" ? "payment" : "subscription",
-      "line_items[0][price]": priceId,
-      "line_items[0][quantity]": "1",
-      ...(customer?.customer_id ? { customer: customer.customer_id } : who?.email ? { customer_email: who.email } : {}),
-      ...(who?.sub ? { client_reference_id: who.sub } : {}),
-      ...promo,
-      ...metaFields("metadata["),
-      // subscription_data only exists on subscription-mode sessions; a one-off
-      // credit pack carries its tier on the session metadata above.
-      ...(plan === "credits" ? {} : metaFields("subscription_data[metadata][")),
-      // The visitor's anonymous session rides on the checkout, so the webhook's
-      // paid confirmation (which carries no cookie) joins the same funnel.
-      ...(sidFromRequest(request) ? { "metadata[shipsite_sid]": sidFromRequest(request) } : {}),
-      success_url: `${originOf(request, env)}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${originOf(request, env)}/pricing/`,
-      // Abandoned checkout is recovered once, through Stripe: the session expires in
-      // two hours and its expired event carries a recovery URL. consent_collection
-      // [promotions] is not sent: this account's country rejects that field and the
-      // whole session fails with it (the first-month price is applied as a promotion
-      // code above, which needs no consent collection).
-      "after_expiration[recovery][enabled]": "true",
-      expires_at: String(Math.floor(Date.now() / 1000) + 2 * 60 * 60),
-    };
-    let sessionOut = await stripe(env, "POST", "/checkout/sessions", sessionFields);
-    // One retry, and only for the two errors a visitor can still pay past: a
-    // first-month code that is not eligible for this customer (already redeemed,
-    // first-time only, invalid for them) is dropped so they pay the regular price,
-    // and a stored customer Stripe no longer has is dropped in favour of the email.
-    if (sessionOut?.error) {
-      const message = String(sessionOut.error.message || "");
-      const param = String(sessionOut.error.param || "");
-      const code = String(sessionOut.error.code || "");
-      const promoRejected = Boolean(promo["discounts[0][promotion_code]"]) && (
-        param.includes("promotion_code")
-        || /promotion code|promo(?:tion)? code|coupon/i.test(message)
-      );
-      const customerGone = Boolean(sessionFields.customer) && (
-        code === "resource_missing"
-        || /no such customer/i.test(message)
-      );
-      if (promoRejected || customerGone) {
-        const retry = { ...sessionFields };
-        if (promoRejected) delete retry["discounts[0][promotion_code]"];
-        if (customerGone) {
-          delete retry.customer;
-          if (who?.email) retry.customer_email = who.email;
-        }
-        sessionOut = await stripe(env, "POST", "/checkout/sessions", retry);
-      }
-    }
-    if (!sessionOut || sessionOut.error) {
-      console.error("stripe_checkout_failed", JSON.stringify(sessionOut));
-      await recordEvent(env, "checkout_error", { plan, stage: "stripe", error: String(sessionOut?.error?.message || "stripe_checkout_failed").slice(0, 200) }, sidFromRequest(request));
+    // Waffo takes metadata as one object and passes it through to the webhook's
+    // event.data; the signed-in buyer's account id rides with it so the webhook can
+    // grant the plan without a cookie, and the visitor's anonymous session joins the
+    // same funnel.
+    const sessionOut = await waffo(env, "/v1/actions/checkout/create-session", {
+      productId,
+      currency: "USD",
+      buyerEmail: who.email,
+      successUrl: `${originOf(request, env)}/account/?checkout=success`,
+      metadata: {
+        ...meta,
+        ...(who?.sub ? { shipsite_user: who.sub } : {}),
+        ...(sidFromRequest(request) ? { shipsite_sid: sidFromRequest(request) } : {}),
+      },
+      // The owner's intro price on the Maker monthly plan: the first cycle is $1,
+      // then $9 a month. The trial carries the $1 first cycle; a buyer who cancels
+      // does not get it again (Waffo grants the trial once per buyer).
+      ...(plan === "maker" ? { withTrial: { days: 1, amountUsd: 1 } } : {}),
+      expiresInSeconds: 2 * 60 * 60,
+    });
+    if (!sessionOut || sessionOut.error || !sessionOut.checkoutUrl) {
+      console.error("waffo_checkout_failed", JSON.stringify(sessionOut));
+      await recordEvent(env, "checkout_error", { plan, stage: "waffo", error: String(sessionOut?.error?.message || "waffo_checkout_failed").slice(0, 200) }, sidFromRequest(request));
       await noteAbandonedCheckout(env, sidFromRequest(request), plan);
       return htmlPage("Checkout", "The payment platform did not open a checkout. Please try again in a moment.");
     }
@@ -995,7 +933,7 @@ export async function handleApi(request, env) {
     await recordEvent(env, "checkout", { plan, moment: meta.shipsite_moment || "page", stage: "started" }, sidFromRequest(request));
     await recordEvent(env, "checkout_started", { plan, moment: meta.shipsite_moment || "page" }, sidFromRequest(request));
     await noteAbandonedCheckout(env, sidFromRequest(request), plan);
-    return new Response(null, { status: 303, headers: { location: sessionOut.url, "cache-control": "no-store" } });
+    return new Response(null, { status: 303, headers: { location: sessionOut.checkoutUrl, "cache-control": "no-store" } });
   }
 
   if (path === "/api/pay/return" && method === "GET") {
@@ -1052,17 +990,18 @@ export async function handleApi(request, env) {
   }
 
   if (path === "/api/pay/webhook" && method === "POST") {
-    const key = stripeKey(env);
-    const signature = request.headers.get("stripe-signature") || "";
+    const signature = request.headers.get("x-waffo-signature") || "";
     const payloadText = await request.text();
-    if (!env.STRIPE_WEBHOOK_SECRET || !signature || !(await verifyStripeSignature(payloadText, signature, env.STRIPE_WEBHOOK_SECRET))) {
+    let event;
+    try {
+      event = verifyWebhook(payloadText, signature, { environment: waffoCreds(env).mode === "live" ? "prod" : "test" });
+    } catch (e) {
+      console.error("waffo_webhook_signature_failed", String(e));
       return err(400, "invalid_signature", "The webhook signature did not verify.");
     }
-    let event;
-    try { event = JSON.parse(payloadText); } catch { return err(400, "invalid_payload", "The webhook body is not JSON."); }
-    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO shipsite_webhook_events (id, created_at) VALUES (?, ?)").bind(String(event.id || randomHex(8)), Date.now()).run();
+    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO shipsite_webhook_events (id, created_at) VALUES (?, ?)").bind(String(event?.eventId || randomHex(8)), Date.now()).run();
     if (!inserted.meta.changes) return json({ received: true, applied: false, reason: "duplicate" });
-    await applyStripeEvent(env, event);
+    await applyWaffoEvent(env, event);
     return json({ received: true, applied: true });
   }
 
