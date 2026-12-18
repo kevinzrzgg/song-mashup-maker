@@ -6,6 +6,14 @@
  */
 
 import { settleTrialTask } from "./trial-task.mjs";
+import {
+  waffoConfig,
+  productsOf,
+  waffoCheckout,
+  waffoPortal,
+  waffoPaymentsByRef,
+  verifyWaffoWebhook,
+} from "./waffo.mjs";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EVENT_NAME = /^[a-z][a-z0-9_]{0,63}$/;
@@ -760,8 +768,20 @@ export async function handleApi(request, env) {
   }
 
   if (path === "/api/pay/status" && method === "GET") {
+    // The provider checkout actually charges with. This site's provider is Waffo:
+    // the preview charges with the PAYMENT_TEST_* keys, production with PAYMENT_*.
+    // Stripe answers only when Waffo's keys are not bound in this environment.
+    const wf = waffoConfig(env);
+    if (wf) {
+      return json({ keysBound: true, mode: wf.mode, project: env.SHIPSITE_PROJECT_ID || "", products: productsOf(env) });
+    }
     const key = stripeKey(env);
-    return json({ keysBound: Boolean(key), mode: key.startsWith("sk_live_") || key.startsWith("rk_live_") ? "live" : "test" });
+    return json({
+      keysBound: Boolean(key),
+      mode: key.startsWith("sk_live_") || key.startsWith("rk_live_") ? "live" : "test",
+      project: env.SHIPSITE_PROJECT_ID || "",
+      products: {},
+    });
   }
 
   if (path === "/api/pay/plans" && method === "GET") {
@@ -785,7 +805,9 @@ export async function handleApi(request, env) {
 
   if (path === "/api/pay/plan" && method === "GET") {
     const who = await sessionFrom(request, env);
-    const checkoutSession = url.searchParams.get("session_id") || "";
+    // A Waffo return carries this site's own order ref (the Stripe path uses
+    // session_id); both are stored in checkout_session_id at the grant.
+    const checkoutSession = url.searchParams.get("session_id") || url.searchParams.get("ref") || "";
     if (checkoutSession) {
       const row = await env.DB.prepare("SELECT tier, status FROM shipsite_subscriptions WHERE checkout_session_id = ? AND user_id = ?")
         .bind(checkoutSession, who?.sub || "").first();
