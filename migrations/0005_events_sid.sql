@@ -1,4 +1,5 @@
--- Session id on every site event, so one visitor's page_view, task_start and
--- task_complete line up in the funnel. The events handler adds the same column
--- on its first request, so a database that already served a visitor has it.
-ALTER TABLE shipsite_events ADD COLUMN sid TEXT;
+-- Kept only as history: shipsite_events now carries sid at creation time
+-- (0002_site_tables.sql, line 29), so re-running the old ALTER TABLE below
+-- fails with "duplicate column name: sid" on any database built from the
+-- migrations. Databases made before sid existed get the column from the
+-- events handler's PRAGMA-guarded ensureEventColumns() on first use.
