@@ -1,4 +1,6 @@
 -- Session id on every site event, so one visitor's page_view, task_start and
--- task_complete line up in the funnel. The events handler adds the same column
--- on its first request, so a database that already served a visitor has it.
-ALTER TABLE shipsite_events ADD COLUMN sid TEXT;
+-- task_complete line up in the funnel. 0002_site_tables.sql already creates
+-- shipsite_events with the sid column and ensureEventColumns() in
+-- backend/api.mjs adds it to a table made before that, so this migration is a
+-- record only: an ALTER here fails with "duplicate column: sid" on every
+-- database built from the current migration set (build-gate tool-smoke).
