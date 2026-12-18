@@ -82,7 +82,11 @@ async function download(name, remote, hash, out) {
       if (attemptNo < ATTEMPTS) await new Promise((r) => setTimeout(r, Math.min(3000 * attemptNo, 15000)));
     }
   }
-  throw new Error(`${name}: could not download after ${ATTEMPTS} attempts (${received} bytes received)`);
+  // An unreachable host must not stop the whole build: every other page, the tool and the API
+  // still ship, and the next build retries this file (2026-12-18 build check lost the site to
+  // connection timeouts). The page's own loader tells a visitor why a pair did not start.
+  console.warn(`examples: ${name} could not be downloaded after ${ATTEMPTS} attempts (${received} bytes received); left for the next build`);
+}
 }
 
 export async function fetchExamples(distDir = "dist") {
