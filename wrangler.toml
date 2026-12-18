@@ -88,6 +88,14 @@ STRIPE_PRICE_STUDIO = "price_1UjckORw4ltPabwsjzTQ2TS2"
 STRIPE_PRICE_STUDIO_ANNUAL = "price_1UjckORw4ltPabwsXmCkkuHB"
 SHIPSITE_PROJECT_ID = "prj_200b749f-3cb"
 WAFFO_STORE_ID = "STO_4e5OGyMuYxRicNpRahL7w8"
+
+# Waffo TEST products of this site's own store, each read back from the test API and matched to
+# shipsite_project_id = prj_200b749f-3cb, shipsite_tier_id, USD amount and interval.
+WAFFO_PRODUCT_MAKER = "PROD_3s441quLsk4U0egBO0q68L"
+WAFFO_PRODUCT_MAKER_ANNUAL = "PROD_4RHqWWDCgKeWdt4HSWNCRy"
+WAFFO_PRODUCT_STUDIO = "PROD_6GTLh1aItmrpN6xNH5KJiV"
+WAFFO_PRODUCT_STUDIO_ANNUAL = "PROD_7k4UtHVNjobiCe2ifZz5WR"
+WAFFO_PRODUCT_CREDITS = "PROD_5m4J833mBt5561LlwVPWMh"
 SHIPSITE_MAIL_FORWARD_SHA256 = "d4eef1c1183a1b0b59302642a66476856edae05c3eae428437587f4df2af0c84"
 # Maker first month $1: first-time-customer-only, one-time $8-off coupon (MAKERFIRST, live).
 STRIPE_PROMO_MAKER_FIRST_MONTH = "promo_1UjjAzRw4ltPabws9aDQfB0a"

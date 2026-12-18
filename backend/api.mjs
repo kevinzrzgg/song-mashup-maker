@@ -862,7 +862,7 @@ export async function handleApi(request, env) {
     const plan = url.searchParams.get("plan") || "";
     if (!PLANS[plan] || plan === "free") return htmlPage("Checkout", "That plan is not for sale.");
     const creds = waffoCreds(env);
-    if (!creds.merchant || !creds.key) return htmlPage("Checkout", "Checkout is not connected yet. Please try again later.");
+    if (!creds.merchant || !creds.key) return err(503, "waffo_keys_missing", "Checkout is not connected: the Waffo merchant bindings " + (env.SHIPSITE_ENVIRONMENT === "production" ? "PAYMENT_MERCHANT_ID and PAYMENT_PRIVATE_KEY" : "PAYMENT_TEST_MERCHANT_ID and PAYMENT_TEST_PRIVATE_KEY") + " are not set on this Worker.");
     // The WAFFO_PRODUCT_* vars hold this environment's own product ids (test ids on
     // the preview, live ids in [env.production.vars]); production never falls back to
     // the preview's product id. A tier with no recorded id has no product to charge,
@@ -870,7 +870,7 @@ export async function handleApi(request, env) {
     const productId = env[PRODUCT_VAR_OF_TIER[plan]] || "";
     if (!productId) {
       await recordEvent(env, "checkout_error", { plan, stage: "product", error: "product_missing" }, sidFromRequest(request));
-      return htmlPage("Checkout", "Checkout is not connected yet. Please try again later.");
+      return err(503, "waffo_product_missing", "Checkout is not connected: no verified Waffo product is bound to plan " + plan + " (WAFFO_PRODUCT_MAKER, WAFFO_PRODUCT_MAKER_ANNUAL, WAFFO_PRODUCT_STUDIO, WAFFO_PRODUCT_STUDIO_ANNUAL, WAFFO_PRODUCT_CREDITS).");
     }
     // A purchase belongs to the buyer's account, so a signed-out visitor signs in
     // first; the callback then lands straight back on this same checkout URL (same
