@@ -23,9 +23,19 @@
       "body": "How to blend two songs together is often pictured as a DJ crossfade: one track fades out while the next fades in. That is a handoff. A blend on this tool is both files audible at the same time for as long as the longer one lasts. There is no crossfade knob and no gap control. If you want one song and then the other, that is sequence, covered in [how to make a song mashup](/how-to-make-a-song-mashup/). The blend this page is about is the overlay."
     },
     {
+      "id": "what-mixing-means",
+      "title": "What mixing two songs together means",
+      "body": "A two-song mix is a blend or mashup: one track keeps its vocal in front while the other sits underneath as the backing, playing at the same time. It is different from a DJ-style crossfade, where one song hands over to the other — here both songs are audible for the whole mix. You want this when you have heard how a vocal from one song would sit over another song's groove, and you want to hear it now without learning a mixer. The tool on this site does exactly that: your two files, overlaid, on the first screen."
+    },
+    {
       "id": "remix-two-songs",
       "title": "Remix two songs: they mean a mashup",
       "body": "People search how to remix two songs together when they want both tracks in the result. A remix, strictly, reworks one recording. Two songs in one preview is a mashup: both stay themselves, and you place them. If that is the job, do not look for a stem splitter or a rewrite. Load both files and nudge."
+    },
+    {
+      "id": "mix-vs-remix-vs-mashup",
+      "title": "Mix, remix or mashup?",
+      "body": "The words overlap, so a quick distinction. A mix is two existing tracks played together at once — what this guide covers. A mashup is the same idea with the tracks cut and recombined for contrast, often verse over chorus. A remix rebuilds one track into a new version. If you want the mashup specifically, the steps are close to these; the [how to make a song mashup](/how-to-make-a-song-mashup/) guide walks them, and [what is a song mashup](/what-is-a-song-mashup/) explains the form itself."
     },
     {
       "id": "do-it-online",
@@ -46,6 +56,11 @@
       "id": "what-you-need",
       "title": "What you need before you start",
       "body": "Two audio files you may use, and a few minutes of listening. MP3 or WAV is the practical pair. Decide which track leads before you drop anything: the lead sits in front, the underlay fills around it."
+    },
+    {
+      "id": "pick-the-pair",
+      "title": "Pick two songs that fit before you start",
+      "body": "Most of the work happens before you touch the tool. Two checks decide whether a pair can work. First, key: the two songs should be in the same key or a compatible one, so the notes agree instead of clashing. Second, tempo: a close tempo means less stretching and a tighter blend. Listen to both tracks once through and ask whether they share a mood — a first mix is much easier when they do. And use two files you have the rights to use: your own recordings, licensed material, or commercially adaptable samples. The tool never pulls audio from a streaming service, so what you bring is what gets mixed."
     },
     {
       "id": "steps",
@@ -78,6 +93,29 @@
       "id": "rights",
       "title": "Only files you may use",
       "body": "Bring recordings you made, material you licensed, or commercially adaptable samples with their credit. The tool will not clear a song you do not hold."
+    },
+    {
+      "id": "fix-common-problems",
+      "title": "Fix four common problems",
+      "body": "Almost every rough first mix traces back to one of these.",
+      "items": [
+        {
+          "title": "Key clash",
+          "body": "Notes that fight each other mean the keys are incompatible. Nudge the pitch of one track toward the other until it sounds natural, or pick a different partner song."
+        },
+        {
+          "title": "Tempo drift",
+          "body": "If the mix starts tight and drifts apart, the tempos are not matched closely enough. Re-nudge the tempo in smaller steps and re-align the beats after each change."
+        },
+        {
+          "title": "A muddy low end",
+          "body": "Two basslines playing at once pile up into mud. Lower the underlay's level so its low end supports rather than competes, and let the lead carry the bass."
+        },
+        {
+          "title": "Low-quality source files",
+          "body": "A scratchy or thin source stays scratchy and thin in the mix. Use the highest-quality copies of your two files that you have; the tool mixes what you give it, no better."
+        }
+      ]
     }
   ],
   "faq": [
