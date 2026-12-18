@@ -5,10 +5,22 @@
  * server has on record (Stripe checkout, webhook and billing portal).
  */
 
+import { settleTrialTask } from "./trial-task.mjs";
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EVENT_NAME = /^[a-z][a-z0-9_]{0,63}$/;
 const SESSION_DAYS = 30;
 const OWNER_CONTACT_MAILBOX = "kevinzrzgg@gmail.com";
+
+// Measurement excludes the owner's own use of the site: the owner's session
+// settles no trial_task row (see backend/trial-task.mjs).
+function isOwnerSession(session) {
+  return Boolean(
+    session?.email &&
+      OWNER_CONTACT_MAILBOX &&
+      String(session.email).trim().toLowerCase() === OWNER_CONTACT_MAILBOX.toLowerCase(),
+  );
+}
 const PLANS = {
   free: {
     id: "free",
@@ -111,7 +123,7 @@ function needSignIn(request, env, back) {
   return err(401, "unauthorized", "Sign in to continue.");
 }
 
-const SERVER_ONLY_EVENTS = new Set(["purchase", "refund", "checkout_started", "checkout_completed"]);
+const SERVER_ONLY_EVENTS = new Set(["purchase", "refund", "checkout_started", "checkout_completed", "trial_task"]);
 
 // The anonymous session id the browser sends with every event (lib/track.ts);
 // empty when the request carries none.
@@ -1129,28 +1141,63 @@ export async function handleApi(request, env) {
     if (body.mashup_id !== null && body.mashup_id !== undefined && typeof body.mashup_id !== "string") {
       return err(400, "invalid_body", "That export record is not valid.");
     }
+    // The server-only trial_task settlement of this logical job (see
+    // backend/trial-task.mjs): written where the server itself holds the
+    // evidence — a delivered export (201), its idempotent replay (200) or a
+    // settled refusal (mashup not found, no paid plan, plan limit used).
+    let entMemo = null;
+    const exportEnt = async () => (entMemo ??= await entitlementFor(env, session));
+    const settleTrialExport = async (outcome, ent, reached) => {
+      await settleTrialTask(env, {
+        stableJobId: body.idempotency_key,
+        access: ent.tier === "free" ? "free" : "paid",
+        outcome,
+        costMicros: 0,
+        allowance: ent.plan.exports_limit,
+        used: ent.used.exports,
+        reached,
+        accountKey: session.sub,
+        path: "/api/exports",
+        sid: sidFromRequest(request),
+        excluded: isOwnerSession(session),
+      });
+    };
     const hash = await sha256(JSON.stringify({ mashup_id: body.mashup_id ?? null }));
     const existing = await env.DB.prepare(
       "SELECT id, body_hash, mashup_id, created_at FROM export_events WHERE id = ? AND user_id = ?",
     ).bind(body.idempotency_key, session.sub).first();
     if (existing) {
       if (existing.body_hash !== hash) return err(409, "idempotency_conflict", "That export key was already used with a different mashup.");
+      // A replay delivers nothing new; it re-answers the job it replays, and the
+      // row id (INSERT OR IGNORE) settles that job exactly once.
+      await settleTrialExport("ok", await exportEnt());
       return json({ id: existing.id, mashup_id: existing.mashup_id, created_at: existing.created_at }, 200);
     }
     if (body.mashup_id) {
       const owned = await env.DB.prepare(
         "SELECT id FROM mashups WHERE id = ? AND user_id = ?",
       ).bind(body.mashup_id, session.sub).first();
-      if (!owned) return err(404, "not_found", "That mashup was not found.");
+      if (!owned) {
+        // The allowance gate never ran for a job with no mashup, so it cannot
+        // mark the account as having reached its allowance (hit stays 0).
+        await settleTrialExport("error", await exportEnt(), false);
+        return err(404, "not_found", "That mashup was not found.");
+      }
     }
-    const gate = await paidGate(env, session, "exports");
-    if (gate) return gate;
+    const ent = await exportEnt();
+    const gate = await paidGate(env, session, "exports", ent);
+    if (gate) {
+      await settleTrialExport("error", ent, true);
+      return gate;
+    }
     const createdAt = new Date().toISOString();
     await env.DB.prepare(
       "INSERT INTO export_events (id, user_id, mashup_id, body_hash, created_at) VALUES (?, ?, ?, ?, ?)",
     ).bind(body.idempotency_key, session.sub, body.mashup_id ?? null, hash, createdAt).run();
     await recordEvent(env, "export", { plan: (await subscriptionFor(env, session.sub))?.tier || null, feature: "wav_export", format: "wav", via: "account" }, sidFromRequest(request));
     await recordPaidUse(env, session, "wav_export", sidFromRequest(request));
+    // Delivered: the account's month usage now includes this export.
+    await settleTrialExport("ok", ent, ent.used.exports + 1 >= ent.plan.exports_limit);
     return json({ id: body.idempotency_key, mashup_id: body.mashup_id ?? null, created_at: createdAt }, 201);
   }
 
@@ -1174,8 +1221,8 @@ export async function handleApi(request, env) {
   }
 
   // A paid action is released only against an active paid plan with room left this month.
-  async function paidGate(env, who, kind) {
-    const { tier, plan, used } = await entitlementFor(env, who);
+  async function paidGate(env, who, kind, known) {
+    const { tier, plan, used } = known || (await entitlementFor(env, who));
     if (tier === "free") return err(403, "plan_required", "A paid plan is required to save or export.");
     if (used[kind] >= plan[`${kind}_limit`]) return err(403, "plan_limit", `This plan's ${kind} for the month are used. The count restarts next month.`);
     return null;
