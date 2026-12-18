@@ -87,7 +87,6 @@ async function download(name, remote, hash, out) {
   // connection timeouts). The page's own loader tells a visitor why a pair did not start.
   console.warn(`examples: ${name} could not be downloaded after ${ATTEMPTS} attempts (${received} bytes received); left for the next build`);
 }
-}
 
 export async function fetchExamples(distDir = "dist") {
   const dir = join(distDir, "examples");
