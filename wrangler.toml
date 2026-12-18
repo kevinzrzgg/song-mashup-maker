@@ -22,6 +22,9 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-200b749f-3cb-song-mashup-mak.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_200b749f-3cb"
+# This site's own Waffo store, found by the store command in owner-accounts.md
+# (one store per site; the same id in [vars], [env.preview.vars] and [env.production.vars]).
+WAFFO_STORE_ID = "STO_4e5OGyMuYxRicNpRahL7w8"
 
 [env.preview]
 name = "shipsite-site-prj-200b749f-3cb-song-mashup-mak-preview"
@@ -51,6 +54,13 @@ STRIPE_PRICE_STUDIO_ANNUAL = "price_1UixrtRw4ltPabwsCuzvGmIr"
 STRIPE_PROMO_MAKER_FIRST_MONTH = "promo_1UjjAsRw4ltPabwsI6TBJI7v"
 SHIPSITE_PROJECT_ID = "prj_200b749f-3cb"
 WAFFO_STORE_ID = "STO_4e5OGyMuYxRicNpRahL7w8"
+# Waffo TEST products of this site's own store, each read back from the test API and matched to
+# shipsite_project_id = prj_200b749f-3cb, shipsite_tier_id, USD amount and interval.
+WAFFO_PRODUCT_MAKER = "PROD_3s441quLsk4U0egBO0q68L"
+WAFFO_PRODUCT_MAKER_ANNUAL = "PROD_4RHqWWDCgKeWdt4HSWNCRy"
+WAFFO_PRODUCT_STUDIO = "PROD_6GTLh1aItmrpN6xNH5KJiV"
+WAFFO_PRODUCT_STUDIO_ANNUAL = "PROD_7k4UtHVNjobiCe2ifZz5WR"
+WAFFO_PRODUCT_CREDITS = "PROD_5m4J833mBt5561LlwVPWMh"
 
 [[env.preview.d1_databases]]
 binding = "DB"
