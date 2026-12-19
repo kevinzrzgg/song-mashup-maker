@@ -10,6 +10,9 @@ import {
   waffoConfig,
   productsOf,
   waffoCheckout,
+  waffoCheckoutParams,
+  waffoProviderId,
+  waffoSubscriptionOrder,
   waffoPortal,
   waffoPaymentsByRef,
   verifyWaffoWebhook,
@@ -294,6 +297,57 @@ async function grantSubscription(env, userSub, tier, periodEnd, providerId, sess
        checkout_session_id = excluded.checkout_session_id, customer_id = excluded.customer_id, updated_at = excluded.updated_at`,
   ).bind(`sub_${randomHex(8)}`, userSub, tier, periodEnd ? String(periodEnd) : null, providerId, sessionId || null, customerId || null, Date.now()).run();
   return true;
+}
+
+// Resolves the account a paid Waffo order belongs to, the same chain the Stripe
+// return route uses: the user ref the checkout metadata carried, then the
+// visitor's site session, then the buyer email the order holds — signing that
+// returning buyer in so they land on /account/ already signed in.
+async function resolveWaffoBuyer(env, request, meta, buyerEmail) {
+  const metaUser = String(meta?.shipsite_user || "").trim();
+  if (metaUser) return { userSub: metaUser, newSessionToken: null };
+  const who = request ? await sessionFrom(request, env) : null;
+  if (who) return { userSub: who.sub, newSessionToken: null };
+  const email = String(buyerEmail || "").trim().toLowerCase();
+  if (!email) return { userSub: null, newSessionToken: null };
+  const hit = await env.DB.prepare("SELECT user_sub FROM shipsite_sessions WHERE lower(user_email) = ? ORDER BY expires_at DESC LIMIT 1").bind(email).first();
+  if (!hit?.user_sub) return { userSub: null, newSessionToken: null };
+  const newSessionToken = randomHex(32);
+  await insertSession(env, await sha256(newSessionToken), String(hit.user_sub), email, new Date(Date.now() + SESSION_DAYS * 86400000).toISOString(), null);
+  return { userSub: String(hit.user_sub), newSessionToken };
+}
+
+// Applies one verified Waffo webhook event: a paid subscription order grants
+// its tier through the same atomic upsert the return route uses; a paid
+// onetime or credits order is recorded so the funnel sees the sale. A pending,
+// refunded or unverifiable order grants nothing.
+async function applyWaffoEvent(env, event, wf, request) {
+  const type = String(event?.type || event?.event || event?.eventType || "").toLowerCase();
+  const data = event?.data || event || {};
+  const order = data.order || data.subscriptionOrder || data.onetimeOrder || data.payment || data;
+  const meta = order?.orderMetadata || order?.metadata || {};
+  const status = String(order?.status || data?.status || "").toLowerCase();
+  const paid = /^(paid|succeeded|success|completed|settled)$/.test(status) || /paid|succeeded|completed/.test(type);
+  if (!paid) return;
+  const sid = String(meta.shipsite_sid || "");
+  const testProps = wf.mode !== "live" ? { test: true } : {};
+  const tier = String(meta.shipsite_tier_id || "").trim();
+  const totalRaw = order?.total ?? data?.total;
+  const amountUsd = Number.isFinite(Number(totalRaw)) ? Number(totalRaw) : null;
+  const currency = order?.currency || data?.currency || "usd";
+  const isOnetime = type.includes("onetime") || type.includes("credit") || type.includes("payment");
+  if (isOnetime) {
+    await recordEvent(env, "checkout_completed", { plan: tier || "credits", amount_usd: amountUsd, currency, via: "webhook", ...testProps }, sid);
+    return;
+  }
+  const orderId = String(order?.id || order?.orderId || event?.id || "");
+  if (!orderId) return;
+  const periodEnd = order?.currentPeriodEnd || data?.currentPeriodEnd || null;
+  const { userSub } = await resolveWaffoBuyer(env, request, meta, order?.buyerEmail || data?.buyerEmail || "");
+  if (!userSub || !PLANS[tier] || tier === "free") return;
+  await grantSubscription(env, userSub, tier, periodEnd, waffoProviderId(wf.storeId, wf.mode, orderId), String(order?.orderMerchantExternalId || orderId), null);
+  await recordEvent(env, "checkout_completed", { plan: tier, amount_usd: amountUsd, currency, via: "webhook", ...testProps }, sid);
+  await clearRecovery(env, sid);
 }
 
 function json(body, status = 200, extra = {}) {
@@ -819,21 +873,26 @@ export async function handleApi(request, env) {
   if (path === "/api/pay/checkout" && method === "GET") {
     const plan = url.searchParams.get("plan") || "";
     if (!PLANS[plan] || plan === "free") return htmlPage("Checkout", "That plan is not for sale.");
+    // Waffo is this site's payment provider: when its keys are bound in this
+    // environment the whole checkout charges with them. The Stripe path below
+    // stays untouched as the fallback for an environment where waffoConfig()
+    // is null.
+    const wf = waffoConfig(env);
     const key = stripeKey(env);
     // The STRIPE_PRICE_* vars hold this environment's own price ids (test ids on the
     // preview, live ids in [env.production.vars]); production never falls back to the
     // preview's price id — a tier with no recorded id is found by its tag below.
     let priceId = env[PRICE_VAR_OF_TIER[plan]] || "";
-    if (!key) return htmlPage("Checkout", "Checkout is not connected yet. Please try again later.");
+    if (!key && !wf) return htmlPage("Checkout", "Checkout is not connected yet. Please try again later.");
     const sameProject = (id) => { const norm = (x) => String(x || "").replace(/-/g, "_"); return !env.SHIPSITE_PROJECT_ID || norm(id) === norm(env.SHIPSITE_PROJECT_ID); };
-    if (!priceId) {
+    if (!priceId && !wf) {
       // No id recorded for this environment: the tier's own tagged price on the account.
       // Stripe's Search API is the one that filters by metadata; a list with a metadata query is not filtered.
       const annual = plan.endsWith("-annual");
       const found = await stripe(env, "GET", "/prices/search?query=" + encodeURIComponent(`metadata['shipsite_tier_id']:'${plan}'`) + "&limit=100");
       priceId = !found || found.error ? "" : (found.data || []).find((p) => p.active !== false && p.currency === "usd" && p.unit_amount > 0 && p.recurring?.interval === (annual ? "year" : "month") && sameProject(p.metadata?.shipsite_project_id))?.id || "";
     }
-    if (!priceId) {
+    if (!priceId && !wf) {
       await recordEvent(env, "checkout_error", { plan, stage: "price", error: "price_missing" }, sidFromRequest(request));
       return htmlPage("Checkout", "Checkout is not connected yet. Please try again later.");
     }
@@ -857,6 +916,20 @@ export async function handleApi(request, env) {
       "SELECT customer_id, tier FROM shipsite_subscriptions WHERE user_id = ? AND status = 'active' AND tier != 'free' ORDER BY updated_at DESC LIMIT 1",
     ).bind(who.sub).first();
     if (activePaid) {
+      // A Waffo plan is managed in Waffo's own portal, keyed to the buyer's
+      // store identity; Stripe's billing portal only serves Stripe customers.
+      if (wf) {
+        const waffoPortalUrl = await waffoPortal(env, who.email || "");
+        if (waffoPortalUrl) {
+          return new Response(null, { status: 303, headers: { location: waffoPortalUrl, "cache-control": "no-store" } });
+        }
+        console.error("waffo_portal_failed");
+        return htmlPage(
+          "You already have a plan",
+          "This account already has an active paid plan. The billing portal did not open, so manage it from your account.",
+          { href: "/account/?checkout=already", label: "Go to your account" },
+        );
+      }
       if (activePaid.customer_id) {
         const portal = await stripe(env, "POST", "/billing_portal/sessions", {
           customer: activePaid.customer_id,
@@ -881,6 +954,48 @@ export async function handleApi(request, env) {
     ];
     const meta = { shipsite_project_id: env.SHIPSITE_PROJECT_ID || "", shipsite_tier_id: plan, shipsite_plan: plan };
     for (const [name, value] of funnel) if (value) meta[`shipsite_${name}`] = value;
+    if (wf) {
+      // Waffo checkout: this site's own catalog builds the session body, this
+      // site's own order ref rides in it, and success returns to /api/pay/return
+      // with that ref so fulfillment reads the order back server-side.
+      const sid = sidFromRequest(request);
+      const built = waffoCheckoutParams(env, {
+        tier: plan,
+        interval: plan.endsWith("-annual") ? "year" : "month",
+        buyerEmail: who.email || "",
+        project: env.SHIPSITE_PROJECT_ID || "",
+        metadata: {
+          ...meta,
+          ...(who?.sub ? { shipsite_user: who.sub } : {}),
+          ...(sid ? { shipsite_sid: sid } : {}),
+        },
+      });
+      if (built?.error) {
+        console.error("waffo_checkout_params", JSON.stringify(built.error));
+        await recordEvent(env, "checkout_error", { plan, stage: "waffo", error: String(built.error.code || "waffo_params_failed") }, sid);
+        await noteAbandonedCheckout(env, sid, plan);
+        return htmlPage("Checkout", "This plan is not available for checkout right now. Please try again in a moment.");
+      }
+      const orderRef = `pay_${randomHex(8)}`;
+      const origin = originOf(request, env);
+      const out = await waffoCheckout(env, {
+        ...built.params,
+        orderMerchantExternalId: orderRef,
+        successUrl: `${origin}/api/pay/return?ref=${orderRef}`,
+        cancelUrl: `${origin}/pricing/`,
+      });
+      const checkoutUrl = out?.data?.checkoutUrl || out?.checkoutUrl;
+      if (!checkoutUrl) {
+        console.error("waffo_checkout_failed", JSON.stringify(out));
+        await recordEvent(env, "checkout_error", { plan, stage: "waffo", error: String(out?.error?.message || "waffo_checkout_failed").slice(0, 200) }, sid);
+        await noteAbandonedCheckout(env, sid, plan);
+        return htmlPage("Checkout", "The payment platform did not open a checkout. Please try again in a moment.");
+      }
+      await recordEvent(env, "checkout", { plan, moment: meta.shipsite_moment || "page", stage: "started" }, sid);
+      await recordEvent(env, "checkout_started", { plan, moment: meta.shipsite_moment || "page" }, sid);
+      await noteAbandonedCheckout(env, sid, plan);
+      return new Response(null, { status: 303, headers: { location: checkoutUrl, "cache-control": "no-store" } });
+    }
     // Stripe takes metadata as key-value fields, not one JSON string (the 502 on preview).
     const metaFields = (prefix) => Object.fromEntries(Object.entries(meta).map(([k, v]) => [`${prefix}${k}`, v]));
     const customer = await env.DB.prepare("SELECT customer_id FROM shipsite_subscriptions WHERE user_id = ? AND customer_id IS NOT NULL ORDER BY updated_at DESC LIMIT 1").bind(who.sub).first();
@@ -954,6 +1069,43 @@ export async function handleApi(request, env) {
   }
 
   if (path === "/api/pay/return" && method === "GET") {
+    // A Waffo return carries this site's own order ref. The redirect URL is
+    // never trusted: the payment is read back from Waffo server-side by that
+    // ref before anything is granted.
+    const wfReturn = waffoConfig(env);
+    const orderRef = url.searchParams.get("ref") || "";
+    if (wfReturn && orderRef) {
+      const out = await waffoPaymentsByRef(env, orderRef);
+      const payment = (out?.data?.payments || out?.payments || [])[0] || null;
+      const paid = Boolean(payment) && /^(paid|succeeded|success|completed|settled)$/.test(String(payment.status || "").toLowerCase());
+      if (!paid) return new Response(null, { status: 302, headers: { location: "/account/?checkout=pending", "cache-control": "no-store" } });
+      const meta = payment.orderMetadata || {};
+      const tier = String(meta.shipsite_tier_id || "").trim();
+      const orderOut = await waffoSubscriptionOrder(env, payment.orderId);
+      const order = orderOut?.data?.subscriptionOrder || orderOut?.subscriptionOrder || null;
+      const periodEnd = order?.currentPeriodEnd || null;
+      const { userSub, newSessionToken } = await resolveWaffoBuyer(env, request, meta, order?.buyerEmail || payment.buyerEmail || "");
+      if (userSub && PLANS[tier] && tier !== "free") {
+        await grantSubscription(env, userSub, tier, periodEnd, waffoProviderId(wfReturn.storeId, wfReturn.mode, payment.orderId), orderRef, null);
+        await recordEvent(
+          env,
+          "checkout_completed",
+          {
+            plan: tier,
+            amount_usd: Number.isFinite(Number(payment.total)) ? Number(payment.total) : null,
+            currency: payment.currency || "usd",
+            via: "return",
+            ...(wfReturn.mode !== "live" ? { test: true } : {}),
+          },
+          sidFromRequest(request) || meta.shipsite_sid || "",
+        );
+        await clearRecovery(env, sidFromRequest(request) || meta.shipsite_sid || "");
+        const headers = new Headers({ location: "/account/?checkout=success", "cache-control": "no-store" });
+        if (newSessionToken) headers.append("set-cookie", `shipsite_session=${newSessionToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`);
+        return new Response(null, { status: 302, headers });
+      }
+      return htmlPage("Purchase complete", "Your payment went through. Sign in with the email you used at checkout to see your plan on this account.");
+    }
     const checkoutSession = url.searchParams.get("session_id") || "";
     if (!checkoutSession) return new Response(null, { status: 302, headers: { location: "/account/?checkout=cancelled", "cache-control": "no-store" } });
     const out = await stripe(env, "GET", `/checkout/sessions/${encodeURIComponent(checkoutSession)}?expand[]=subscription&expand[]=customer_details`);
@@ -1007,9 +1159,26 @@ export async function handleApi(request, env) {
   }
 
   if (path === "/api/pay/webhook" && method === "POST") {
+    const payloadText = await request.text();
+    // Waffo's platform webhooks arrive signed with x-waffo-signature and are
+    // verified against Waffo's own public key for this mode; anything without
+    // that header falls through to the Stripe branch below.
+    const wfHook = waffoConfig(env);
+    const waffoSignature = request.headers.get("x-waffo-signature") || "";
+    if (wfHook && waffoSignature) {
+      let waffoEvent;
+      try {
+        waffoEvent = verifyWaffoWebhook(payloadText, waffoSignature, wfHook.mode);
+      } catch {
+        return err(400, "invalid_signature", "The webhook signature did not verify.");
+      }
+      const inserted = await env.DB.prepare("INSERT OR IGNORE INTO shipsite_webhook_events (id, created_at) VALUES (?, ?)").bind(String(waffoEvent?.id || randomHex(8)), Date.now()).run();
+      if (!inserted.meta.changes) return json({ received: true, applied: false, reason: "duplicate" });
+      await applyWaffoEvent(env, waffoEvent, wfHook, request);
+      return json({ received: true, applied: true });
+    }
     const key = stripeKey(env);
     const signature = request.headers.get("stripe-signature") || "";
-    const payloadText = await request.text();
     if (!env.STRIPE_WEBHOOK_SECRET || !signature || !(await verifyStripeSignature(payloadText, signature, env.STRIPE_WEBHOOK_SECRET))) {
       return err(400, "invalid_signature", "The webhook signature did not verify.");
     }
@@ -1025,6 +1194,14 @@ export async function handleApi(request, env) {
     const who = await sessionFrom(request, env);
     if (!who) return needSignIn(request, env, "/account/");
     const sub = await subscriptionFor(env, who.sub);
+    // A Waffo plan opens Waffo's own portal (keyed to the buyer's store
+    // identity); the Stripe billing portal only serves Stripe customers.
+    const wfPortal = waffoConfig(env);
+    if (wfPortal && String(sub?.provider_id || "").startsWith("waffo:")) {
+      const waffoPortalUrl = await waffoPortal(env, who.email || "");
+      if (!waffoPortalUrl) return err(502, "portal_failed", "The payment platform did not open the billing portal. Try again in a moment.");
+      return new Response(null, { status: 303, headers: { location: waffoPortalUrl, "cache-control": "no-store" } });
+    }
     if (!sub?.customer_id) return htmlPage("Billing", "There is no paid plan to manage on this account.");
     const out = await stripe(env, "POST", "/billing_portal/sessions", {
       customer: sub.customer_id,
