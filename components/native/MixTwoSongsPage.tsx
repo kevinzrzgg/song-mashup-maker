@@ -47,7 +47,7 @@ export function MixTwoSongsPage({ route, content, config }: NativeRouteProps) {
   );
 }
 
-function GuideSection({ section }: { section: PageSection }) {
+export function GuideSection({ section }: { section: PageSection }) {
   const paragraphs = (section.body ?? "").split(/\n\n+/).filter((p) => p.trim().length > 0);
   return (
     <section key={section.id} id={section.id} className="block">
