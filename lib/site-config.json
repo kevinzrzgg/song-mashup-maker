@@ -284,6 +284,17 @@
       "navLabel": "Mix two songs",
       "lastModified": "2026-12-08",
       "canonical": "/mix-two-songs-together/"
+    },
+    {
+      "path": "/music-mashup-maker/",
+      "contentKey": "music-mashup-maker",
+      "role": "guide",
+      "title": "Music Mashup Maker: Layer Two Songs in Your Browser",
+      "description": "How a music mashup maker layers two tracks, what makes a pair fit, and a browser tool you can try on the page — no sign-up, nothing uploaded.",
+      "index": true,
+      "navLabel": "Mashup maker guide",
+      "lastModified": "2026-12-19",
+      "canonical": "/music-mashup-maker/"
     }
   ],
   "nav": [
@@ -1018,6 +1029,10 @@
         {
           "label": "Vs Lacuna",
           "href": "/song-mashup-maker-vs-lacuna/"
+        },
+        {
+          "label": "Mashup maker guide",
+          "href": "/music-mashup-maker/"
         }
       ]
     },

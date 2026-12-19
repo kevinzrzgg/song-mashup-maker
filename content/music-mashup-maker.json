@@ -1,0 +1,95 @@
+{
+  "title": "Music Mashup Maker: Layer Two Songs in Your Browser",
+  "description": "How a music mashup maker layers two tracks, what makes a pair fit, and a browser tool you can try on the page — no sign-up, nothing uploaded.",
+  "h1": "Music Mashup Maker: Layer Two Songs in Your Browser",
+  "heroText": "A music mashup maker layers one track over another — one song's vocal riding on the other's instrumental — and the good ones make that a decision you can hear rather than a gamble. This page shows the two fit rules that decide whether a pair works, the three steps to layer them in your browser, and the overlay tool embedded below that you can try the moment you finish reading. Load your two files, nudge tempo, pitch and level until the tracks sit together, and hear the mix straight away.",
+  "ctas": [
+    {
+      "label": "Try the overlay on this page",
+      "href": "/music-mashup-maker/#mix-tool",
+      "primary": true
+    },
+    {
+      "label": "Read the full step-by-step guide",
+      "href": "/how-to-make-a-song-mashup/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-makes-a-pair-fit",
+      "title": "What makes two tracks layerable",
+      "body": "Two songs can be layered when they agree on two things before you touch a single control: tempo and key. Tempo match means the beats move at a similar pace; key match means the notes sit in keys that are compatible. You will nudge both later in the tool, but the closer the pair already is, the fewer nudges it takes — and the more natural the result sounds.",
+      "items": [
+        {
+          "title": "Hearing a tempo clash",
+          "body": "Play both tracks and listen to the beat, not the melody. If one song's beat keeps arriving slightly ahead of the other's, the mix pulls apart a little more every bar — that drift is the tempo clash. A matched pair locks: one count fits both songs."
+        },
+        {
+          "title": "Hearing a key clash",
+          "body": "A key clash is a sourness, not a rhythm problem. Even with the beats locked, chords and melodies fight — the mix sounds like two songs arguing instead of one song with two parts. If the pair sounds wrong at the right tempo, the keys are the likely cause."
+        },
+        {
+          "title": "Beat alignment ties it together",
+          "body": "Tempo match and key match decide whether a pair can fit; beat alignment decides whether it does. Aligning the beats is what turns two fitting tracks into one steady mix — the downbeats land together, and the layer reads as a single piece of music rather than two songs happening at once."
+        }
+      ]
+    },
+    {
+      "id": "three-steps",
+      "title": "Three steps to layer two songs in the browser",
+      "body": "The overlay tool on this page does the job in three moves, in this order. Each one is an action the tool actually performs — nothing here asks you to imagine a feature.",
+      "items": [
+        {
+          "title": "Load your two rights-cleared files",
+          "body": "Drop your lead into the first well and your underlay into the second. Both files decode in your browser on the same screen, and the overlay is ready to work the moment they are in."
+        },
+        {
+          "title": "Nudge tempo, pitch and level by hand",
+          "body": "Move one track's tempo toward the other until the beats stop drifting, set the pitch so the notes agree, then raise the lead and lower the underlay until the front track sits clearly on top. Small moves beat large ones: listen a few bars after each change, and stop nudging when the tracks sit together."
+        },
+        {
+          "title": "Preview the mix",
+          "body": "Press play and hear the two tracks layered as one. Every judgment — tighter, wider, louder, softer — is yours to make by ear, and each nudge takes you closer to the mix you intended rather than one an algorithm guessed at."
+        }
+      ]
+    },
+    {
+      "id": "try-it-now",
+      "title": "Try it now, on this page",
+      "body": "The overlay tool is embedded below, and it runs entirely in your browser: your files are processed locally on your device, nothing is uploaded, and no account is needed. Load your two files, make the nudges from the steps above, and you will hear a preview mix — or a clear reason the pair does not fit — not a broken song."
+    },
+    {
+      "id": "why-no-auto-alignment",
+      "title": "Why this maker does no automatic alignment",
+      "body": "When a pair does not fit, this tool stops with a stated mismatch reason before rendering, instead of handing you a mix that sounds wrong and leaving you to work out why. That honesty is deliberate: automatic alignment would paper over the problem by forcing two incompatible tracks into place, and the seams would show in the result anyway. Manual tempo, pitch and level keep you in control — the mix you get is the mix you tuned, and every placement in it is a call you made."
+    },
+    {
+      "id": "how-it-differs",
+      "title": "How that differs from automatic-alignment tools",
+      "body": "Stem-splitting, auto-aligning tools separate the vocal from the instrumental for you, which sounds convenient — but they hand over less control, and the separation can rewrite or mis-align the original performances before you ever hear them. Here, the original vocal and instrumental are preserved untouched: the tool plays your recordings whole, and the difference is verifiable on this page — what plays back is exactly what you loaded, layered and balanced. If you would rather hear your two tracks side by side than stacked, the same tool plays them [one after the other as a mix of two songs](/mix-two-songs-together/)."
+    },
+    {
+      "id": "files-and-rights",
+      "title": "Files and rights",
+      "body": "Use audio you own or that is rights-cleared for adaptation. This maker does no catalog picking of YouTube or Spotify songs — you bring your own files, and the tool never pulls from a streaming service. US copyright applies to uploaded recordings, and no fixed note-count safe harbor exists: there is no number of changed notes that makes an adaptation automatically lawful, so judge your rights per track. Credit any CC-licensed samples you adapt, keeping the license's terms intact."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do both tracks have to match in tempo and key exactly?",
+      "answer": "Close matters more than exact. The tempo and pitch nudges exist to close small gaps between the tracks; a pair that starts far apart will sound stretched or sour long before any nudge saves it."
+    },
+    {
+      "question": "What does a mismatch reason mean?",
+      "answer": "It is the tool's stated explanation for why your pair stopped before any render was made — read it as guidance to swap a file or adjust the pair, rather than a dead end."
+    },
+    {
+      "question": "Can I replay the mix and redo it with new settings?",
+      "answer": "Yes. The preview is not final: change the tempo, pitch or level and hear the same pair again under the new settings."
+    },
+    {
+      "question": "Why does the tool work without uploading files?",
+      "answer": "Decoding and mixing run in your browser, so the audio is handled on your own device and never travels to a server."
+    }
+  ]
+}

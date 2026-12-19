@@ -20,7 +20,7 @@
     {
       "id": "pick-your-tracks",
       "title": "Pick two songs that fit (tempo and key)",
-      "body": "A mashup works when the two songs can agree before you touch a control. Listen to each track once and check two things by ear: tempo, whether the beats move at a similar pace, and key, whether the notes sit in compatible keys. You will nudge both later; the closer they already are, the fewer nudges you need. Pick two tracks of a similar mood first: wildly different genres can work, but a first mashup is easier when the two already feel related.",
+      "body": "A mashup works when the two songs can agree before you touch a control. Listen to each track once and check two things by ear: tempo, whether the beats move at a similar pace, and key, whether the notes sit in compatible keys. You will nudge both later; the closer they already are, the fewer nudges you need. Pick two tracks of a similar mood first: wildly different genres can work, but a first mashup is easier when the two already feel related. The [music mashup maker guide](/music-mashup-maker/) goes deeper on the two fit rules and embeds the overlay so you can test a pair before you commit.",
       "items": [
         {
           "title": "Rights first",
