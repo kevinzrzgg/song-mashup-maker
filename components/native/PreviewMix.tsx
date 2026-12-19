@@ -704,7 +704,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} invalid={badField?.id === "level"} message={badField?.message} />
         </div>
         <p className="hint" hidden={!more}>{t.tempoNote}</p>
-        <label className="field" htmlFor={`${reactId}-mode`} hidden={!more}>
+        <label className="field" htmlFor={`${reactId}-mode`}>
           {t.howTheyPlay}
           <select
             id={`${reactId}-mode`}
