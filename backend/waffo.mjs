@@ -41,6 +41,41 @@ export function productsOf(env) {
   return products;
 }
 
+// Builds the checkout/create-session body for one approved tier from this
+// site's own catalog. Pure: no network, so the offline harness can assert the
+// exact mapping and the rejections without reaching Waffo.
+// Reject codes: unknown_plan | not_for_sale | missing_price | wrong_interval.
+export function waffoCheckoutParams(env, { tier, interval, buyerEmail, project, metadata = {} }) {
+  if (!WAFFO_PRODUCT_VAR_OF_TIER[tier] || tier === "free") {
+    return { error: { code: tier === "free" ? "not_for_sale" : "unknown_plan" } };
+  }
+  if (interval !== "month" && interval !== "year") return { error: { code: "wrong_interval" } };
+  const annual = tier.endsWith("-annual");
+  if (annual !== (interval === "year")) return { error: { code: "wrong_interval" } };
+  const varName = WAFFO_PRODUCT_VAR_OF_TIER[tier];
+  const productId = String(env[varName] || "").trim();
+  if (!productId) return { error: { code: "missing_price", detail: varName } };
+  return {
+    params: {
+      productId,
+      productType: "subscription",
+      currency: "USD",
+      buyerEmail,
+      metadata: { ...metadata, shipsite_project_id: project, shipsite_tier_id: tier },
+      // Maker monthly's approved first-period term: the first month is $1 via
+      // Waffo's trial cycle; the annual plans and Studio have no trial.
+      ...(tier === "maker" ? { withTrial: true } : {}),
+    },
+  };
+}
+
+// The atomic idempotency key for a grant, keyed by store, mode and order: the
+// same value feeds the return route and the signed webhook, so a replay (a
+// buyer reopening the return URL, a duplicate callback) upserts one row.
+export function waffoProviderId(storeId, mode, orderId) {
+  return `waffo:${storeId}:${mode}:${orderId}`;
+}
+
 function waffoPrivateKey(raw) {
   const text = String(raw || "").trim().replace(/\\n/g, "\n");
   if (!text) return null;
