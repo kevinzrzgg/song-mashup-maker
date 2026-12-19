@@ -106,11 +106,11 @@
     },
     {
       "question": "What is the mashup and remix difference?",
-      "answer": "A remix reworks one recording. A mashup keeps two recordings and plays them together. If only one file changed, you remixed it."
+      "answer": "A quick ear test settles it: mute one of the two files mid-mix. If what remains is still a finished song in its own right, you started from two recordings; if it was only ever one file with effects on it, you remixed it."
     },
     {
       "question": "Does the tool separate vocals automatically?",
-      "answer": "No. Both files stay whole. You overlay them and nudge tempo, pitch and level by ear. There is no auto vocal separation and no automatic stem split."
+      "answer": "No. The tool never lifts a voice or an instrument out of a file, so an isolated vocal has to be already part of the recording you bring. The two files arrive, play and leave exactly as they are."
     },
     {
       "question": "When does the tool stop?",

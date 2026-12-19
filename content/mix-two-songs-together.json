@@ -50,7 +50,7 @@
     {
       "id": "then-hear-it",
       "title": "Then hear it on the tool",
-      "body": "The steps below are the same moves the home tool expects. Open the [home page](/) when you have two files ready, and follow them there. The definition sits on [song mashup meaning](/what-is-a-song-mashup/). The longer walk-through is [how to make a song mashup](/how-to-make-a-song-mashup/)."
+      "body": "The steps below are the same moves the home tool expects. Each one names the control it uses — the two wells, the tempo slider, the pitch nudge, the level and the start offset — so you can read the moves before you make them. The definition sits on [song mashup meaning](/what-is-a-song-mashup/). The longer walk-through is [how to make a song mashup](/how-to-make-a-song-mashup/)."
     },
     {
       "id": "what-you-need",
@@ -121,7 +121,7 @@
   "faq": [
     {
       "question": "How do you combine two songs together?",
-      "answer": "Overlay both files so they play at once, then nudge tempo, pitch and level by ear. That is how to combine two songs together on this site. Open the [home page](/) with two files you can use."
+      "answer": "Overlay both files so they play at once, then nudge tempo, pitch and level by ear. That is how to combine two songs together on this site. The [moves, in order](#steps) section below lists all five, from loading the files to the first preview."
     },
     {
       "question": "How to blend two songs together without a crossfade?",

@@ -422,8 +422,6 @@ select:active { background-color: #0c1826; }
 .bill-toggle button:hover { border-color: var(--accent); }
 
 .tier-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; margin: 0; padding: 0; }
-/* Cards hang 20px outward so their text sits on the page's left edge. */
-@media (min-width: 761px) { .tier-row { margin-inline: -20px; } }
 .tier {
   background: var(--surface);
   border-radius: 12px;
@@ -440,7 +438,8 @@ select:active { background-color: #0c1826; }
 .tier ul { margin: 8px 0 12px; padding-left: 18px; display: grid; gap: 6px; }
 .tier .btn { justify-self: start; }
 
-.table-wrap { max-width: 100%; overflow-x: auto; }
+/* contain keeps the nowrap table's max-content out of the grid track so guide pages never widen the viewport; the table still scrolls inside. */
+.table-wrap { max-width: 100%; overflow-x: auto; contain: inline-size; }
 .compare { width: 100%; border-collapse: collapse; margin-top: 8px; }
 .compare th, .compare td { text-align: left; padding: 10px 8px; vertical-align: top; word-break: break-word; }
 .compare th { font-weight: 700; }
