@@ -97,8 +97,7 @@ h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0;
   border-radius: var(--radius);
 }
 .wells { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.mix-inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 10px; align-items: stretch; }
-.knobs { display: grid; align-content: center; gap: 2px; padding: 10px 12px; background: var(--surface); border-radius: var(--radius); min-width: 0; }
+.knobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; padding: 0; background: none; border-radius: var(--radius); min-width: 0; flex: 1 1 100%; }
 .knobs .slider { min-width: 0; margin: 0; }
 .drop {
   display: grid;
@@ -501,7 +500,7 @@ select:active { background-color: #0c1826; }
   .go, #go { min-height: 44px; }
   .mix-card { padding: 10px; gap: 8px; }
   .wells { grid-template-columns: 1fr; gap: 8px; }
-  .mix-inputs { grid-template-columns: 1fr; gap: 8px; }
+  .knobs { grid-template-columns: 1fr; gap: 8px; }
   .site-header .bar-row { min-height: 44px; }
   .brand { font-size: 15px; gap: 6px; }
   .brand img { width: 28px; height: 28px; }

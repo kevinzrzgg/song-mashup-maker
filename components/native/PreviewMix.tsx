@@ -656,7 +656,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       data-operation="preview-mix"
       data-state={phase === "ready" ? "ready" : phase === "error" ? "error" : phase === "working" ? "working" : phase === "stopped" ? "stopped" : "idle"}
     >
-      <div className="mix-inputs">
       <div className="wells">
         <Well
           title={t.well1Title}
@@ -689,12 +688,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           onDrop={(event) => onDrop(2, event)}
         />
       </div>
-      <div className="knobs" ref={knobRef} role="group" aria-label={t.knobsLabel}>
-        <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} invalid={badField?.id === "speed"} message={badField?.message} />
-        <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} invalid={badField?.id === "pitch"} message={badField?.message} />
-        <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} invalid={badField?.id === "level"} message={badField?.message} />
-      </div>
-      </div>
 
       <button type="button" className="more" data-more-toggle aria-expanded={more} onClick={() => setMore((open) => !open)}>
         {more ? t.hideOptions : t.moreOptions}
@@ -705,6 +698,11 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         </button>
       </div>
       <div className={more ? "options open" : "options"} data-options>
+        <div className="knobs" ref={knobRef} role="group" aria-label={t.knobsLabel} hidden={!more}>
+          <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} invalid={badField?.id === "speed"} message={badField?.message} />
+          <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} invalid={badField?.id === "pitch"} message={badField?.message} />
+          <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} invalid={badField?.id === "level"} message={badField?.message} />
+        </div>
         <p className="hint" hidden={!more}>{t.tempoNote}</p>
         <label className="field" htmlFor={`${reactId}-mode`} hidden={!more}>
           {t.howTheyPlay}
