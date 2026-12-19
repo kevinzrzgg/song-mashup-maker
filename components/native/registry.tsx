@@ -13,6 +13,7 @@ import { PrivacyPage } from "./PrivacyPage";
 import { RefundsPage } from "./RefundsPage";
 import { TermsPage } from "./TermsPage";
 import { GuidePage } from "./GuidePage";
+import { MixTwoSongsPage } from "./MixTwoSongsPage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
 // merged per route from each accepted patch; hand edits are overwritten.
@@ -36,6 +37,6 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/how-to-make-a-song-mashup/": GuidePage,
   "/what-is-a-song-mashup/": GuidePage,
   "/song-mashup-maker-vs-lacuna/": GuidePage,
-  "/mix-two-songs-together/": GuidePage,
+  "/mix-two-songs-together/": MixTwoSongsPage,
 };
 
