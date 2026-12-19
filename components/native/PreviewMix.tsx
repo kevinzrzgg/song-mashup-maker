@@ -692,19 +692,15 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       <button type="button" className="more" data-more-toggle aria-expanded={more} onClick={() => setMore((open) => !open)}>
         {more ? t.hideOptions : t.moreOptions}
       </button>
-      <div className="examples">
-        <button type="button" className="more example-btn" data-shipsite-example={EXAMPLE_PAIRS[0].id} onClick={() => void loadExample(0)}>
-          {t.loadExample}
-        </button>
-      </div>
-      <div className={more ? "options open" : "options"} data-options>
-        <div className="knobs" ref={knobRef} role="group" aria-label={t.knobsLabel} hidden={!more}>
+      <div className={more ? "options open" : "options"} data-options ref={knobRef}>
+        {more ? (<>
+        <div className="knobs" role="group" aria-label={t.knobsLabel}>
           <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} invalid={badField?.id === "speed"} message={badField?.message} />
           <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} invalid={badField?.id === "pitch"} message={badField?.message} />
           <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} invalid={badField?.id === "level"} message={badField?.message} />
         </div>
-        <p className="hint" hidden={!more}>{t.tempoNote}</p>
-        <label className="field" htmlFor={`${reactId}-mode`} hidden={!more}>
+        <p className="hint">{t.tempoNote}</p>
+        <label className="field" htmlFor={`${reactId}-mode`}>
           {t.howTheyPlay}
           <select
             id={`${reactId}-mode`}
@@ -717,7 +713,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             <option value="sequence">{t.modeSequence}</option>
           </select>
         </label>
-        <label className="field" htmlFor={`${reactId}-fwd`} hidden={!more}>
+        <label className="field" htmlFor={`${reactId}-fwd`}>
           {t.louderSong}
           <select
             id={`${reactId}-fwd`}
@@ -733,6 +729,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         <button type="button" data-swap onClick={() => setLead((current) => (current === "f1" ? "f2" : "f1"))}>
           {t.swap}
         </button>
+        </>
+        ) : null}
       </div>
 
       <div className="row capability-actions">
@@ -899,6 +897,11 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         />
       ) : null}
     </section>
+    <div className="examples">
+      <button type="button" className="more example-btn" data-shipsite-example={EXAMPLE_PAIRS[0].id} onClick={() => void loadExample(0)}>
+        {t.loadExample}
+      </button>
+    </div>
     <details className="more-examples">
       <summary id={`${reactId}-more-examples`} onClick={() => setMorePairs(true)}>{t.moreExamples}</summary>
       {morePairs ? (
