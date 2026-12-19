@@ -63,6 +63,8 @@ export type PageSection = {
   video?: PageVideo;
   table?: PageTable;
   steps?: { title: string; body: string; image?: PageImage }[];
+  /** Extra in-page anchor ids this section answers (e.g. "pick-the-pair"). */
+  anchors?: string[];
 };
 
 export type PageContent = {

@@ -22,6 +22,7 @@
   --space-group: 16px;
   --space-section: 48px;
   --max: 1200px;
+  --measure: 700px;
 }
 
 * { box-sizing: border-box; }
@@ -86,7 +87,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .hero { padding: 8px 0 4px; }
 h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0; }
-.lede { font-size: 16px; max-width: 62ch; margin: 4px 0 10px; color: var(--ink-quiet); line-height: 1.45; }
+.lede { font-size: 16px; max-width: var(--measure); margin: 4px 0 10px; color: var(--ink-quiet); line-height: 1.45; }
 .lede a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 
 .mix-card {
@@ -309,12 +310,13 @@ select:active { background-color: #0c1826; }
 
 .below { margin-top: 48px; display: grid; gap: var(--space-section); padding-bottom: 56px; }
 .block h2 { font-size: var(--h2); margin: 0 0 10px; }
-.prose, .block p { max-width: 72ch; }
-.reading { max-width: 72ch; margin-inline: auto; }
-.steps, .faq { display: grid; gap: 14px; padding: 0; margin: 12px 0 0; }
-.steps { list-style: none; }
+/* One reading measure everywhere, so stacked text blocks share a right edge. */
+.prose, .block p { max-width: var(--measure); }
+.reading { max-width: var(--measure); margin-inline: auto; }
+.steps, .facts, .faq { display: grid; gap: 14px; padding: 0; margin: 12px 0 0; }
+.steps, .facts { list-style: none; }
 .item-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
-.item-grid article, .steps li, .faq details {
+.item-grid article, .steps li, .facts li, .faq details {
   background: var(--surface);
   border-radius: 10px;
   padding: 16px;
@@ -334,8 +336,8 @@ select:active { background-color: #0c1826; }
 
 /* Guide pages: one reading measure, the moves as numbered cards. */
 .guide .page-head h1, .guide .page-section h2 { max-width: 24ch; }
-.guide .prose { max-width: 66ch; }
-.guide .page-head .lede { max-width: 66ch; }
+.guide .prose { max-width: var(--measure); }
+.guide .page-head .lede { max-width: var(--measure); }
 .guide .facts {
   list-style: none;
   counter-reset: guide-step;
@@ -372,6 +374,13 @@ select:active { background-color: #0c1826; }
 @media (max-width: 1000px) {
   .guide .facts { grid-template-columns: 1fr; }
 }
+/* Long bold-lead lists (steps, facts): at desktop each item is one card of two
+   per row with the bold phrase as its label, so the list scans instead of
+   reading as a wall of text. */
+@media (min-width: 1001px) {
+  .steps, .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.steps li strong, .facts li strong { display: block; margin-bottom: 4px; }
 .guide .page-cta { margin-top: 20px; }
 .page-toc {
   margin: 0 0 var(--space-section);
@@ -403,7 +412,7 @@ select:active { background-color: #0c1826; }
 .page-head h1.text-display { font-size: var(--display); }
 .text-display { font-size: var(--display); line-height: 1.02; letter-spacing: -0.01em; }
 .text-title { font-size: var(--title-lg); line-height: 1.1; }
-.page-head .lede { font-size: 18px; line-height: 1.5; margin: 10px 0 0; max-width: 68ch; }
+.page-head .lede { font-size: 18px; line-height: 1.5; margin: 10px 0 0; max-width: var(--measure); }
 .page-head .cta-row { display: flex; gap: 16px; margin-top: 16px; }
 .page-head .cta-row a { min-height: 44px; display: inline-flex; align-items: center; }
 
@@ -439,6 +448,10 @@ select:active { background-color: #0c1826; }
 
 /* contain keeps the nowrap table's max-content out of the grid track so guide pages never widen the viewport; the table still scrolls inside. */
 .table-wrap { max-width: 100%; overflow-x: auto; contain: inline-size; }
+
+/* In-page anchor targets (e.g. #pick-the-pair) land clear of the sticky header. */
+.anchor { display: block; height: 0; }
+[id] { scroll-margin-top: 76px; }
 .compare { width: 100%; border-collapse: collapse; margin-top: 8px; }
 .compare th, .compare td { text-align: left; padding: 10px 8px; vertical-align: top; word-break: break-word; }
 .compare th { font-weight: 700; }
@@ -578,7 +591,7 @@ main p a.btn, main li a.btn, .prose a.btn { text-decoration: none; }
 /* repair: a link-style call to action keeps a button's click area */
 .page-cta .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 20px; }
 /* repair: each fact reads as its own point */
-.facts li + li { margin-top: 0.5em; }
+.facts li { margin: 0; }
 
 /* The price figure keeps its display size inside the tier card. */
 .tier .price .price-figure { font-size: inherit; color: inherit; }

@@ -49,14 +49,18 @@ export function MixTwoSongsPage({ route, content, config }: NativeRouteProps) {
 
 export function GuideSection({ section }: { section: PageSection }) {
   const paragraphs = (section.body ?? "").split(/\n\n+/).filter((p) => p.trim().length > 0);
+  const anchors = section.anchors ?? [];
   return (
     <section key={section.id} id={section.id} className="block">
+      {anchors.filter((a) => a !== "steps").map((a) => (
+        <span key={a} id={a} className="anchor" aria-hidden="true" />
+      ))}
       <h2>{section.title}</h2>
       {paragraphs.map((p, i) => (
         <RichText key={i} className="prose" text={p} />
       ))}
       {section.steps && section.steps.length > 0 ? (
-        <ol className="steps">
+        <ol className="steps" id={anchors.includes("steps") ? "steps" : undefined}>
           {section.steps.map((step) => (
             <li key={step.title}>
               <h3>{step.title}</h3>
