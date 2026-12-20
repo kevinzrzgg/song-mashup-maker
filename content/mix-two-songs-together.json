@@ -7,11 +7,13 @@
   "sections": [
     {
       "id": "what-mixing-means",
+      "anchors": ["mix-vs-remix-vs-mashup"],
       "title": "Mix two songs together",
       "body": "To mix two songs together here is to overlay the two recordings you already have: both play at once, whole, and you move start, tempo, pitch and level until the pair reads as one piece.\n\nIt is not writing a third song, and it is not cutting one into the other until neither is recognizable. It is also not a DJ crossfade, where one track fades out while the next fades in — that is a handoff. A blend keeps both files audible for as long as the longer one lasts: one track's vocal sits in front, the other fills in underneath as the backing, playing at the same time. If you want one song and then the other, that is sequence, covered in [how to make a song mashup](/how-to-make-a-song-mashup/).\n\nThe words mix, remix and mashup overlap, so a quick distinction. A mix is two existing tracks played together at once — what this page does. A mashup is the same idea with the tracks cut and recombined for contrast, often verse over chorus. A remix rebuilds one track into a new version. People who search how to remix two songs together usually want the mashup: both recordings stay themselves and you place them. If that is the job, do not look for a stem splitter or a rewrite — load both files and nudge. The [song mashup meaning](/what-is-a-song-mashup/) behind the form is explained on its own page."
     },
     {
       "id": "try-it",
+      "anchors": ["pick-the-pair", "steps"],
       "title": "Try it: listen for drift",
       "body": "Most of the work happens before you touch the mixer. Pick two songs that fit: the two should sit in the same key or a compatible one, so the notes agree instead of clashing, and at close tempos, so less stretching is needed and the blend is tighter. Listen to each track once through and ask whether they share a mood — a first mix is much easier when they do. The [music mashup maker guide](/music-mashup-maker/) sets out the fit rules — tempo, key, beat alignment — and embeds the overlay tool so you can try them on.\n\nBring files you have the rights to use: recordings you made, material you licensed, or commercially adaptable samples with their credit. The tool will not clear a song you do not hold, and it never pulls audio from a streaming service — what you bring is what gets mixed. MP3 or WAV is the practical pair. Decide which track leads before you drop anything: the lead sits in front, the underlay fills around it.",
       "steps": [
@@ -25,7 +27,7 @@
         },
         {
           "title": "Listen for drift",
-          "body": "Shift one track's tempo toward the other until the beats stop drifting apart. Small moves, then a few bars. If the mix starts tight and drifts later, the tempos are not matched closely enough yet."
+          "body": "Shift one track's tempo toward the other until the beats stop drifting apart. Small moves, then a few bars."
         }
       ]
     },
@@ -50,6 +52,7 @@
     },
     {
       "id": "fix-buried-vocal",
+      "anchors": ["fix-common-problems"],
       "title": "Fix a buried vocal",
       "body": "If the front track disappears under the other one, that is a level problem. Raise the lead and lower the underlay until the front track is obvious and the underlay is still there. Almost every other rough first mix traces back to one of the four below.",
       "items": [
@@ -88,7 +91,7 @@
     },
     {
       "question": "Will the tool line up key and tempo for me?",
-      "answer": "No. There is no auto line-up. You nudge. The preview does not stop because the pair is a poor match."
+      "answer": "No. You set tempo and pitch yourself; [Align the first beat, then check again](#align-first-beat) walks through the nudges. The preview does not stop because the pair is a poor match."
     },
     {
       "question": "When does mixing stop?",

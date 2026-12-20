@@ -7,6 +7,11 @@ import { PreviewMix } from "./PreviewMix";
 import { RichText } from "./rich-text";
 import { GuideSection } from "./MixTwoSongsPage";
 
+function formatUpdated(iso: string) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return `Updated ${d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}`;
+}
+
 /** /music-mashup-maker/ — the fit rules and the three steps first, then the
  *  browser-local overlay tool the copy embeds (right under the "Try it now"
  *  section that introduces it), then the rest of the guide, the FAQ and the
@@ -20,6 +25,9 @@ export function MusicMashupMakerPage({ route, content, config }: NativeRouteProp
       <main id="content" className="wrap hero">
         <h1>{content.h1}</h1>
         <RichText className="lede" text={content.heroText} />
+        {content.updatedAt ? (
+          <p className="fresh"><time dateTime={content.updatedAt}>{formatUpdated(content.updatedAt)}</time></p>
+        ) : null}
         {content.ctas && content.ctas.length > 0 ? (
           <p className="page-cta">
             {content.ctas.map((cta) => (
