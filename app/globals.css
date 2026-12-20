@@ -322,6 +322,10 @@ select:active { background-color: #0c1826; }
    data-reading composition): headings and prose share one column edge, and no
    text section leaves an empty half beside it. */
 .prose, .block p { max-width: var(--measure); margin-inline: auto; }
+/* Consecutive reading paragraphs keep the scale's group step between them, so a
+   multi-paragraph body never reads as one block. Tight cases (table cells, the
+   bold-lead lists) override below. */
+.block p + p, .page-section p + p, .steps li p + p { margin-top: var(--space-group); }
 .reading { max-width: var(--measure); margin-inline: auto; }
 .steps, .facts, .faq { display: grid; gap: 14px; padding: 0; margin: 12px 0 0; }
 .steps, .facts { list-style: none; }
