@@ -25,7 +25,16 @@
     {
       "id": "mashup-and-remix-difference",
       "title": "Mashup and remix difference, in one answer",
-      "body": "The mashup and remix difference is the source count. A remix reworks one recording: new drums, a new arrangement, sometimes a new drop, still that one song. A mashup keeps two recordings and plays them together. If only one file changed, you remixed it. If two files are both still audible as themselves, you mashed them up. A medley is neither: it plays songs one after another, not on top of each other."
+      "body": "The mashup and remix difference is the source count. A remix reworks one recording: new drums, a new arrangement, sometimes a new drop, still that one song. A mashup keeps two recordings and plays them together. If only one file changed, you remixed it. If two files are both still audible as themselves, you mashed them up. A medley is neither: it plays songs one after another, not on top of each other.",
+      "table": {
+        "caption": "Mashup, remix, medley: the source count decides",
+        "columns": ["Form", "Sources", "What happens to them"],
+        "rows": [
+          { "cells": ["Mashup", "Two recordings", "Both stay whole and play on top of each other."] },
+          { "cells": ["Remix", "One recording", "Reworked: new drums, a new arrangement, sometimes a new drop."] },
+          { "cells": ["Medley", "Several songs", "Played one after another, never on top of each other."] }
+        ]
+      }
     },
     {
       "id": "hear-one-pair",
@@ -35,7 +44,15 @@
     {
       "id": "definition",
       "title": "The definition in one paragraph",
-      "body": "A mashup is an overlay, not a rewrite. The lead track keeps its recording and so does the underlay; the maker only moves them in time and in pitch until they sit on the same grid. On this site the lead is the track you want in front and the underlay is the one underneath, and both stay whole from the first bar to the last. The classic shape is one song's sung chorus laid over another song's instrumental verse: the vocal carries the melody while the borrowed backing sets the groove, and neither file is cut up to make it happen."
+      "body": "A mashup is an overlay, not a rewrite. The lead track keeps its recording and so does the underlay; the maker only moves them in time and in pitch until they sit on the same grid. On this site the lead is the track you want in front and the underlay is the one underneath, and both stay whole from the first bar to the last. The classic shape is one song's sung chorus laid over another song's instrumental verse: the vocal carries the melody while the borrowed backing sets the groove, and neither file is cut up to make it happen.",
+      "table": {
+        "caption": "The classic shape, part by part",
+        "columns": ["Part", "What it keeps", "What the maker moves"],
+        "rows": [
+          { "cells": ["The lead", "Its own recording, whole", "Moved in time and pitch until it carries the melody in front"] },
+          { "cells": ["The underlay", "Its own recording, whole", "Sits underneath; the borrowed backing sets the groove"] }
+        ]
+      }
     },
     {
       "id": "what-it-is-made-of",
@@ -82,7 +99,15 @@
     {
       "id": "when-a-pair-stops",
       "title": "When the tool stops",
-      "body": "The tool does not stop because two songs are a poor match. It does not auto-align key or tempo, and a clash is yours to nudge. It stops only when a file will not open or will not decode: a corrupt file, or a format it cannot read. Read the message, replace that file, and try again. If the pair simply sounds wrong after you have nudged tempo, pitch and level, pick a different partner. That is a musical call, not a stop the tool makes for you."
+      "body": "The tool does not stop because two songs are a poor match. It does not auto-align key or tempo, and a clash is yours to nudge. It stops only when a file will not open or will not decode: a corrupt file, or a format it cannot read. Read the message, replace that file, and try again. If the pair simply sounds wrong after you have nudged tempo, pitch and level, pick a different partner. That is a musical call, not a stop the tool makes for you.",
+      "table": {
+        "caption": "What stops the tool, and what does not",
+        "columns": ["Situation", "What the tool does"],
+        "rows": [
+          { "cells": ["A file will not open or decode: a corrupt file, or a format it cannot read", "It stops and names the file. Replace that file and try again."] },
+          { "cells": ["The pair sounds wrong after you nudged tempo, pitch and level", "It does not stop. Pick a different partner; that is a musical call, not a stop the tool makes."] }
+        ]
+      }
     },
     {
       "id": "rights",

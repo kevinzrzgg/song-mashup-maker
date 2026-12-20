@@ -301,6 +301,12 @@ select:active { background-color: #0c1826; }
 .wave .bed { color: var(--wave); }
 .wave path { fill: none; stroke-linecap: round; }
 .result[data-state="ready"] .wave { animation: wave-in 0.45s cubic-bezier(0.2, 0, 0.2, 1); }
+/* HeroTool (home): the tool is the first screen's subject — bigger wells and
+   waveform so it holds a full share of the 1440×900 first screen under the h1. */
+@media (min-width: 1001px) {
+  #tool .drop { min-height: 190px; }
+  #tool .wave { height: 120px; }
+}
 @keyframes wave-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }

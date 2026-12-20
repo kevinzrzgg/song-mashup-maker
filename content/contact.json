@@ -30,20 +30,15 @@
       "id": "what-we-cannot-help",
       "title": "What this page cannot do",
       "body": "The form is not a rights desk and not a repair service for files the browser cannot decode.",
-      "items": [
-        {
-          "title": "Rights you do not hold",
-          "body": "The site cannot clear, license, or bless a song you do not have the right to use. Bring files you already may use, then mix them on the [home page](/)."
-        },
-        {
-          "title": "A live mix on a phone call",
-          "body": "There is no phone number. A call cannot be booked from this page."
-        },
-        {
-          "title": "Another product's account",
-          "body": "A login, a charge, or a file on another site has to go to that site. This form only reaches Song Mashup Maker."
-        }
-      ]
+      "table": {
+        "caption": "Where each request goes instead",
+        "columns": ["This page cannot", "Where the request goes"],
+        "rows": [
+          { "cells": ["Clear or bless rights", "The site cannot clear, license, or bless a song you do not have the right to use. Bring files you already may use, then mix them on the [home page](/)."] },
+          { "cells": ["Take a live mix on a phone call", "There is no phone number, and no call can be booked from this page."] },
+          { "cells": ["Reach another product's account", "A login, a charge, or a file on another site has to go to that site. This form only reaches Song Mashup Maker."] }
+        ]
+      }
     }
   ],
   "schema": {

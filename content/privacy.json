@@ -30,24 +30,16 @@
       "id": "what-a-plan-stores",
       "title": "What a plan stores",
       "body": "Saving a mix, or paying, is the point at which the site holds data. Hearing a mix on the [home page](/) does not create an account.",
-      "items": [
-        {
-          "title": "Account email",
-          "body": "Sign-in stores the email address you use to open saved mixes. It is not used to build an ad profile."
-        },
-        {
-          "title": "Saved mixes",
-          "body": "A saved mix is the settings stored with it, not audio: the two file names, the mode, levels, tempo, pitch and offsets. Maker keeps 15. Studio keeps 60."
-        },
-        {
-          "title": "Payment record",
-          "body": "Card numbers are taken by the checkout provider, not by this site. The site keeps the plan name, the charge date and whether the plan is active."
-        },
-        {
-          "title": "Messages",
-          "body": "A note you send on the [contact page](/contact/) is kept so the owner can answer it. Include only what that reply needs."
-        }
-      ]
+      "table": {
+        "caption": "What a paid plan stores, item by item",
+        "columns": ["Stored", "What it is"],
+        "rows": [
+          { "cells": ["Account email", "The address you use to open saved mixes. It is not used to build an ad profile."] },
+          { "cells": ["Saved mixes", "Settings, not audio: the two file names, the mode, levels, tempo, pitch and offsets. Maker keeps 15. Studio keeps 60."] },
+          { "cells": ["Payment record", "Card numbers are taken by the checkout provider, not by this site. The site keeps the plan name, the charge date and whether the plan is active."] },
+          { "cells": ["Messages", "A note you send on the [contact page](/contact/) is kept so the owner can answer it. Include only what that reply needs."] }
+        ]
+      }
     },
     {
       "id": "how-long-and-who-else",

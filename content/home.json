@@ -140,17 +140,16 @@
     {
       "id": "after-the-listen",
       "title": "[After the listen](/pricing/#plans)",
-      "body": "The result is one card: a player, the duration, replay, and Make another mix. Copy credit names Song Mashup Maker and the two file names. It does not open a public audio URL and does not burn a logo into the sound.",
-      "items": [
-        {
-          "title": "WAV is the paid take-away",
-          "body": "The preview plays before any payment. WAV export is checked after a plan is confirmed. Saving and WAV export open with Maker or Studio."
-        },
-        {
-          "title": "A saved mashup is settings, not audio",
-          "body": "When plans are on sale, a saved mashup stores the mode, levels, tempo, pitch, offsets, and the two file names. The original files stay on your computer."
-        }
-      ]
+      "body": "The result is one card: a player, the duration, replay, and Make another mix.",
+      "table": {
+        "caption": "After the listen, what each piece does",
+        "columns": ["On the result card", "What it does"],
+        "rows": [
+          { "cells": ["Copy credit", "Names Song Mashup Maker and the two file names. It does not open a public audio URL and does not burn a logo into the sound."] },
+          { "cells": ["WAV export", "The paid take-away. The preview plays before any payment; WAV export is checked after a plan is confirmed. Saving and WAV export open with Maker or Studio."] },
+          { "cells": ["A saved mashup", "Settings, not audio: the mode, levels, tempo, pitch, offsets, and the two file names. The original files stay on your computer."] }
+        ]
+      }
     },
     {
       "id": "hand-back",
