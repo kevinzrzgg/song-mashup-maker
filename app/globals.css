@@ -677,15 +677,37 @@ main p a.btn, main li a.btn, .prose a.btn { text-decoration: none; }
 .drop.missing, .drop[aria-invalid="true"] { border-style: solid; border-color: #ff6a4d; background: #3a1712; }
 .drop.missing .choose, .drop[aria-invalid="true"] .choose { border-color: #ff6a4d; }
 
-/* The example pair is an action, so it reads as a button, not a link */
-button.more:not(.example-btn) { border-radius: var(--radius-btn); }
-button.more.example-btn {
-  border: 2px solid var(--wave);
-  border-radius: var(--radius-btn);
-  padding: 10px 18px;
-  min-height: 44px;
-  background: transparent;
-  cursor: pointer;
+/* First-screen secondary actions: one quiet row of underlined text beside the
+   inputs — the main path stays inputs, then the primary. No fill, no border. */
+.quiet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 18px;
+  margin: 2px 0 0;
+}
+.quiet-actions .field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--small);
+}
+.quiet-actions select.quiet-select {
+  min-height: 28px;
+  padding: 0 22px 0 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--accent);
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 12px) 11px, calc(100% - 6px) 11px;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
 }
 
 /* one corner radius for every button on the site */

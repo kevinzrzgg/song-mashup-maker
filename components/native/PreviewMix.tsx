@@ -689,11 +689,11 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         />
       </div>
 
-      <button type="button" className="more" data-more-toggle aria-expanded={more} onClick={() => setMore((open) => !open)}>
-        {more ? t.hideOptions : t.moreOptions}
-      </button>
-      <div className="examples">
-        <button type="button" className="more example-btn" data-shipsite-example={EXAMPLE_PAIRS[0].id} onClick={() => void loadExample(0)}>
+      <div className="quiet-actions">
+        <button type="button" className="more" data-more-toggle aria-expanded={more} onClick={() => setMore((open) => !open)}>
+          {more ? t.hideOptions : t.moreOptions}
+        </button>
+        <button type="button" className="more" data-shipsite-example={EXAMPLE_PAIRS[0].id} onClick={() => void loadExample(0)}>
           {t.loadExample}
         </button>
       </div>
@@ -703,8 +703,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} invalid={badField?.id === "pitch"} message={badField?.message} />
           <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} invalid={badField?.id === "level"} message={badField?.message} />
         </div>
-        <p className="hint" hidden={!more}>{t.tempoNote}</p>
-        <label className="field" htmlFor={`${reactId}-mode`}>
+        <label className="field" htmlFor={`${reactId}-mode`} hidden={!more}>
           {t.howTheyPlay}
           <select
             id={`${reactId}-mode`}
@@ -717,6 +716,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
             <option value="sequence">{t.modeSequence}</option>
           </select>
         </label>
+        <p className="hint" hidden={!more}>{t.tempoNote}</p>
         <label className="field" htmlFor={`${reactId}-fwd`} hidden={!more}>
           {t.louderSong}
           <select
