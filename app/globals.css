@@ -155,7 +155,8 @@ h1 { font-size: var(--title); color: var(--paper); line-height: 1.05; margin: 0;
 }
 .btn:hover { background: color-mix(in srgb, var(--accent) 88%, white); color: var(--on-accent); }
 .btn:active { background: color-mix(in srgb, var(--accent) 72%, black); color: var(--on-accent); }
-.signin-note { margin: 0 0 20px; padding: 12px 16px; border: 1px solid var(--accent); border-radius: 8px; background: var(--paper); }
+.signin-note { margin: 0 0 20px; padding: 12px 16px; border: 1px solid var(--accent); border-radius: 8px; background: var(--paper); color: var(--bg); }
+.signin-note a { color: var(--bg); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .btn[aria-disabled="true"] { background: color-mix(in srgb, var(--accent) 22%, var(--bg)); color: var(--paper); }
 .go { width: 100%; }
 .btn-secondary {
@@ -309,9 +310,11 @@ select:active { background-color: #0c1826; }
 }
 
 .below { margin-top: 48px; display: grid; gap: var(--space-section); padding-bottom: 56px; }
-.block h2 { font-size: var(--h2); margin: 0 0 10px; }
-/* One reading measure everywhere, so stacked text blocks share a right edge. */
-.prose, .block p { max-width: var(--measure); }
+.block h2 { font-size: var(--h2); margin: 0 0 10px; max-width: var(--measure); margin-inline: auto; }
+/* One reading measure everywhere, centred in the container (the kit's own
+   data-reading composition): headings and prose share one column edge, and no
+   text section leaves an empty half beside it. */
+.prose, .block p { max-width: var(--measure); margin-inline: auto; }
 .reading { max-width: var(--measure); margin-inline: auto; }
 .steps, .facts, .faq { display: grid; gap: 14px; padding: 0; margin: 12px 0 0; }
 .steps, .facts { list-style: none; }
@@ -334,10 +337,12 @@ select:active { background-color: #0c1826; }
 .page-section h2 { margin: 0 0 10px; font-size: var(--h2); }
 .page-section h2.text-title { font-size: var(--title-lg); }
 
-/* Guide pages: one reading measure, the moves as numbered cards. */
-.guide .page-head h1, .guide .page-section h2 { max-width: 24ch; }
-.guide .prose { max-width: var(--measure); }
-.guide .page-head .lede { max-width: var(--measure); }
+/* One heading measure and one reading measure on every page, so stacked text
+   blocks share a right edge instead of jumping from block to block. */
+.page-head h1, .page-section h2 { max-width: var(--measure); margin-inline: auto; }
+.page-head .lede, .page-cta, .page-head p.page-updated, .checked, .contact-email { max-width: var(--measure); margin-inline: auto; }
+.faq { max-width: var(--measure); margin-inline: auto; }
+.table-wrap td p { margin: 0; max-width: var(--measure); }
 .guide .facts {
   list-style: none;
   counter-reset: guide-step;
@@ -388,7 +393,8 @@ select:active { background-color: #0c1826; }
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius, 12px);
-  max-width: 66ch;
+  max-width: var(--measure);
+  margin-inline: auto;
 }
 .page-toc-label {
   margin: 0 0 8px;
@@ -412,7 +418,7 @@ select:active { background-color: #0c1826; }
 .page-head h1.text-display { font-size: var(--display); }
 .text-display { font-size: var(--display); line-height: 1.02; letter-spacing: -0.01em; }
 .text-title { font-size: var(--title-lg); line-height: 1.1; }
-.page-head .lede { font-size: 18px; line-height: 1.5; margin: 10px 0 0; max-width: var(--measure); }
+.page-head .lede { font-size: 18px; line-height: 1.5; margin: 10px 0 0; max-width: var(--measure); margin-inline: auto; }
 .page-head .cta-row { display: flex; gap: 16px; margin-top: 16px; }
 .page-head .cta-row a { min-height: 44px; display: inline-flex; align-items: center; }
 
@@ -485,7 +491,7 @@ select:active { background-color: #0c1826; }
 .checkout-card h2 { margin: 0; }
 .soon { margin: 0; color: var(--paper); font-size: 15px; max-width: 42ch; min-height: 44px; display: flex; align-items: center; }
 
-.recovery-banner { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; max-width: var(--wrap, 1120px); margin: 0 auto 16px; padding: 12px 16px; background: var(--paper); color: var(--ink); border-radius: 8px; }
+.recovery-banner { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; max-width: var(--wrap, 1120px); margin: 0 auto 16px; padding: 12px 16px; background: var(--paper); color: var(--bg); border-radius: 8px; }
 .recovery-banner p { margin: 0; flex: 1 1 24ch; }
 .recovery-banner .btn { text-decoration: none; }
 .site-footer { background: #0c1826; color: var(--paper); padding: 32px 0 24px; margin-top: 24px; }

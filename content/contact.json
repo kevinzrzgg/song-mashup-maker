@@ -15,24 +15,16 @@
       "id": "what-to-write",
       "title": "What to include",
       "body": "One message, one problem. The owner reads the form; this page does not name a reply hour.",
-      "items": [
-        {
-          "title": "A mix that sounds wrong",
-          "body": "Name both files' lengths, the tempo, pitch and level you set, and the result you expected. Do not attach copyrighted audio you cannot share."
-        },
-        {
-          "title": "A plan or a charge",
-          "body": "Include the plan name, the date of the charge, and the last four digits only if your bank shows them. Plan limits live on [pricing](/pricing/)."
-        },
-        {
-          "title": "A privacy or deletion request",
-          "body": "Say which account email to look up, and whether you want a copy or deletion. The [privacy](/privacy/) page says what a plan stores."
-        },
-        {
-          "title": "A missing feature",
-          "body": "Say the job you wanted done and the two files you already have. The owner notes it. A new control is not added from one note."
-        }
-      ]
+      "table": {
+        "caption": "What to include, by what you are writing about",
+        "columns": ["You are writing about", "What to include"],
+        "rows": [
+          { "cells": ["A mix that sounds wrong", "Name both files' lengths, the tempo, pitch and level you set, and the result you expected. Do not attach copyrighted audio you cannot share."] },
+          { "cells": ["A plan or a charge", "Include the plan name, the date of the charge, and the last four digits only if your bank shows them. Plan limits live on [pricing](/pricing/)."] },
+          { "cells": ["A privacy or deletion request", "Say which account email to look up, and whether you want a copy or deletion. The [privacy](/privacy/) page says what a plan stores."] },
+          { "cells": ["A missing feature", "Say the job you wanted done and the two files you already have. The owner notes it. A new control is not added from one note."] }
+        ]
+      }
     },
     {
       "id": "what-we-cannot-help",
