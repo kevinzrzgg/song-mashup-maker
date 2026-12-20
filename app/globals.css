@@ -392,6 +392,8 @@ select:active { background-color: #0c1826; }
   .steps, .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .steps li strong, .facts li strong { display: block; margin-bottom: 4px; }
+.steps li ul, .facts li ul, .prose ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 8px; }
+.steps li ul li::marker, .facts li ul li::marker, .prose ul li::marker { color: var(--ink-quiet); }
 .guide .page-cta { margin-top: 20px; }
 .page-toc {
   margin: 0 0 var(--space-section);
