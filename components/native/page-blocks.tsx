@@ -8,7 +8,11 @@ export function PageSections({ sections }: { sections: PageSection[] }) {
       {sections.map((section) => (
         <section key={section.id} id={section.id} className="page-section">
           <h2>{section.title}</h2>
-          {section.body ? <RichText className="prose" text={section.body} /> : null}
+          {section.body
+            ? (section.body ?? "").split(/\n\n+/).filter((para) => para.trim().length > 0).map((para, i) => (
+                <RichText key={i} className="prose" text={para} />
+              ))
+            : null}
           {section.steps && section.steps.length > 0 ? (
             <ol className="steps">
               {section.steps.map((step) => (
