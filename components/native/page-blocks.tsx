@@ -14,7 +14,9 @@ export function PageSections({ sections }: { sections: PageSection[] }) {
               {section.steps.map((step) => (
                 <li key={step.title}>
                   <strong>{step.title}</strong>
-                  <RichText text={step.body} />
+                  {step.body.split(/\n\n+/).map((para, i) => (
+                    <RichText key={i} text={para} />
+                  ))}
                 </li>
               ))}
             </ol>

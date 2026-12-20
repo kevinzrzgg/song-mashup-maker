@@ -64,7 +64,9 @@ export function GuideSection({ section }: { section: PageSection }) {
           {section.steps.map((step) => (
             <li key={step.title}>
               <h3>{step.title}</h3>
-              <RichText text={step.body} />
+              {step.body.split(/\n\n+/).map((para, i) => (
+                <RichText key={i} text={para} />
+              ))}
             </li>
           ))}
         </ol>

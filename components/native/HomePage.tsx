@@ -4,6 +4,7 @@ import { Faq, type FaqEntry } from "../Layout";
 import { SiteFooter, SiteHeader, SkipLink } from "../site/SiteChrome";
 import { PreviewMix } from "./PreviewMix";
 import { RichText } from "./rich-text";
+import { DataTable } from "./page-blocks";
 
 const TITLE_LINK = /^\[([^\]]+)\]\(([^)]+)\)$/;
 
@@ -28,12 +29,15 @@ export function HomePage({ route, content, config }: NativeRouteProps) {
             const body = (
               <>
                 {section.body ? <RichText text={section.body} className="prose" /> : null}
+                {section.table ? <DataTable table={section.table} /> : null}
                 {section.steps ? (
                   <ol className="steps">
                     {section.steps.map((step) => (
                       <li key={step.title}>
                         <h3>{step.title}</h3>
-                        <RichText text={step.body} />
+                        {step.body.split(/\n\n+/).map((para, i) => (
+                          <RichText key={i} text={para} />
+                        ))}
                       </li>
                     ))}
                   </ol>
