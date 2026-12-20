@@ -15,7 +15,7 @@ export function HomePage({ route, content, config }: NativeRouteProps) {
       <SkipLink t={t} />
       <SiteHeader config={config} currentPath={route.path} />
       <main id="content" className="wrap hero">
-        <h1>{content.h1}</h1>
+        <h1><a href="#tool">{content.h1}</a></h1>
         <section id="tool">
           <div id="mix-tool">
             <PreviewMix t={t} paid={false} />
