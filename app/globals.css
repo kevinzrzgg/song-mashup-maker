@@ -309,9 +309,11 @@ select:active { background-color: #0c1826; }
 }
 
 .below { margin-top: 48px; display: grid; gap: var(--space-section); padding-bottom: 56px; }
-.block h2 { font-size: var(--h2); margin: 0 0 10px; }
-/* One reading measure everywhere, so stacked text blocks share a right edge. */
-.prose, .block p { max-width: var(--measure); }
+.block h2 { font-size: var(--h2); margin: 0 0 10px; max-width: var(--measure); margin-inline: auto; }
+/* One reading measure everywhere, centred in the container (the kit's own
+   data-reading composition): headings and prose share one column edge, and no
+   text section leaves an empty half beside it. */
+.prose, .block p { max-width: var(--measure); margin-inline: auto; }
 .reading { max-width: var(--measure); margin-inline: auto; }
 .steps, .facts, .faq { display: grid; gap: 14px; padding: 0; margin: 12px 0 0; }
 .steps, .facts { list-style: none; }
@@ -334,10 +336,12 @@ select:active { background-color: #0c1826; }
 .page-section h2 { margin: 0 0 10px; font-size: var(--h2); }
 .page-section h2.text-title { font-size: var(--title-lg); }
 
-/* Guide pages: one reading measure, the moves as numbered cards. */
-.guide .page-head h1, .guide .page-section h2 { max-width: 24ch; }
-.guide .prose { max-width: var(--measure); }
-.guide .page-head .lede { max-width: var(--measure); }
+/* One heading measure and one reading measure on every page, so stacked text
+   blocks share a right edge instead of jumping from block to block. */
+.page-head h1, .page-section h2 { max-width: var(--measure); margin-inline: auto; }
+.page-head .lede, .page-cta, .page-head p.page-updated, .checked, .contact-email { max-width: var(--measure); margin-inline: auto; }
+.faq { max-width: var(--measure); margin-inline: auto; }
+.table-wrap td p { margin: 0; max-width: var(--measure); }
 .guide .facts {
   list-style: none;
   counter-reset: guide-step;
@@ -388,7 +392,8 @@ select:active { background-color: #0c1826; }
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius, 12px);
-  max-width: 66ch;
+  max-width: var(--measure);
+  margin-inline: auto;
 }
 .page-toc-label {
   margin: 0 0 8px;
@@ -412,7 +417,7 @@ select:active { background-color: #0c1826; }
 .page-head h1.text-display { font-size: var(--display); }
 .text-display { font-size: var(--display); line-height: 1.02; letter-spacing: -0.01em; }
 .text-title { font-size: var(--title-lg); line-height: 1.1; }
-.page-head .lede { font-size: 18px; line-height: 1.5; margin: 10px 0 0; max-width: var(--measure); }
+.page-head .lede { font-size: 18px; line-height: 1.5; margin: 10px 0 0; max-width: var(--measure); margin-inline: auto; }
 .page-head .cta-row { display: flex; gap: 16px; margin-top: 16px; }
 .page-head .cta-row a { min-height: 44px; display: inline-flex; align-items: center; }
 

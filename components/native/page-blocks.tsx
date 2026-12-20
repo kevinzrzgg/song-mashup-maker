@@ -52,7 +52,7 @@ export function DataTable({ table }: { table: NonNullable<PageSection["table"]> 
           {table.rows.map((row) => (
             <tr key={row.cells[0]}>
               {row.cells.map((cell, index) => (
-                <td key={`${row.cells[0]}-${index}`}>{cell}</td>
+                <td key={`${row.cells[0]}-${index}`}><RichText text={cell} /></td>
               ))}
             </tr>
           ))}

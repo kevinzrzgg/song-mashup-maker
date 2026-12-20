@@ -20,17 +20,52 @@
     {
       "id": "pick-your-tracks",
       "title": "Pick two songs that fit (tempo and key)",
-      "body": "A mashup works when the two songs can agree before you touch a control. Listen to each track once and check two things by ear: tempo, whether the beats move at a similar pace, and key, whether the notes sit in compatible keys. You will nudge both later; the closer they already are, the fewer nudges you need. Pick two tracks of a similar mood first: wildly different genres can work, but a first mashup is easier when the two already feel related. The [music mashup maker guide](/music-mashup-maker/) goes deeper on the two fit rules and embeds the overlay so you can test a pair before you commit.",
+      "body": "A mashup works when the two songs can agree before you touch a control. Listen to each track once and check the two fit rules — tempo and key — by ear. You will nudge both later; the closer the pair already is, the fewer nudges you need.",
       "items": [
         {
           "title": "Rights first",
-          "body": "Use audio you have the right to use: your own recordings, licensed material, or commercially adaptable samples with their credit. Each example this site serves comes with a short credit, so you know its source before you mix with it."
+          "body": "Use audio you have the right to use: your own recordings, licensed material, or commercially adaptable samples with their credit."
         },
         {
           "title": "Lead and underlay",
           "body": "Decide which track leads before you load anything. The lead is the one you want to hear in front; the underlay fills the space around it. That decision saves you adjusting levels later."
+        },
+        {
+          "title": "Test before you commit",
+          "body": "The [music mashup maker guide](/music-mashup-maker/) embeds the overlay, so you can hear a pair together before you commit to it."
         }
-      ]
+      ],
+      "table": {
+        "caption": "The two fit rules, checked by ear before you load a pair",
+        "columns": [
+          "Check",
+          "What you listen for",
+          "Where you fix it"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Tempo",
+              "Whether the beats move at a similar pace",
+              "The tempo nudge in step two"
+            ]
+          },
+          {
+            "cells": [
+              "Key",
+              "Whether the notes sit in compatible keys",
+              "The pitch nudge in step two"
+            ]
+          },
+          {
+            "cells": [
+              "Mood",
+              "Whether the two already feel related: wildly different genres can work, but a first mashup is easier when they do",
+              "Pick a different partner for your lead"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "align-them",
@@ -116,7 +151,34 @@
     {
       "id": "what-this-version-does-not-do",
       "title": "What this version does not do",
-      "body": "Be clear on the edges. This version makes no automatic stem split, so your two files play as whole tracks, not as separated vocals and instruments. There is no AI rewrite: nothing is generated or rearranged, the mashup is your two files, overlaid. There is no catalog song pick: you bring your own audio, and the tool never pulls from a streaming service. The free tier completes the overlay with a friendly wait and no speed promise, and both files stay on your device while the mix is made."
+      "body": "Be clear on the edges. Your two files stay on your device while the mix is made, and the free tier completes the overlay with a friendly wait and no speed promise.",
+      "table": {
+        "caption": "What this version does and does not do",
+        "columns": [
+          "It does",
+          "It does not"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Overlays your two files whole, in your browser",
+              "No automatic stem split: the two play as whole tracks, not as separated vocals and instruments"
+            ]
+          },
+          {
+            "cells": [
+              "Leaves every tempo, pitch and level call to you",
+              "No AI rewrite: nothing is generated or rearranged"
+            ]
+          },
+          {
+            "cells": [
+              "Plays only the audio you bring",
+              "No catalog song pick: it never pulls from a streaming service"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "when-it-fails",
