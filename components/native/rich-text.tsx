@@ -36,6 +36,36 @@ export function RichText({ text, className }: { text: string; className?: string
       </p>
     );
   }
+  // A run of lines starting "- " is a scanned list; the other lines stay paragraphs.
+  const lines = trimmed.split(/\n/).map((line) => line.trim()).filter((line) => line.length > 0);
+  if (lines.some((line) => line.startsWith("- "))) {
+    const out: ReactNode[] = [];
+    let list: string[] | null = null;
+    let key = 0;
+    const flush = () => {
+      if (list && list.length > 0) {
+        out.push(
+          <ul key={key++} className={className}>
+            {list.map((item, i) => (
+              <li key={i}>{nodes(item)}</li>
+            ))}
+          </ul>,
+        );
+      }
+      list = null;
+    };
+    for (const line of lines) {
+      if (line.startsWith("- ")) {
+        if (!list) list = [];
+        list.push(line.slice(2));
+      } else {
+        flush();
+        out.push(<p key={key++} className={className}>{nodes(line)}</p>);
+      }
+    }
+    flush();
+    return <>{out}</>;
+  }
   const pieces = text.split(/(\[[^\]]+\]\([^)]+\))/g).filter((piece) => piece.length > 0);
   const hasLink = pieces.some((piece) => piece.startsWith("[") && LINK.test(piece));
   LINK.lastIndex = 0;

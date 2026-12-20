@@ -34,7 +34,14 @@
     {
       "id": "align-first-beat",
       "title": "Align the first beat, then check again",
-      "body": "There is no auto line-up. The site does not match key or tempo, and a pair that clashes does not stop the tool: a poor musical match is not a reason the preview refuses. The only stop is a file that will not open or will not decode — corrupt audio, or a format the browser cannot read. Replace that file and continue. If the pair still sounds wrong after you have nudged, pick a different partner. That choice is yours, not a gate in the tool.",
+      "body": "There is no auto line-up. The site does not match key or tempo, and a pair that clashes does not stop the tool: a poor musical match is not a reason the preview refuses.",
+      "table": {
+        "caption": "The preview's only stop, and what you fix by ear",
+        "columns": ["What stops the preview", "What the tool never stops for"],
+        "rows": [
+          { "cells": ["A file that will not open or will not decode — corrupt audio, or a format the browser cannot read. Replace that file and continue.", "A pair that still sounds wrong after you have nudged — pick a different partner. That choice is yours, not a gate in the tool."] }
+        ]
+      },
       "steps": [
         {
           "title": "Set the pitch",
@@ -55,24 +62,16 @@
       "anchors": ["fix-common-problems"],
       "title": "Fix a buried vocal",
       "body": "If the front track disappears under the other one, that is a level problem. Raise the lead and lower the underlay until the front track is obvious and the underlay is still there. Almost every other rough first mix traces back to one of the four below.",
-      "items": [
-        {
-          "title": "Key clash",
-          "body": "Notes that fight each other mean the keys are incompatible. Nudge the pitch of one track toward the other until it sounds natural, or pick a different partner song."
-        },
-        {
-          "title": "Tempo drift",
-          "body": "If the mix starts tight and drifts apart, the tempos are not matched closely enough. Re-nudge the tempo in smaller steps and re-align the beats after each change."
-        },
-        {
-          "title": "A muddy low end",
-          "body": "Two basslines playing at once pile up into mud. Lower the underlay's level so its low end supports rather than competes, and let the lead carry the bass."
-        },
-        {
-          "title": "Low-quality source files",
-          "body": "A scratchy or thin source stays scratchy and thin in the mix. Use the highest-quality copies of your two files that you have; the tool mixes what you give it, no better."
-        }
-      ]
+      "table": {
+        "caption": "The four rough first mixes, and what each one needs",
+        "columns": ["What you hear", "What to do"],
+        "rows": [
+          { "cells": ["Key clash: notes that fight each other — the keys are incompatible.", "Nudge the pitch of one track toward the other until it sounds natural, or pick a different partner song."] },
+          { "cells": ["Tempo drift: the mix starts tight and drifts apart — the tempos are not matched closely enough.", "Re-nudge the tempo in smaller steps and re-align the beats after each change."] },
+          { "cells": ["A muddy low end: two basslines playing at once pile up into mud.", "Lower the underlay's level so its low end supports rather than competes, and let the lead carry the bass."] },
+          { "cells": ["Low-quality source files: a scratchy or thin source stays scratchy and thin in the mix.", "Use the highest-quality copies of your two files that you have; the tool mixes what you give it, no better."] }
+        ]
+      }
     }
   ],
   "faqTitle": "FAQ",

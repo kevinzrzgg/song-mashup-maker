@@ -63,7 +63,7 @@ export function HomePage({ route, content, config }: NativeRouteProps) {
             return (
               <section key={section.id} id={section.id} className="block">
                 {depth ? (
-                  <details className="home-fold">
+                  <details className="home-fold" open={section.table ? true : undefined}>
                     <summary><h2>{(() => { const m = section.title.match(TITLE_LINK); return m ? <a href={m[2]}>{m[1]}</a> : section.title; })()}</h2></summary>
                     {body}
                   </details>

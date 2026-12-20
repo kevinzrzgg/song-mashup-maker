@@ -97,7 +97,7 @@
         },
         {
           "title": "Choose how they play",
-          "body": "Under More options, the How they play menu is the choice between overlay and sequence.\n\nPlay both at once starts the two files together and stacks them for the length of the longer one.\n\nOne after the other plays the first file through, then the second starts.\n\nThere is no crossfade and no gap control between the two files; to lead with the other file, load it into the first well and preview again."
+          "body": "Under More options, the How they play menu is the choice between overlay and sequence.\n\n- Play both at once starts the two files together and stacks them for the length of the longer one.\n- One after the other plays the first file through, then the second starts.\n\nThere is no crossfade and no gap control between the two files; to lead with the other file, load it into the first well and preview again."
         },
         {
           "title": "Pick the louder song",
