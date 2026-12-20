@@ -325,7 +325,8 @@ select:active { background-color: #0c1826; }
 /* Consecutive reading paragraphs keep the scale's group step between them, so a
    multi-paragraph body never reads as one block. Tight cases (table cells, the
    bold-lead lists) override below. */
-.block p + p, .page-section p + p, .steps li p + p { margin-top: var(--space-group); }
+.block p + p, .page-section p + p, .steps li p + p, .faq details p + p,
+.fresh + .page-cta { margin-top: var(--space-group); }
 .reading { max-width: var(--measure); margin-inline: auto; }
 .steps, .facts, .faq { display: grid; gap: 14px; padding: 0; margin: 12px 0 0; }
 .steps, .facts { list-style: none; }
@@ -399,6 +400,7 @@ select:active { background-color: #0c1826; }
 .steps li strong, .facts li strong { display: block; margin-bottom: 4px; }
 .steps li ul, .facts li ul, .prose ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 8px; }
 .steps li ul li::marker, .facts li ul li::marker, .prose ul li::marker { color: var(--ink-quiet); }
+.page-head .page-cta { margin-top: var(--space-group); }
 .guide .page-cta { margin-top: 20px; }
 .page-toc {
   margin: 0 0 var(--space-section);
@@ -419,7 +421,7 @@ select:active { background-color: #0c1826; }
 }
 .page-toc ol { margin: 0; padding: 0 0 0 20px; display: grid; gap: 6px; font-size: 15px; }
 .page-toc a { color: inherit; }
-.page-head p.page-updated { margin: 8px 0 0; font-size: 0.9rem; color: var(--ink-quiet, #c9d5df); }
+.page-head p.page-updated { margin: var(--space-group) 0 0; font-size: 0.9rem; color: var(--ink-quiet, #c9d5df); }
 /* /pricing/ typography and spacing restored to ver_9e3dce8a-a39 (owner request). */
 .pricing-page .page-head { margin-bottom: 28px; }
 .pricing-page .page-head h1 { font-size: 36px; }
