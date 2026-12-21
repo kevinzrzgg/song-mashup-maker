@@ -125,8 +125,69 @@ export function cacheControlFor(pathname, status) {
   return (status === 200 || status === 304) && (pathname.startsWith("/_next/static/") || pathname.startsWith("/__shipsite/static/")) ? "public, max-age=31536000, immutable" : null;
 }
 
+// A deploy can outrun the edge cache: the pages name a new hashed stylesheet
+// the asset layer no longer holds, and until the new build's assets propagate
+// the browser gets a 404 for CSS the page cannot render without. The first
+// production delivery of a public hashed stylesheet is therefore kept in the
+// edge cache (cache API, never private or no-store responses), and a 404 for
+// the exact same public hashed path is answered from that copy. Only public,
+// unvarying, unauthenticated GETs of hashed CSS paths take part; a query
+// string, a Range or an Authorization header, a non-production environment or
+// any other path is passed through untouched, and cache trouble never blocks
+// the asset's own delivery.
+export async function retainedStyle(request, response, env, ctx) {
+  const url = new URL(request.url);
+  if (env.SHIPSITE_ENVIRONMENT !== "production" || request.method !== "GET" || url.search ||
+      request.headers.has("Authorization") || request.headers.has("Range") ||
+      !/^\/(?:_next\/static\/(?:chunks|css)|__shipsite\/static)\/(?:recipe\.)?[a-z0-9_-]{8,}\.css$/i.test(url.pathname)) return response;
+  try {
+    const cache = globalThis.caches?.default;
+    if (!cache) return response;
+    if (response.status === 404) {
+      const old = await cache.match(url.href);
+      if (old?.status === 200 && old.headers.get("X-Shipsite-Style") === "1" && /^text\/css\b/i.test(old.headers.get("Content-Type"))) return old;
+    }
+    if (ctx?.waitUntil && response.status === 200 && /^text\/css\b/i.test(response.headers.get("Content-Type")) &&
+        !response.headers.has("Set-Cookie") && !/private|no-store/i.test(response.headers.get("Cache-Control"))) {
+      const copy = new Response(response.clone().body, { headers: {
+        "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=2592000, immutable", "X-Shipsite-Style": "1",
+      } });
+      ctx.waitUntil(cache.put(url.href, copy).catch(() => {}));
+    }
+  } catch { /* Cache availability never blocks asset delivery. */ }
+  return response;
+}
+
+// The production Worker also answers the site's www alias (Cloudflare serves
+// the apex and www as Workers custom domains). Both hosts serving the pages
+// splits the site's signals and its cache; the canonical origin in
+// NEXT_PUBLIC_SITE_URL is the one visitors and crawlers should keep. A static
+// public page fetched on the alias host is therefore moved to the canonical
+// host with the same path, once and permanently. Only production takes part:
+// the preview, the dev Worker and the workers.dev host (handled by
+// productionOriginRedirectFor above) never redirect. Everything that is not a
+// plain static page is skipped — the API, sign-in and account routes, payment
+// and webhook paths, anything with an OAuth or session query parameter, a
+// non-https or port-bearing URL, and a canonical origin that is itself unset,
+// non-https, port-bearing, a path, or a *.workers.dev / *.pages.dev / local
+// host — so no authenticated, paid or platform-managed traffic is ever moved.
+export function publicHostRedirect(request, env) {
+  if (env.SHIPSITE_ENVIRONMENT !== "production" || !["GET", "HEAD"].includes(request.method)) return null;
+  const url = new URL(request.url);
+  let site;
+  try { site = new URL(env.NEXT_PUBLIC_SITE_URL); } catch { return null; }
+  if (site.protocol !== "https:" || site.port || site.pathname !== "/" || url.port || url.protocol !== "https:" ||
+      !site.hostname.includes(".") || /(?:^|\.)(?:workers\.dev|pages\.dev|localhost)$/.test(site.hostname)) return null;
+  const twin = site.hostname.startsWith("www.") ? site.hostname.slice(4) : "www." + site.hostname;
+  if (url.hostname !== twin || !/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$|^\/(?:robots\.txt|sitemap\.xml)$/i.test(url.pathname) ||
+      /\/(?:api|auth|oauth|callback|login|logout|sign-?in|sign-?up|account|billing|checkout|pay|payment|webhook|admin)(?:\/|$)/i.test(url.pathname) ||
+      /(?:^|[?&])(?:code|token|state|session_id)=/i.test(url.search)) return null;
+  url.hostname = site.hostname;
+  return url.href;
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const originUrl = productionOriginRedirectFor(request.url, env);
@@ -136,7 +197,21 @@ export default {
       const apiResponse = await handleApi(request, env, url);
       if (apiResponse) return apiResponse;
     }
-    const response = await env.ASSETS.fetch(request);
+    // Static public pages only, after the custom routes above: the alias host
+    // (www) of the canonical origin moves to the canonical host, same path.
+    // Skips the API, sign-in, payment and preview paths by its own rules.
+    const alias = publicHostRedirect(request, env);
+    if (alias) {
+      return new Response(null, {
+        status: 301,
+        headers: { Location: alias, "Cache-Control": "public, max-age=3600" },
+      });
+    }
+
+    // The public ASSETS response, with the hashed-stylesheet cache restoration
+    // applied first so the delivered response (restored or fresh) is the one
+    // the security headers below land on.
+    const response = await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);
