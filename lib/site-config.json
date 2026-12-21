@@ -295,6 +295,17 @@
       "navLabel": "Mashup maker guide",
       "lastModified": "2026-12-19",
       "canonical": "/music-mashup-maker/"
+    },
+    {
+      "path": "/free-song-mixer/",
+      "contentKey": "free-song-mixer",
+      "role": "tool_variant",
+      "title": "Free Song Mixer: Mix Two Songs Together Online",
+      "description": "Mix two songs together free in your browser. Drop two files you have the rights to use, set tempo, pitch, and level by ear, and hear the mix right away.",
+      "index": true,
+      "navLabel": "Song mixer",
+      "lastModified": "2026-12-21",
+      "canonical": "/free-song-mixer/"
     }
   ],
   "nav": [
@@ -1033,6 +1044,10 @@
         {
           "label": "Mashup maker guide",
           "href": "/music-mashup-maker/"
+        },
+        {
+          "label": "Song mixer",
+          "href": "/free-song-mixer/"
         }
       ]
     },

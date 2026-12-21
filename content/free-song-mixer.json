@@ -1,0 +1,79 @@
+{
+  "title": "Free Song Mixer: Mix Two Songs Together Online",
+  "description": "Mix two songs together free in your browser. Drop two files you have the rights to use, set tempo, pitch, and level by ear, and hear the mix right away.",
+  "h1": "Free Song Mixer: Mix Two Songs Together Online",
+  "heroText": "Drop two songs you have the rights to use into the two wells and the mix starts at once, on the first screen. This is the same overlay tool as the home page, arranged as a mixer: tempo, pitch and level sit beside the wells so you can tune the pair by ear while it plays. It runs entirely in your browser, and when a pair will not play, it tells you why instead of pretending.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "the-mixer-on-this-page",
+      "title": "The mixer on this page",
+      "body": "The mixer embedded above is the site's two-well overlay tool, set up for mixing: two wells, one song each, playing together the moment both are loaded. There is no timeline to learn and no project to build — the first screen is the mixer itself. Load your pair and you are already hearing it; everything below is about what the controls do and where the honest edges sit."
+    },
+    {
+      "id": "what-free-means",
+      "title": "What free means here",
+      "body": "Free means the overlay runs in your own browser, on your own device, with no account needed — your files never leave it while the mix is made. It also means no speed promise: the free tier completes the job with a friendly wait, and the page stays usable while you wait rather than leaving you staring at a spinner. What you get at the end is the same mix either way."
+    },
+    {
+      "id": "the-controls",
+      "title": "The controls, and what each one does",
+      "body": "Every control is one you set by ear. The page does not score tempo or key match for you, and it does not pretend to — you listen, you nudge, you judge.",
+      "items": [
+        {
+          "title": "Tempo, pitch and level, beside the wells",
+          "body": "Tempo moves the beats of one song toward the other's pace, pitch shifts the notes — set in cents, tuned by ear — and the level sliders set how loud each side plays against the other. One note of physics: changing playback speed changes pitch with it, so a tempo move is also a small pitch move."
+        },
+        {
+          "title": "More options, collapsed until you want them",
+          "body": "Under the collapsed More options toggle sit the two settings most first mixes never touch: the mode (both songs at once, or one after the other) and which song is louder when both play together."
+        }
+      ]
+    },
+    {
+      "id": "honest-stops",
+      "title": "The stops, stated as features",
+      "body": "A mixer that plays anything, including a broken pair, is not doing you a favour. This one stops when it should, and names the reason.",
+      "items": [
+        {
+          "title": "A file that will not open is named",
+          "body": "An unsupported type, corrupt data, or a file over the cap comes back with its reason stated, and the player does not pretend the pair played. You know exactly which file failed and why."
+        },
+        {
+          "title": "No stem split",
+          "body": "The mixer plays whole files; it does not pull a vocal out of a full track. If you want a vocal on top, that vocal must already be a vocal file."
+        },
+        {
+          "title": "No YouTube or Spotify box",
+          "body": "There is no field for a streaming link. The mixer plays the audio you bring to it, not audio pulled from a service."
+        }
+      ]
+    },
+    {
+      "id": "files-stay-whole",
+      "title": "Your files stay whole",
+      "body": "Nothing is rewritten into a new track. Each song plays through as itself — the same recording you dropped in, at the tempo, pitch and level you set. That is the difference between mixing and generating: the mix you hear is made of your songs, not a stand-in for them."
+    },
+    {
+      "id": "what-you-hear",
+      "title": "What you hear is a preview",
+      "body": "The first listen is a preview of two files you already have, played together under your settings. It is not a stem split and not a finished master, and this page claims no export, download or resolution beyond that. Judge the pair by the preview — that is what it is for."
+    },
+    {
+      "id": "where-next",
+      "title": "Where to go next",
+      "body": "If this is your first mix, the [step-by-step guide to making a song mashup](/how-to-make-a-song-mashup/) walks the alignment order — pick, align, balance — that the mixer's controls follow. If you want to know what you are making, the page on [what a song mashup is](/what-is-a-song-mashup/) covers it. And if you would rather see this same mixer framed as a mashup maker, the [home page tool](/) is the identical overlay in that setting."
+    },
+    {
+      "id": "mix-yours-now",
+      "title": "Mix yours now",
+      "body": "The mixer is waiting at the top of this page. Drop in two songs you have the rights to use, nudge tempo, pitch and level until they sit, and hear the mix — it starts the moment both wells are filled."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does the mixer work on a phone?",
+      "answer": "Yes. It runs in the phone's browser the same as on a computer, decoding your files on the device — the wait may be a little longer on older phones, and the mix itself works the same."
+    }
+  ]
+}
