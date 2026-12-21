@@ -18,6 +18,13 @@ export function FreeSongMixerPage({ route, content, config }: NativeRouteProps) 
       <main id="content" className="wrap hero">
         <h1>{content.h1}</h1>
         <RichText className="lede" text={content.heroText} />
+        {content.updatedAt ? (
+          <p className="fresh">
+            <time dateTime={content.updatedAt}>
+              Updated {new Date(`${content.updatedAt}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
+            </time>
+          </p>
+        ) : null}
         <section id="tool">
           <div id="mix-tool">
             <PreviewMix t={t} paid={false} />
