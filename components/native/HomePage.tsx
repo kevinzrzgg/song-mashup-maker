@@ -22,6 +22,16 @@ export function HomePage({ route, content, config }: NativeRouteProps) {
           </div>
         </section>
         <RichText className="lede" text={content.heroText} />
+        <a
+          className="btn btn-primary free-try-cta"
+          href="/api/pay/checkout?plan=maker"
+          target="_self"
+          data-shipsite-checkout
+          data-shipsite-cta
+          data-shipsite-moment="free_try_note"
+          data-shipsite-offer="maker"
+          data-product="maker"
+        >{t.resultOfferCta}</a>
         <p className="fresh"><time dateTime="2026-11-28">Updated 28 November 2026</time></p>
         <div className="below">
           {(content.sections ?? []).filter((section) => section.id !== "hand-back" && section.id !== "tool").map((section) => {
