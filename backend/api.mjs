@@ -189,6 +189,12 @@ function profileFromGoogle(info) {
   };
 }
 
+async function ensureOauthStates(env) {
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS shipsite_oauth_states (state TEXT PRIMARY KEY, browser TEXT NOT NULL, return_to TEXT NOT NULL, created_at TEXT NOT NULL)"
+  ).run();
+}
+
 async function insertSession(env, hash, sub, email, expires, profile) {
   const ready = profile && (profile.name || profile.picture) ? await sessionProfileColumns(env) : false;
   if (ready) {
@@ -612,11 +618,22 @@ export async function handleApi(request, env) {
     start.searchParams.set("scope", "openid email profile");
     start.searchParams.set("state", state);
     start.searchParams.set("prompt", "select_account");
+    // Each start gets its own state row bound to a browser proof, so two
+    // parallel sign-in attempts cannot overwrite one another. Rows expire
+    // after 600s and the callback consumes the row atomically.
+    let browser = cookieValue(request, "shipsite_browser");
+    if (!/^[a-f0-9]{32}$/.test(browser)) browser = randomHex(16);
+    await ensureOauthStates(env);
+    await env.DB.prepare("DELETE FROM shipsite_oauth_states WHERE created_at < ?")
+      .bind(new Date(Date.now() - 700000).toISOString()).run();
+    await env.DB.prepare(
+      "INSERT INTO shipsite_oauth_states (state, browser, return_to, created_at) VALUES (?, ?, ?, ?)"
+    ).bind(state, browser, returnTo, new Date().toISOString()).run();
     return new Response(null, {
       status: 302,
       headers: {
         location: start.toString(),
-        "set-cookie": `shipsite_oauth=${state}.${encodeURIComponent(returnTo)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`,
+        "set-cookie": `shipsite_browser=${browser}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000`,
       },
     });
   }
@@ -627,10 +644,6 @@ export async function handleApi(request, env) {
     }
     const code = url.searchParams.get("code") || "";
     const state = url.searchParams.get("state") || "";
-    const oauthCookie = cookieValue(request, "shipsite_oauth");
-    const dot = oauthCookie.indexOf(".");
-    const cookieState = dot === -1 ? "" : oauthCookie.slice(0, dot);
-    const cookieReturn = dot === -1 ? "" : oauthCookie.slice(dot + 1);
     // A cancelled or failed sign-in never shows the visitor a raw JSON error:
     // send them back to the pricing page with a reason they can read.
     const backTo = (why) => new Response(null, {
@@ -638,12 +651,35 @@ export async function handleApi(request, env) {
       headers: { location: `${originOf(request, env)}/pricing/?signin=${why}`, "cache-control": "no-store" },
     });
     if (url.searchParams.get("error")) return backTo("cancelled");
-    if (!code || !state || state !== cookieState) {
+    // Consume this state's row atomically: it must match the state, the
+    // browser proof set at start, and still be within 600s. One row is
+    // spent exactly once, so callbacks arriving in either order for two
+    // parallel starts both find their own row.
+    const browser = cookieValue(request, "shipsite_browser");
+    let row = null;
+    if (code && state && /^[a-f0-9]{32}$/.test(browser)) {
+      await ensureOauthStates(env);
+      const cutoff = new Date(Date.now() - 600000).toISOString();
+      try {
+        row = await env.DB.prepare(
+          "DELETE FROM shipsite_oauth_states WHERE state = ? AND browser = ? AND created_at >= ? RETURNING return_to"
+        ).bind(state, browser, cutoff).first();
+      } catch {
+        const pending = await env.DB.prepare(
+          "SELECT return_to FROM shipsite_oauth_states WHERE state = ? AND browser = ? AND created_at >= ?"
+        ).bind(state, browser, cutoff).first();
+        if (pending) {
+          const gone = await env.DB.prepare("DELETE FROM shipsite_oauth_states WHERE state = ?").bind(state).run();
+          if ((gone.meta && gone.meta.changes) === 1) row = pending;
+        }
+      }
+    }
+    if (!code || !row) {
       return backTo("failed");
     }
     let returnTo = "/account/";
     try {
-      const candidate = decodeURIComponent(cookieReturn || "");
+      const candidate = String(row.return_to || "");
       if (candidate.startsWith("/") && !candidate.startsWith("//")) returnTo = candidate.slice(0, 300);
     } catch {}
     const redirect = `${originOf(request, env)}/api/auth/google/callback`;
@@ -660,7 +696,7 @@ export async function handleApi(request, env) {
     });
     if (!tokenRes.ok) return backTo("failed");
     const token = await tokenRes.json();
-    const infoRes = await fetch("https://oauth2.googleapis.com/oauth2/v3/userinfo", {
+    const infoRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
       headers: { authorization: `Bearer ${token.access_token}` },
     });
     if (!infoRes.ok) return backTo("failed");
