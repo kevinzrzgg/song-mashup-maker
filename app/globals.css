@@ -428,6 +428,7 @@ select:active { background-color: #0c1826; }
 .pricing-page .page-section { margin-top: 28px; }
 .pricing-page .page-section h2 { font-size: 24px; }
 .pricing-page .tier h2 { font-size: 24px; }
+.hero a.btn { display: inline-flex; align-items: center; min-height: 44px; margin-top: 14px; }
 .fresh { margin: 8px 0 0; font-size: var(--small); color: var(--ink-quiet); }
 .page-head h1 { font-size: var(--title); }
 .page-head h1.text-display { font-size: var(--display); }
