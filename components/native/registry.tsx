@@ -35,6 +35,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/pricing/": PricingPage,
   "/privacy/": PrivacyPage,
   "/refunds/": RefundsPage,
+  "/cookies/": PrivacyPage,
   "/terms/": TermsPage,
   "/how-to-make-a-song-mashup/": GuidePage,
   "/what-is-a-song-mashup/": GuidePage,

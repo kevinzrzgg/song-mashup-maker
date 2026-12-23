@@ -214,6 +214,34 @@
       "lastModified": "2026-11-28"
     },
     {
+      "path": "/cookies/",
+      "contentKey": "cookies",
+      "title": "Cookies — Song Mashup Maker",
+      "description": "Song Mashup Maker uses one essential session cookie for sign-in. No ad cookies, no tracking cookies. Audio is mixed in the browser and never uploaded.",
+      "index": false,
+      "canonical": "/cookies/",
+      "navLabel": "Cookies",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-19"
+    },
+    {
       "path": "/checkout/",
       "contentKey": "checkout",
       "title": "Checkout — Song Mashup Maker",
@@ -1078,6 +1106,10 @@
         {
           "label": "Refunds",
           "href": "/refunds/"
+        },
+        {
+          "label": "Cookies",
+          "href": "/cookies/"
         },
         {
           "label": "Checkout",
