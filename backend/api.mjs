@@ -997,7 +997,7 @@ export async function handleApi(request, env) {
       const sid = sidFromRequest(request);
       const built = waffoCheckoutParams(env, {
         tier: plan,
-        interval: plan.endsWith("-annual") ? "year" : "month",
+        interval: plan === "credits" ? "once" : plan.endsWith("-annual") ? "year" : "month",
         buyerEmail: who.email || "",
         project: env.SHIPSITE_PROJECT_ID || "",
         metadata: {
