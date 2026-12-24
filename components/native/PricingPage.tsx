@@ -52,6 +52,19 @@ const TIERS = [
     paid: true,
     popular: false,
   },
+  {
+    id: "credits",
+    name: "Credit Pack",
+    monthly: 12,
+    yearly: 0,
+    once: true,
+    blurb: "Ten cloud mashups, no plan. For a one-off project.",
+    points: ["10 cloud mashups", "Billed once", "No subscription"],
+    cta: "Buy 10 mashups — $12",
+    href: "/api/pay/checkout?plan=credits",
+    paid: true,
+    popular: false,
+  },
 ] as const;
 
 function money(value: number) {
@@ -112,7 +125,8 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
           <div className="tier-row" data-shipsite-paywall data-shipsite-moment="page">
             {TIERS.map((tier) => {
               const intro = "intro" in tier && tier.intro && !yearly;
-              const figure = intro ? tier.intro : yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly;
+              const once = "once" in tier && tier.once;
+              const figure = intro ? tier.intro : once ? tier.monthly : yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly;
               return (
                 <article key={tier.id} className={tier.popular ? "tier is-popular" : "tier"}>
                   {tier.popular ? (
@@ -124,10 +138,12 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                   <h2>{tier.name}</h2>
                   <p className="price">
                     <span className="price-figure">{money(figure)}</span>
-                    <span className="price-unit">{intro ? "first month" : tier.monthly === 0 ? "" : "/mo"}</span>
+                    <span className="price-unit">{intro ? "first month" : once ? "once" : tier.monthly === 0 ? "" : "/mo"}</span>
                     {intro ? <span className="was">{money(tier.monthly)}/mo</span> : null}
                   </p>
-                  {intro ? (
+                  {once ? (
+                    <p className="price-aside">Billed once. Never expires.</p>
+                  ) : intro ? (
                     <p className="price-aside">Then ${tier.monthly}/mo. Cancel before renewal.</p>
                   ) : yearly && tier.yearly > 0 ? (
                     <p className="price-aside">Save ${tier.monthly * 12 - tier.yearly} a year. Billed {money(tier.yearly)} yearly.</p>

@@ -49,16 +49,21 @@ export function waffoCheckoutParams(env, { tier, interval, buyerEmail, project, 
   if (!WAFFO_PRODUCT_VAR_OF_TIER[tier] || tier === "free") {
     return { error: { code: tier === "free" ? "not_for_sale" : "unknown_plan" } };
   }
-  if (interval !== "month" && interval !== "year") return { error: { code: "wrong_interval" } };
-  const annual = tier.endsWith("-annual");
-  if (annual !== (interval === "year")) return { error: { code: "wrong_interval" } };
+  if (tier === "credits") {
+    // The credit pack is a one-time purchase, not a subscription period.
+    if (interval !== "once") return { error: { code: "wrong_interval" } };
+  } else {
+    if (interval !== "month" && interval !== "year") return { error: { code: "wrong_interval" } };
+    const annual = tier.endsWith("-annual");
+    if (annual !== (interval === "year")) return { error: { code: "wrong_interval" } };
+  }
   const varName = WAFFO_PRODUCT_VAR_OF_TIER[tier];
   const productId = String(env[varName] || "").trim();
   if (!productId) return { error: { code: "missing_price", detail: varName } };
   return {
     params: {
       productId,
-      productType: "subscription",
+      productType: tier === "credits" ? "onetime" : "subscription",
       currency: "USD",
       buyerEmail,
       metadata: { ...metadata, shipsite_project_id: project, shipsite_tier_id: tier },

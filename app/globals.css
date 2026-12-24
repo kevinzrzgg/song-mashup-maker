@@ -57,7 +57,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .bar-row { min-height: 52px; display: flex; align-items: center; gap: 12px; }
 .brand { color: var(--paper); text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
 .brand img { width: 32px; height: 32px; }
-.links { display: flex; align-items: center; gap: 4px; margin-left: 16px; }
+.links { display: flex; align-items: center; gap: 12px; margin-left: 16px; }
 .far { margin-left: auto; }
 .signin { margin-left: auto; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
 .site-header .signin { min-height: 44px; }
