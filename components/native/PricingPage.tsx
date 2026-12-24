@@ -126,6 +126,8 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
             {TIERS.map((tier) => {
               const intro = "intro" in tier && tier.intro && !yearly;
               const once = "once" in tier && tier.once;
+              const annualHref = "annualHref" in tier ? tier.annualHref : undefined;
+              const annualCta = "annualCta" in tier ? tier.annualCta : undefined;
               const figure = intro ? tier.intro : once ? tier.monthly : yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly;
               return (
                 <article key={tier.id} className={tier.popular ? "tier is-popular" : "tier"}>
@@ -158,8 +160,8 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                     <span className="btn btn-secondary" data-shipsite-coming-soon>Coming soon</span>
                   ) : tier.paid ? (
                     [
-                      { product: tier.id, href: tier.href, label: tier.cta, on: !(yearly && tier.annualHref) },
-                      ...(tier.annualHref ? [{ product: tier.id + "-annual", href: tier.annualHref, label: tier.annualCta, on: yearly }] : []),
+                      { product: tier.id, href: tier.href, label: tier.cta, on: !(yearly && annualHref) },
+                      ...(annualHref ? [{ product: tier.id + "-annual", href: annualHref, label: annualCta, on: yearly }] : []),
                     ].map((link) => (
                       <a
                         key={link.product}
