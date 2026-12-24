@@ -23,16 +23,16 @@ const TIERS = [
   },
   {
     id: "maker",
-    name: "Maker",
+    name: "Pro",
     monthly: 9,
     yearly: 90,
     // The owner's intro offer, shown on the card no matter which secrets are bound:
-    // first month $1 (a first-customer $8-off coupon applied automatically at checkout), then $9/mo.
-    intro: 1,
-    blurb: "First month $1, then $9 a month. A handful of saved mixes a month, plus a WAV you can take home.",
+    // first month $2 (a first-customer $7-off coupon applied automatically at checkout), then $9/mo.
+    intro: 2,
+    blurb: "First month $2, then $9 a month. A handful of saved mixes a month, plus a WAV you can take home.",
     points: ["15 saved mashups", "30 WAV exports a month", "6 files in a batch"],
-    cta: "Get Maker — first month $1",
-    annualCta: "Get Maker — $90/year",
+    cta: "Get Pro — first month $2",
+    annualCta: "Get Pro — $90/year",
     href: "/api/pay/checkout?plan=maker",
     annualHref: "/api/pay/checkout?plan=maker-annual",
     paid: true,
@@ -112,12 +112,12 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
           <div className="tier-row" data-shipsite-paywall data-shipsite-moment="page">
             {TIERS.map((tier) => {
               const intro = "intro" in tier && tier.intro && !yearly;
-              const figure = intro ? 1 : yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly;
+              const figure = intro ? tier.intro : yearly && tier.yearly > 0 ? Math.floor((tier.yearly / 12) * 100) / 100 : tier.monthly;
               return (
                 <article key={tier.id} className={tier.popular ? "tier is-popular" : "tier"}>
                   {tier.popular ? (
                     <>
-                      {intro ? <span className="tier-flag">First month $1</span> : null}
+                      {intro ? <span className="tier-flag">First month ${tier.intro}</span> : null}
                       <span className="tier-badge">Most popular</span>
                     </>
                   ) : null}
@@ -128,7 +128,7 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
                     {intro ? <span className="was">{money(tier.monthly)}/mo</span> : null}
                   </p>
                   {intro ? (
-                    <p className="price-aside">Then $9/mo. Cancel before renewal.</p>
+                    <p className="price-aside">Then ${tier.monthly}/mo. Cancel before renewal.</p>
                   ) : yearly && tier.yearly > 0 ? (
                     <p className="price-aside">Save ${tier.monthly * 12 - tier.yearly} a year. Billed {money(tier.yearly)} yearly.</p>
                   ) : (

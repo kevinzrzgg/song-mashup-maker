@@ -45,7 +45,7 @@ const PLANS = {
   },
   maker: {
     id: "maker",
-    name: "Maker",
+    name: "Pro",
     amount_usd: 9,
     interval: "month",
     yearly_amount_usd: 90,
@@ -56,7 +56,7 @@ const PLANS = {
   },
   "maker-annual": {
     id: "maker-annual",
-    name: "Maker",
+    name: "Pro",
     amount_usd: 90,
     interval: "year",
     saves_limit: 15,
@@ -213,8 +213,8 @@ async function insertSession(env, hash, sub, email, expires, profile) {
 }
 
 const RECOVERY_PLANS = {
-  maker: { label: "Get Maker — first month $1", href: "/api/pay/checkout?plan=maker" },
-  "maker-annual": { label: "Get Maker — $90/year", href: "/api/pay/checkout?plan=maker-annual" },
+  maker: { label: "Get Pro — first month $2", href: "/api/pay/checkout?plan=maker" },
+  "maker-annual": { label: "Get Pro — $90/year", href: "/api/pay/checkout?plan=maker-annual" },
   studio: { label: "Get Studio — $19/month", href: "/api/pay/checkout?plan=studio" },
   "studio-annual": { label: "Get Studio — $190/year", href: "/api/pay/checkout?plan=studio-annual" },
 };
