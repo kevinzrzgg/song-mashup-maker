@@ -334,6 +334,17 @@
       "navLabel": "Song mixer",
       "lastModified": "2026-12-21",
       "canonical": "/free-song-mixer/"
+    },
+    {
+      "path": "/2-song-mashup-maker/",
+      "contentKey": "2-song-mashup-maker",
+      "role": "tool_adjacent",
+      "title": "2 Song Mashup Maker: Overlay Two Songs in Your Browser",
+      "description": "A 2 song mashup maker overlays the two recordings you already have. Load two MP3 or WAV files in your browser — nothing is uploaded and no account is needed to listen.",
+      "index": true,
+      "navLabel": "2 Song Mashup Maker",
+      "lastModified": "2026-12-24",
+      "canonical": "/2-song-mashup-maker/"
     }
   ],
   "nav": [
@@ -1056,6 +1067,10 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
+        },
+        {
+          "label": "2 Song Mashup Maker",
+          "href": "/2-song-mashup-maker/"
         },
         {
           "label": "How to make a mashup",

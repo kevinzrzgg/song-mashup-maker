@@ -53,7 +53,7 @@ function IdentityChip({ me, menuOnly }: { me: Me; menuOnly?: boolean }) {
         <span className="who-name">{name}</span>
       </a>
       {paid ? null : (
-        <a className="who-upgrade" href="/pricing/">First month $1, then $9/mo</a>
+        <a className="who-upgrade" href="/pricing/">First month $2, then $9/mo</a>
       )}
     </span>
   );
@@ -188,7 +188,7 @@ function CheckoutRecovery() {
   return (
     <div className="recovery-banner" role="region" aria-label="Continue the plan you left">
       <p>
-        You left checkout for {offer.plan === "maker" ? "Maker" : offer.label}. {offer.plan === "maker" ? "First month $1, then $9/month. Cancel anytime." : "The price you left is still the one on the button."}
+        You left checkout for {offer.plan === "maker" ? "Pro" : offer.label}. {offer.plan === "maker" ? "First month $2, then $9/month. Cancel anytime." : "The price you left is still the one on the button."}
         Continue that plan?
       </p>
       <a

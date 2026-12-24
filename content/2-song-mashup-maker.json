@@ -1,0 +1,57 @@
+{
+  "title": "2 Song Mashup Maker: Overlay Two Songs in Your Browser",
+  "description": "A 2 song mashup maker overlays the two recordings you already have. Load two MP3 or WAV files in your browser — nothing is uploaded and no account is needed to listen.",
+  "h1": "2 Song Mashup Maker: Overlay Your Two Songs in the Browser",
+  "heroText": "A 2 song mashup maker takes the two recordings you already have and plays them together at the same time. It does not write or generate a third song. You load your two files on this page, and the mixer below overlays them right in your browser — nothing is uploaded and no account is needed to listen.",
+  "ctas": [
+    {
+      "label": "Overlay your two songs below",
+      "href": "/2-song-mashup-maker/#mix-tool",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "overlay-not-generation",
+      "title": "Overlay, not generation",
+      "body": "Both of your files stay whole and play through, side by side. The work of mashing them up is moving each one until the pair reads as one piece: you slide a start point so the right parts meet, nudge the tempo until the beats stop drifting, move the pitch in cents by ear until the notes agree, and set the level so one sits in front of the other. A tempo match here is simply the speed you settle on after hearing both files — there is no score, no analysis and no rewrite. The page plays the pair you tuned; it never decides the pair is wrong for you and hands back something generated instead."
+    },
+    {
+      "id": "the-two-file-mixer",
+      "title": "The two-file mixer on this page",
+      "body": "The mixer embedded below is the site's own overlay engine, set up for exactly two files. Drop one recording into each file well — MP3 or WAV, audio you have the rights to use — and loading both starts the mix on the spot. Tempo, pitch and level sit right beside the wells, so each nudge is audible the moment you hear the preview. Under More options you will find the mode (both at once, or one after the other) and the choice of which song plays louder.",
+      "items": [
+        {
+          "title": "Verify it as you read",
+          "body": "You do not have to take the description on faith: load your two files on this page, press play, and move a control. If the overlay changes as you turn each knob, the mixer is doing what this page says."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "What this mixer does not do",
+      "body": "The edges are worth stating plainly. Nothing is uploaded for the free preview — your files stay on your device while the mix plays. No account is required to listen. There is no stem split, so the two songs play as whole tracks rather than separated vocals and instruments, and there is no YouTube or Spotify catalog box: the mixer plays only the files you bring it. And when a file will not open, the mixer stops and names the reason instead of pretending the pair played.",
+      "items": [
+        {
+          "title": "A stop with a reason is a feature",
+          "body": "A pair that cannot be decoded gets a plain message, not a silent failure or a broken mix. You find out immediately, from the mixer itself, what went wrong with which file."
+        }
+      ]
+    },
+    {
+      "id": "overlay-yours",
+      "title": "Overlay your two songs now",
+      "body": "The mixer for this page's job is right here — scroll up, drop in your two files, and overlay them. If you would rather follow the whole process step by step, the [how to make a song mashup guide](/how-to-make-a-song-mashup/) walks the same engine from loading to tuning, and the [music mashup maker](/music-mashup-maker/) page gives broader context on the approach. The same overlay also lives on the [home page](/), where the site's full tool is one click away."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I mash up more than two songs at once?",
+      "answer": "Not on this page. This mixer takes exactly two files, which is the pair the two-song job needs. The engine is the same one that runs on the home page, so start there if your plan grows beyond a pair."
+    },
+    {
+      "question": "How do I keep the mix I tuned?",
+      "answer": "Once the overlay sounds right to you, the download button under the preview writes the mix you tuned to a WAV file in your browser, from the same files that never left your device."
+    }
+  ]
+}
