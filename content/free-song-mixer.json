@@ -1,80 +1,113 @@
 {
-  "title": "Free Song Mixer: Mix Two Songs Together Online",
-  "description": "Mix two songs together free in your browser. Drop two files you have the rights to use, set tempo, pitch, and level by ear, and hear the mix right away.",
-  "updatedAt": "2026-12-21",
-  "h1": "Free Song Mixer: Mix Two Songs Together Online",
-  "heroText": "Drop two songs you have the rights to use into the two wells and the mix starts at once, on the first screen. This is the same overlay tool as the home page, arranged as a mixer: tempo, pitch and level sit beside the wells so you can tune the pair by ear while it plays. It runs entirely in your browser, and when a pair will not play, it tells you why instead of pretending.",
-  "ctas": [],
+  "title": "Free Song Mixer – Overlay Songs in Your Browser | Song Mashup Maker",
+  "description": "A free song mixer that overlays two tracks right in your browser. Decide which song sits louder, adjust tempo and pitch, then download. No sign-up, no upload.",
+  "h1": "Free Song Mixer",
+  "heroText": "This free song mixer overlays two songs in your browser and lets you decide which one carries the blend. Set the balance, fix the tempo and pitch, and download the result. There is no sign-up and no usage count, and your songs are never uploaded.",
+  "ctas": [
+    {
+      "label": "Open the free mixer",
+      "href": "/#tool",
+      "primary": true
+    },
+    {
+      "label": "Compare with Lacuna",
+      "href": "/song-mashup-maker-vs-lacuna/",
+      "primary": false
+    }
+  ],
   "sections": [
     {
-      "id": "the-mixer-on-this-page",
-      "title": "The mixer on this page",
-      "body": "The mixer embedded above is the site's two-well overlay tool, set up for mixing: two wells, one song each, playing together the moment both are loaded. There is no timeline to learn and no project to build — the first screen is the mixer itself. Load your pair and you are already hearing it; everything below is about what the controls do and where the honest edges sit."
-    },
-    {
-      "id": "what-free-means",
-      "title": "What free means here",
-      "body": "Free means the overlay runs in your own browser, on your own device, with no account needed — your files never leave it while the mix is made. It also means no speed promise: the free tier completes the job with a friendly wait, and the page stays usable while you wait rather than leaving you staring at a spinner. What you get at the end is the same mix either way."
-    },
-    {
-      "id": "the-controls",
-      "title": "The controls, and what each one does",
-      "body": "Every control is one you set by ear. The page does not score tempo or key match for you, and it does not pretend to — you listen, you nudge, you judge.",
+      "id": "overlay-two-songs",
+      "title": "Overlay two songs, one level at a time",
+      "body": "An overlay is both songs playing at once, in full. The mixer keeps every second of each track audible, so the job is balance rather than cutting.",
       "items": [
         {
-          "title": "Tempo, pitch and level, beside the wells",
-          "body": "Tempo moves the beats of one song toward the other's pace, pitch shifts the notes — set in cents, tuned by ear — and the level sliders set how loud each side plays against the other. One note of physics: changing playback speed changes pitch with it, so a tempo move is also a small pitch move."
+          "title": "Choose the lead",
+          "body": "A control sets which file is louder: vocals from one song over the instrumental feel of the other."
         },
         {
-          "title": "More options, collapsed until you want them",
-          "body": "Under the collapsed More options toggle sit the two settings most first mixes never touch: the mode (both songs at once, or one after the other) and which song is louder when both play together."
+          "title": "Fix the speed",
+          "body": "Manual tempo adjustment brings the second song onto the first song's pulse."
+        },
+        {
+          "title": "Set the pitch",
+          "body": "A pitch adjustment moves one song into the other's key, so harmonies stop fighting."
+        },
+        {
+          "title": "Hear it before you keep it",
+          "body": "A preview mix plays the blend; the download mix saves it once it sits right."
         }
       ]
     },
     {
-      "id": "honest-stops",
-      "title": "The stops, stated as features",
-      "body": "A mixer that plays anything, including a broken pair, is not doing you a favour. This one stops when it should, and names the reason.",
+      "id": "what-stays-local",
+      "title": "What stays on your machine",
+      "body": "Everything on this page runs locally. The files are decoded in your browser, the mix is rendered on your device, and no server receives a copy at any point in the free flow.",
       "items": [
         {
-          "title": "A file that will not open is named",
-          "body": "An unsupported type, corrupt data, or a file over the cap comes back with its reason stated, and the player does not pretend the pair played. You know exactly which file failed and why."
+          "title": "Works offline once loaded",
+          "body": "Because decoding and mixing are device-side, a dropped connection does not interrupt a mix in progress."
         },
         {
-          "title": "No stem split",
-          "body": "The mixer plays whole files; it does not pull a vocal out of a full track. If you want a vocal on top, that vocal must already be a vocal file."
-        },
-        {
-          "title": "No YouTube or Spotify box",
-          "body": "There is no field for a streaming link. The mixer plays the audio you bring to it, not audio pulled from a service."
+          "title": "Your library stays yours",
+          "body": "Unreleased demos and licensed tracks can be tested here without ever being transmitted."
         }
       ]
     },
     {
-      "id": "files-stay-whole",
-      "title": "Your files stay whole",
-      "body": "Nothing is rewritten into a new track. Each song plays through as itself — the same recording you dropped in, at the tempo, pitch and level you set. That is the difference between mixing and generating: the mix you hear is made of your songs, not a stand-in for them."
-    },
-    {
-      "id": "what-you-hear",
-      "title": "What you hear is a preview",
-      "body": "The first listen is a preview of two files you already have, played together under your settings. It is not a stem split and not a finished master, and this page claims no export, download or resolution beyond that. Judge the pair by the preview — that is what it is for."
-    },
-    {
-      "id": "where-next",
-      "title": "Where to go next",
-      "body": "If this is your first mix, the [step-by-step guide to making a song mashup](/how-to-make-a-song-mashup/) walks the alignment order — pick, align, balance — that the mixer's controls follow. If you want to know what you are making, the page on [what a song mashup is](/what-is-a-song-mashup/) covers it. And if you would rather see this same mixer framed as a mashup maker, the [home page tool](/) is the identical overlay in that setting."
-    },
-    {
-      "id": "mix-yours-now",
-      "title": "Mix yours now",
-      "body": "The mixer is waiting at the top of this page. Drop in two songs you have the rights to use, nudge tempo, pitch and level until they sit, and hear the mix — it starts the moment both wells are filled."
+      "id": "limits-to-know",
+      "title": "Two limits worth knowing",
+      "body": "Free means capable, not unlimited in scope, so here is the whole boundary.",
+      "items": [
+        {
+          "title": "No automatic stem splitting",
+          "body": "The free mixer works with whole files. Pulling out a vocal stem or an instrumental stem happens on the server, and that is part of the paid cloud feature only."
+        },
+        {
+          "title": "Mixing, not production",
+          "body": "This tool aligns and balances two songs. Mastering, effects chains and multi-track editing belong in a digital audio workstation."
+        }
+      ]
     }
   ],
   "faq": [
     {
+      "question": "Is this song mixer actually free?",
+      "answer": "Yes. It runs in your browser with no account, no sign-up and no count of your mixes. The paid plans exist for server-side cloud processing, which is sold separately and never free."
+    },
+    {
+      "question": "How do I make one song louder than the other?",
+      "answer": "Set which file is the lead with the level control: the louder song carries the blend while the other sits underneath. Adjust it while the preview plays until the balance sounds right."
+    },
+    {
+      "question": "Do the songs need the same tempo?",
+      "answer": "They need to end up at the same speed, and you get there with manual tempo adjustment. Match the speed first, then the key, then fine-tune the beat alignment."
+    },
+    {
+      "question": "Can I mix more than two songs?",
+      "answer": "The tool takes two files at a time, by design: overlaying two tracks in full is the job it is built for. Chain mixes if you need a three-song blend."
+    },
+    {
       "question": "Does the mixer work on a phone?",
-      "answer": "Yes. It runs in the phone's browser the same as on a computer, decoding your files on the device — the wait may be a little longer on older phones, and the mix itself works the same."
+      "answer": "It runs in a modern mobile browser, though a larger screen makes level and tempo work more comfortable. Nothing about the free tool requires installing an app."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Song Mashup Maker",
+    "url": "https://song-mashup-maker.com/free-song-mixer/",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker",
+      "url": "https://song-mashup-maker.com/"
+    }
+  }
 }

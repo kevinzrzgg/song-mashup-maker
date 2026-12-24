@@ -1,0 +1,46 @@
+{
+  "title": "Refunds – Song Mashup Maker",
+  "description": "Refunds and credits for Song Mashup Maker plans and one-time packs: how cancelling works, when a failed cloud mashup is credited, and how to ask.",
+  "h1": "Refunds and credits",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "cancellation",
+      "title": "Cancel anytime",
+      "body": "Subscriptions renew by the month or the year and you can cancel anytime from your account. Cancelling stops the next charge and keeps everything already paid, including the cloud mashups left in your plan, until the end of the paid period. The current prices and what each plan includes are on [our pricing page](/pricing/), and the full cancellation terms sit in [Refunds and Cancellation](/refunds/)."
+    },
+    {
+      "id": "failed-cloud-mashups",
+      "title": "When a failed mix is credited back",
+      "body": "A paid mix runs in the cloud, so if it fails to produce a file, the cloud mashups it spent come back to your balance as credit. The page where the mix failed shows the mismatch reason the tool reported, for example a file format it could not read. Write to us through [the contact form](/contact/) with that reason and the day it happened, and we return the credit to the balance it came from. One-time pack credits never expire, so a returned pack credit sits there until you use it."
+    },
+    {
+      "id": "how-to-ask",
+      "title": "How to ask for a refund",
+      "body": "Send one message through [the contact form](/contact/) with the email address you paid with, the plan or pack you bought, the date of the charge, and the mismatch reason if a failed mix is the reason you are writing. We answer billing questions about plans bought on this site only."
+    },
+    {
+      "id": "not-refundable",
+      "title": "What a refund does not cover",
+      "body": "Free mixing runs on your own device and costs nothing, so there is nothing to refund there. A refund or credit covers the service itself; it does not license the songs in your mix. If you publish a mashup, clearing the rights to the recordings and giving a sample credit where the rights holder requires one stays your job. Used cloud mashups that produced a file are not refunded.",
+      "image": {
+        "src": "/images/headphones-listen.png",
+        "alt": "A listener wearing headphones checking a mix before publishing it",
+        "credit": "Burst via Pexels",
+        "sourceUrl": "https://www.pexels.com/photo/man-wearing-black-headphones-374832/"
+      }
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Refunds – Song Mashup Maker",
+    "url": "https://song-mashup-maker.com/refund/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker",
+      "url": "https://song-mashup-maker.com/"
+    }
+  }
+}

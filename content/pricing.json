@@ -1,158 +1,166 @@
 {
-  "title": "Song Mashup Maker pricing",
-  "description": "Song Mashup Maker pricing for saving a mashup and exporting WAV. Hear the overlay free in your browser. Maker and Studio plans bill monthly or yearly.",
-  "h1": "Song Mashup Maker pricing",
-  "heroText": "Plans are for a beginner who has already heard two songs stacked and wants that mashup kept, then taken home as a file. Hearing the overlay stays free in the browser, with no account. Open the tool on the [home page](/).",
+  "title": "Song Mashup Maker Pricing – Plans & Credit Packs",
+  "description": "Plans for cloud mashups on Song Mashup Maker: monthly and yearly subscriptions, one-time credit packs, and the free browser tool. Cancel anytime.",
+  "h1": "Mashup Maker pricing",
+  "heroText": "The free tool runs on your own device. These plans are for the times you want the mashup made for you on our server instead: pick a monthly plan, a yearly plan, or a one-time pack of cloud mashups.",
   "ctas": [
     {
-      "label": "Make a preview mix",
+      "label": "See the free tool",
       "href": "/",
-      "primary": true
+      "primary": false
     }
   ],
   "sections": [
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Monthly is the view that opens. Switch the billing period to see the yearly price.",
+      "body": "Every paid plan is counted in cloud mashups: one cloud mashup is one finished mix our server makes from the two files you send it. Pick the size that matches how many you will actually finish.",
       "items": [
         {
           "title": "Free",
-          "body": "The free listen stays on this page. A file leaves only after a paid plan is open."
+          "body": "Mixing on your own device, with no sign-in and no count. If a plan runs out, the free tool on the [homepage](/) still works the same day."
         },
         {
-          "title": "Maker",
-          "body": "The middle plan, marked for a few saved mixes a month. The first month costs a dollar; the renewal price is on the card."
+          "title": "Creator – $1.49 for your first month, then $9/mo",
+          "body": "30 cloud mashups a month. First month for new customers, then $9/mo, cancel anytime. The simplest way to make cloud mashups regularly without a studio budget."
         },
         {
-          "title": "Maker, billed yearly",
-          "body": "The same Maker plan, paid once a year instead of every month."
+          "title": "Creator yearly – $7.50/mo",
+          "body": "Same 30 cloud mashups a month, save 17%: billed $90 yearly instead of $108. For anyone staying past the first month."
         },
         {
-          "title": "Studio",
-          "body": "For someone who keeps several mashups going at once, billed monthly."
+          "title": "Studio – $24/mo",
+          "body": "100 cloud mashups a month for daily use: a new mix for every set, video or edit without watching a counter."
         },
         {
-          "title": "Studio, billed yearly",
-          "body": "Studio on a yearly bill: one payment for twelve months, at the yearly rate shown on the card."
+          "title": "Studio yearly – $20/mo",
+          "body": "Same 100 cloud mashups a month, save 17%: billed $240 yearly instead of $288."
+        },
+        {
+          "title": "10 Cloud Mashups – $12 once",
+          "body": "A one-time pack: 10 cloud mashups that never expire. For a single project, or to top up a month that ran short."
+        },
+        {
+          "title": "40 Cloud Mashups – $40 once",
+          "body": "The bigger pack: 40 cloud mashups for $40, and they never expire either. The lowest price per mashup on the page."
         }
-      ]
-    },
-    {
-      "id": "comparison",
-      "title": "What changes between plans",
-      "body": "Rows are the differences. Prices sit on the cards above.",
+      ],
       "table": {
-        "caption": "Free, Maker, and Studio",
+        "caption": "Cloud mashups per plan",
         "columns": [
-          "What",
-          "Free",
-          "Maker",
-          "Studio"
+          "Plan",
+          "Cloud mashups",
+          "Billing",
+          "You pay today"
         ],
         "rows": [
           {
             "cells": [
-              "Saved mashups",
-              "None",
-              "15",
-              "60"
-            ],
-            "status": "working",
-            "recordKey": "saved-mashups"
+              "Creator",
+              "30 a month",
+              "Monthly",
+              "$1.49 first month, then $9/mo"
+            ]
           },
           {
             "cells": [
-              "WAV exports per month",
-              "None",
-              "30",
-              "120"
-            ],
-            "status": "working",
-            "recordKey": "wav-exports"
+              "Creator yearly",
+              "30 a month",
+              "Yearly",
+              "$90 a year ($7.50/mo)"
+            ]
+          },
+          {
+            "cells": [
+              "Studio",
+              "100 a month",
+              "Monthly",
+              "$24/mo"
+            ]
+          },
+          {
+            "cells": [
+              "Studio yearly",
+              "100 a month",
+              "Yearly",
+              "$240 a year ($20/mo)"
+            ]
+          },
+          {
+            "cells": [
+              "10 Cloud Mashups",
+              "10 once",
+              "Never expires",
+              "$12 once"
+            ]
+          },
+          {
+            "cells": [
+              "40 Cloud Mashups",
+              "40 once",
+              "Never expires",
+              "$40 once"
+            ]
           }
         ],
-        "lastCheckedAt": "2026-12-03"
+        "lastCheckedAt": "2026-11-28"
+      }
+    },
+    {
+      "id": "comparison",
+      "title": "Which one fits",
+      "body": "One row per difference, so the choice takes a glance.",
+      "table": {
+        "caption": "What separates the plans",
+        "columns": [
+          "Creator",
+          "Studio",
+          "Credit packs"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Cloud mashups per month",
+              "30",
+              "100"
+            ]
+          },
+          {
+            "cells": [
+              "Billing",
+              "$9/mo or $90 a year",
+              "$24/mo or $240 a year"
+            ]
+          },
+          {
+            "cells": [
+              "First-month offer",
+              "$1.49 for your first month",
+              "None"
+            ]
+          },
+          {
+            "cells": [
+              "Expiry",
+              "Unused mashups reset each month",
+              "Unused mashups reset each month"
+            ]
+          },
+          {
+            "cells": [
+              "Suits",
+              "A few mixes a month",
+              "Daily mixing"
+            ]
+          }
+        ],
+        "lastCheckedAt": "2026-11-28"
       }
     },
     {
       "id": "faq",
       "title": "Billing questions",
-      "body": "Maker and Studio are on sale. Choose one on this page and its button takes you to Stripe's own secure checkout. Card details go to Stripe, never to a form on this site."
+      "body": "Six questions answer most billing decisions. If yours is not here, the contact page form reaches us directly."
     }
-  ],
-  "faq": [
-    {
-      "question": "When does a paid plan start?",
-      "answer": "A paid plan starts when checkout succeeds. A monthly plan bills that day and again each month. A yearly plan bills once that day and again each year. Maker monthly is $1 for the first month, then $9 a month from the second month on."
-    },
-    {
-      "question": "How do I cancel?",
-      "answer": "Cancel from your account before the next renewal date. Access continues until the end of the period you already paid. Cancelling does not delete a saved mashup by itself. The [refunds page](/refunds/) is where the cancel path is written out."
-    },
-    {
-      "question": "What if a charge looks wrong?",
-      "answer": "Write through the [contact form](/contact/) with the charge date and the plan name. The [refunds page](/refunds/) states what can be returned. This page does not set a refund window of its own."
-    },
-    {
-      "question": "I have not made a mashup before. Where do I start?",
-      "answer": "Read the [step-by-step guide](/how-to-make-a-song-mashup/). It walks through picking two tracks and setting tempo, pitch and level by ear. The overlay itself is free on the [home page](/); a plan is for keeping the result."
-    },
-    {
-      "question": "Does yearly renew by itself?",
-      "answer": "Yes. A yearly plan renews at the yearly amount unless you cancel first. The monthly figure on a yearly card is that yearly amount divided by 12, not a second charge."
-    }
-  ],
-  "schema": {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebPage",
-        "name": "Song Mashup Maker pricing",
-        "url": "https://song-mashup-maker.com/pricing/",
-        "isPartOf": {
-          "@type": "WebSite",
-          "name": "Song Mashup Maker",
-          "url": "https://song-mashup-maker.com/"
-        }
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "When does a paid plan start?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "A paid plan starts when checkout succeeds. Monthly plans bill that day and again each month. Yearly plans bill once that day and again each year. Maker monthly is $1 for the first month, then $9 a month from the second month on."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How do I cancel?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Cancel from your account before the next renewal date. Access continues until the end of the period you already paid. Cancelling does not delete a saved mashup by itself."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What if a charge looks wrong?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Write through the contact form with the charge date and the plan name. The refunds page states what can be returned. This page does not set a refund window of its own."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Does yearly renew by itself?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. A yearly plan renews at the same yearly price unless you cancel first. The monthly equivalent on the card is the yearly price divided by 12, not a separate monthly charge."
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

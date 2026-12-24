@@ -1,61 +1,50 @@
 {
   "title": "Contact Song Mashup Maker",
-  "description": "Write to Song Mashup Maker through the form on this page or by email to hello@song-mashup-maker.com.",
-  "h1": "Contact",
-  "heroText": "Write through the form on this page, or email hello@song-mashup-maker.com directly. The site keeps form messages for the owner.",
-  "ctas": [
-    {
-      "label": "See plan limits",
-      "href": "/pricing/",
-      "primary": false
-    }
-  ],
+  "description": "Write to Song Mashup Maker through the contact form: a result that looks wrong, a missing feature, a billing or a privacy question.",
+  "h1": "Contact Us",
+  "heroText": "This site has one way in: the message form below. Every message reaches the owner, and most get a reply within a few days. More about how the site works sits on [the about page](/about/).",
+  "ctas": [],
   "sections": [
     {
-      "id": "what-to-write",
-      "title": "What to include",
-      "body": "One message, one problem. The owner reads the form; this page does not name a reply hour.",
-      "table": {
-        "caption": "What to include, by what you are writing about",
-        "columns": ["You are writing about", "What to include"],
-        "rows": [
-          { "cells": ["A mix that sounds wrong", "Name both files' lengths, the tempo, pitch and level you set, and the result you expected. Do not attach copyrighted audio you cannot share."] },
-          { "cells": ["A plan or a charge", "Include the plan name, the date of the charge, and the last four digits only if your bank shows them. Plan limits live on [pricing](/pricing/)."] },
-          { "cells": ["A privacy or deletion request", "Say which account email to look up, and whether you want a copy or deletion. The [privacy](/privacy/) page says what a plan stores."] },
-          { "cells": ["A missing feature", "Say the job you wanted done and the two files you already have. The owner notes it. A new control is not added from one note."] }
-        ]
-      }
+      "id": "write-us-about",
+      "title": "What to write about",
+      "body": "One line about what you need, plus the details below, is enough.",
+      "items": [
+        {
+          "title": "A result that looks wrong",
+          "body": "Tell us the two inputs you used and the result you expected, so the mix can be reproduced."
+        },
+        {
+          "title": "A missing feature",
+          "body": "Name the file format or the adjustment you wanted. Feature requests shape what gets built next."
+        },
+        {
+          "title": "A paid plan or billing question",
+          "body": "Include the plan or pack and roughly when you paid, so the right subscription or order can be found."
+        },
+        {
+          "title": "A privacy or deletion request",
+          "body": "Say what you asked for and which account it concerns; cloud mashup files are the only data tied to an account."
+        }
+      ]
     },
     {
-      "id": "what-we-cannot-help",
-      "title": "What this page cannot do",
-      "body": "The form is not a rights desk and not a repair service for files the browser cannot decode.",
-      "table": {
-        "caption": "Where each request goes instead",
-        "columns": ["This page cannot", "Where the request goes"],
-        "rows": [
-          { "cells": ["Clear or bless rights", "The site cannot clear, license, or bless a song you do not have the right to use. Bring files you already may use, then mix them on the [home page](/)."] },
-          { "cells": ["Take a live mix on a phone call", "There is no phone number, and no call can be booked from this page."] },
-          { "cells": ["Reach another product's account", "A login, a charge, or a file on another site has to go to that site. This form only reaches Song Mashup Maker."] }
-        ]
-      }
+      "id": "what-we-cannot-help-with",
+      "title": "What we cannot help with",
+      "body": "We cannot clear rights to commercial recordings or give legal advice on licensing. That is between you and the rights holders. We also cannot accept audio files by message; if a mix fails, describe the inputs instead of attaching them."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "ContactPage",
-    "name": "Contact Song Mashup Maker",
-    "url": "https://song-mashup-maker.com/contact/",
-    "description": "Message form for wrong mixes, missing features, billing and deletion requests.",
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": "Song Mashup Maker",
-      "url": "https://song-mashup-maker.com/"
+    "@type": "Article",
+    "headline": "Contact Song Mashup Maker",
+    "author": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker"
     },
     "publisher": {
       "@type": "Organization",
-      "name": "Song Mashup Maker",
-      "url": "https://song-mashup-maker.com/"
+      "name": "Song Mashup Maker"
     }
   }
 }

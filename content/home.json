@@ -1,252 +1,123 @@
 {
-  "title": "Song Mashup Maker: mix two songs together right now",
-  "description": "Mix two songs together right now in your browser. Drop both files and the overlay starts at once. Tempo, pitch, and loudness stay beside the wells. No account.",
+  "title": "Song Mashup Maker – Mix Two Songs Right in Your Browser",
+  "description": "Song Mashup Maker overlays or sequences two audio files in your browser, free, with no sign-up. Set tempo, pitch and level until the two songs lock. Nothing is uploaded.",
   "h1": "Song Mashup Maker",
-  "heroText": "Drop two songs you have the rights to use and they mix together right now, so you hear both in one preview before you decide the pair works. Decoding stays in your browser, and nothing is uploaded. The free try needs no account. Paid plans are for saving and taking a WAV home, on the [pricing page](/pricing/).",
+  "heroText": "Upload two audio files you have the rights to use and Song Mashup Maker plays them together in your browser. Adjust tempo, pitch and level until they lock, and listen to the preview mix before you call it done. The free mix runs on your own device: your files are never uploaded.",
   "ctas": [
     {
-      "label": "Make a preview mix",
+      "label": "Pick your first song",
       "href": "/",
       "primary": true
     },
     {
-      "label": "See save and export plans",
-      "href": "/pricing/",
+      "label": "See the step-by-step guide",
+      "href": "/how-to-make-a-song-mashup/",
       "primary": false
     }
   ],
   "sections": [
     {
       "id": "tool",
-      "title": "Hear the overlay",
-      "body": "Two file wells. The second song starts the mix on its own. Mode and which song is louder stay under More options until you open them. Tempo, pitch and level stay open beside the wells. Start offsets appear beside the result once the pair is mixed."
+      "title": "Mix two songs now",
+      "body": "Both files are decoded and mixed right here on this page. Nothing leaves your device."
     },
     {
       "id": "what-it-does",
-      "title": "[Hear both songs before you commit](/what-is-a-song-mashup/#definition)",
-      "body": "A beginner with two files they may use can hear the stack on the first screen, without learning a mixing desk.",
+      "title": "How this mashup maker works",
+      "body": "A song mashup usually puts one song's vocal stem over another song's instrumental. This tool takes the simpler first step: it plays both songs in full at once, or one after the other, and gives you the controls to make the combination listenable.",
       "items": [
         {
-          "title": "Both songs stay whole",
-          "body": "Nothing is rewritten into a new track. Each file plays through, so a long verse is not cut to fit the other song."
+          "title": "Play both songs in full",
+          "body": "Neither song is cut short. Overlay them so both run at the same time, or sequence them back to back so the second starts when the first ends."
         },
         {
-          "title": "Loudness is yours to set",
-          "body": "If one file is a vocal stem you already have, raise that file over the other until the pair sits where you want it."
+          "title": "Decide which song is louder",
+          "body": "Set the balance so the vocal you want to hear sits on top. If song A should dominate, one setting gets it there."
         },
         {
-          "title": "You move the tempo",
-          "body": "A tempo match is the speed you settle on after hearing both files. The page does not score how close they already are."
+          "title": "Match the speed",
+          "body": "Songs recorded at different tempos drift apart within seconds. Slow one file down or speed it up until the beats land together."
         },
         {
-          "title": "Pitch is cents, not a key",
-          "body": "A pitch slider moves the voice by ear, in cents. It does not print a key name or claim the two files share a key."
+          "title": "Match the pitch",
+          "body": "Two songs in different keys clash. Nudge one file's pitch up or down until the combination stops souring."
+        },
+        {
+          "title": "Listen before you commit",
+          "body": "Play the preview mix as you adjust. If the pairing never locks, you hear it in ten seconds and can stop without wasting an afternoon."
         }
       ],
       "image": {
         "src": "/images/hands-faders.png",
-        "alt": "Hands adjusting faders on a mixer"
+        "alt": "Hands resting on a mixer's faders",
+        "credit": "João Godoy via Pexels",
+        "sourceUrl": "https://www.pexels.com/photo/dj-mixer-control-panel-18628886/"
       }
     },
     {
       "id": "limits",
-      "title": "[What the first screen will not do](/how-to-make-a-song-mashup/#align-them)",
-      "body": "The first listen is a preview of two files you already have. It is not a stem split, a catalog search, or a finished master.",
+      "title": "What the free mix does not do",
+      "body": "The free path is honest about its edges. Here is exactly where it stops.",
       "items": [
         {
-          "title": "Two files, not a search",
-          "body": "There is no YouTube or Spotify box. You bring two files you have the rights to use from your own computer; the wells name any file they cannot take."
+          "title": "Use only files you have the rights to",
+          "body": "This tool is for music you made, music licensed for remixing, or recordings you otherwise have permission to mash up. Commercial releases you do not control are not cleared for this."
         },
         {
-          "title": "No stem split",
-          "body": "The tool does not pull a vocal out of a full mix. If you want a vocal in front, that file has to be a vocal already."
+          "title": "No automatic vocal removal in the free mix",
+          "body": "The browser mix keeps both songs whole; it does not strip vocals or instruments apart for you. That separation is what a paid cloud mashup does: a [publicly documented separation model](https://github.com/facebookresearch/demucs) splits each song on the site's server, so one song's vocal can ride the other's instrumental."
         },
         {
-          "title": "No automatic line-up",
-          "body": "Tempo and pitch are hand controls. Playback speed changes pitch with it. The page never writes a BPM match or a key match on the result."
+          "title": "Manual means your ears",
+          "body": "Tempo and pitch are set by hand, not detected and auto-aligned. That makes a mashup you chose, and it means a mismatch is yours to hear and fix. The [step-by-step guide](/how-to-make-a-song-mashup/) walks through matching by ear."
         },
         {
-          "title": "A file that will not open stops",
-          "body": "An unsupported type, corrupt data, or a file over the cap is named, and the player does not pretend the pair played."
+          "title": "A desktop browser works best",
+          "body": "Decoding two full songs takes memory. A recent desktop browser handles it comfortably; a phone can struggle with long files."
         }
       ]
     },
     {
-      "id": "how-you-hear-it",
-      "title": "[From two files to one listen](/how-to-make-a-song-mashup/#align-them)",
-      "body": "The path is the same on a phone as on a desk: two wells, and the second song starts the mix.",
-      "steps": [
-        {
-          "title": "Add song 1 and song 2",
-          "body": "A file that fails to decode is named in that well."
-        },
-        {
-          "title": "Open More options if you need them",
-          "body": "Overlay plays both at once, with one louder. Sequential plays song 1, then song 2. Swap changes which of the two is the louder one. Both files still play in full."
-        },
-        {
-          "title": "Hear the preview mix",
-          "body": "The second file starts the mix on its own. Decoding both files, then overlaying or sequencing, shows as one progress line. No speed is promised. The page stays usable."
-        },
-        {
-          "title": "Nudge, then replay",
-          "body": "Tempo, Pitch, and Level sit open beside the file wells, and each start offset sits beside the player. Change one and hear the same pair again, without a new upload."
-        }
-      ],
-      "image": {
-        "src": "/images/headphones-listen.png",
-        "alt": "A person from behind wearing black over-ear headphones"
-      }
-    },
-    {
-      "id": "what-a-mashup-needs",
-      "title": "[What a mashup needs, in this version](/what-is-a-song-mashup/#what-it-is-made-of)",
-      "body": "A mashup here is two files you already have the rights to use, heard together. The page does not finish the musical work for you.",
-      "items": [
-        {
-          "title": "Rights stay with you",
-          "body": "Opening a file does not clear it. Song Mashup Maker does not check licenses and does not host a catalog."
-        },
-        {
-          "title": "A vocal in front needs a vocal file",
-          "body": "Lead and bed is a loudness choice, not an extraction. The louder file sits in front. The other sits under it."
-        },
-        {
-          "title": "A bad section can be nudged",
-          "body": "Start offset, tempo, pitch, and level stay editable after the first play. If the pair will not sit, stop. The page says why and does not mark the job complete."
-        }
-      ]
-    },
-    {
-      "id": "worked-pair",
-      "title": "A pair that can be heard",
-      "body": "The listen below is two CC BY files, credited with title, creator, source, and license. It is a real pair, not a tone. Pressing it fills the wells so you can hear the same controls a visitor uses.",
-      "items": [
-        {
-          "title": "Somewhere Sunny",
-          "body": "Kevin MacLeod (incompetech.com), CC BY 3.0, via Wikimedia Commons. An upbeat instrumental, used here as song 1."
-        },
-        {
-          "title": "Basic Implosion",
-          "body": "A second instrumental, used here as song 2. Same licence and source as song 1."
-        }
-      ],
-      "image": {
-        "src": "/images/bedroom-speakers.png",
-        "alt": "A wooden desk with a silver receiver and a bookshelf speaker",
-        "caption": "A home desk is enough to judge whether two files can share a listen."
-      }
-    },
-    {
-      "id": "after-the-listen",
-      "title": "[After the listen](/pricing/#plans)",
-      "body": "The result is one card: a player, the duration, replay, and Make another mix.",
-      "table": {
-        "caption": "After the listen, what each piece does",
-        "columns": ["On the result card", "What it does"],
-        "rows": [
-          { "cells": ["Copy credit", "Names Song Mashup Maker and the two file names. It does not open a public audio URL and does not burn a logo into the sound."] },
-          { "cells": ["WAV export", "The paid take-away. The preview plays before any payment; WAV export is checked after a plan is confirmed. Saving and WAV export open with Maker or Studio."] },
-          { "cells": ["A saved mashup", "Settings, not audio: the mode, levels, tempo, pitch, offsets, and the two file names. The original files stay on your computer."] }
-        ]
-      }
-    },
-    {
-      "id": "hand-back",
-      "title": "Ready to hear yours?",
-      "body": "Bring your two files, or load the example pair, and hear the overlay right on this page — [add both songs and make a preview mix](#mix-tool)."
-    },
-    {
-      "id": "learn-more",
-      "title": "Learn more about mashups",
-      "body": "New to the idea? [What is a song mashup](/what-is-a-song-mashup/) explains it in plain words and tells a mashup from a remix or a medley. The [step-by-step guide](/how-to-make-a-song-mashup/) walks through it, the [music mashup maker](/music-mashup-maker/) guide sets out the fit rules for a pair before you load it, and [Song Mashup Maker vs Lacuna](/song-mashup-maker-vs-lacuna/) compares this tool with another mashup maker, and the [free song mixer](/free-song-mixer/) opens the same overlay as its own mixer page. Plans are on the [pricing page](/pricing/). Ready to hear yours: add both songs above and press Hear the preview mix."
+      "id": "start-mixing",
+      "title": "Ready when your files are",
+      "body": "The tool is on this page, above these words. Pick two songs and start adjusting."
     }
   ],
   "faq": [
     {
-      "question": "Can I use any two songs?",
-      "answer": "Only files you have the rights to use. Opening a file here does not clear it. The page does not check licenses, and samples on the site, when shown, carry their own title, creator, source, and license."
+      "question": "Can I mix a whole song with a whole song, or do I need separate vocal and instrumental versions?",
+      "answer": "You need neither version. Song Mashup Maker plays both full files as they are and gives you tempo, pitch and level control. Many mashup makers want a pre-separated vocal stem; this tool starts from the raw songs, and the paid cloud mashup is the step that separates them for you."
     },
     {
-      "question": "Does the preview mix leave my computer?",
-      "answer": "No. Decoding, overlay, tempo, pitch, and level all run in your browser. Song Mashup Maker does not keep the original files or the preview mix. A saved mashup, when plans are on sale, stores the settings and the file names, not the audio."
+      "question": "Why do my two songs sound wrong together even after I line them up?",
+      "answer": "Almost always tempo or key. If the beats drift, adjust tempo until they hold. If the mix sounds sour when in sync, the songs are in clashing keys, so adjust pitch. [The guide](/how-to-make-a-song-mashup/) shows how to tell which one is off."
     },
     {
-      "question": "What if the two songs do not fit?",
-      "answer": "Change Tempo, Pitch, Level, which file is louder, or each start offset, and hear the same pair again. Or stop. The tool will not claim the stack is aligned. A file that will not open is named, and the other file is not played as if the pair had worked."
+      "question": "Are my files uploaded anywhere?",
+      "answer": "In the free browser mix, no. Decoding, overlaying and every adjustment happen on your own device, and the audio never leaves it. Only a paid cloud mashup sends your input to the site's server, and only when you buy one."
     },
     {
-      "question": "Do I need an account to hear a result?",
-      "answer": "No. The preview mix needs no sign-in and no card. Sign-in starts only when you save a mashup or export a WAV."
+      "question": "What does the paid cloud mashup add?",
+      "answer": "It runs the separation for you: each song is split into its parts on the server, so a vocal and an instrumental are matched automatically instead of by ear. Plans start at $9 a month for 30 cloud mashups; [pricing](/pricing/) lists every plan and pack."
+    },
+    {
+      "question": "How is this different from tools that generate a brand-new song?",
+      "answer": "They remix your prompt; this tool mixes your actual recordings, both songs playing in full. Nothing is rewritten, and the result is exactly the two files you chose. [What a mashup is](/what-is-a-song-mashup/) explains the difference in more detail."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebPage",
-        "name": "Song Mashup Maker",
-        "description": "Mix two songs together right now in the browser and set tempo, pitch, and loudness by hand.",
-        "url": "https://song-mashup-maker.com/",
-        "isPartOf": {
-          "@type": "WebSite",
-          "name": "Song Mashup Maker",
-          "url": "https://song-mashup-maker.com/"
-        }
-      },
-      {
-        "@type": "SoftwareApplication",
-        "name": "Song Mashup Maker",
-        "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Web browser",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        },
-        "description": "Overlays two rights-cleared audio files in the browser. The visitor sets tempo, pitch, and loudness. Files are not uploaded.",
-        "publisher": {
-          "@type": "Organization",
-          "name": "Song Mashup Maker"
-        }
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Can I use any two songs?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Only files you have the rights to use. Opening a file here does not clear it. The page does not check licenses, and samples on the site, when shown, carry their own title, creator, source, and license."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Does the preview mix leave my computer?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. Decoding, overlay, tempo, pitch, and level all run on your device. Song Mashup Maker does not keep the original files or the preview mix."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What if the two songs do not fit?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "You change tempo, pitch, and loudness until they do, or you stop. The tool will not claim the stack is aligned. A file that will not open is named, and the other file is not played as if the pair had worked."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Do I need an account to hear a result?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. The first-screen overlay needs no sign-in. An account exists only after you choose a paid plan."
-            }
-          }
-        ]
-      }
-    ]
+    "@type": "WebApplication",
+    "name": "Song Mashup Maker",
+    "url": "https://song-mashup-maker.com/",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript. A recent desktop browser is recommended.",
+    "description": "Mix two audio files in your browser: overlay or sequence them, set which is louder, and adjust tempo, pitch and level. The free mix runs on your own device.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker",
+      "url": "https://song-mashup-maker.com/"
+    }
   }
 }

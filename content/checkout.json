@@ -1,122 +1,31 @@
 {
-  "title": "Checkout — Song Mashup Maker",
-  "description": "Pay for Maker or Studio on Song Mashup Maker. The figure you confirm is the price for this period. Cancel later from your account.",
+  "title": "Checkout – Song Mashup Maker",
+  "description": "Checkout for Song Mashup Maker plans and credit packs: pick a plan on the pricing page, pay securely, and your cloud allowance is ready immediately.",
   "h1": "Checkout",
-  "heroText": "You chose a plan on the pricing page. This screen takes you to the payment provider's secure checkout, where you confirm the plan name and price before you pay. Maker monthly is $1 for its first month, then $9 a month. Card details go to the payment provider, never to a form on this site.",
+  "heroText": "This page completes the purchase of a Song Mashup Maker plan or credit pack. Choose what you want on the pricing page first, then checkout confirms the price and billing period before any charge is made.",
   "ctas": [
     {
-      "label": "Back to pricing",
+      "label": "Choose a plan",
       "href": "/pricing/",
-      "primary": false
+      "primary": true
     }
   ],
   "sections": [
     {
-      "id": "what-you-are-buying",
-      "title": "What you are buying",
-      "body": "On the provider’s screen, confirm the plan name beside the figure. A different plan is chosen on [pricing](/pricing/).",
-      "table": {
-        "caption": "Plans on sale",
-        "columns": [
-          "Plan",
-          "Status",
-          "Saved mashups",
-          "Wav exports / month",
-          "Batch files"
-        ],
-        "rows": [
-          {
-            "cells": [
-              "Maker, monthly",
-              "On sale",
-              "15",
-              "30",
-              "6"
-            ],
-            "status": "working",
-            "recordKey": "maker-monthly"
-          },
-          {
-            "cells": [
-              "Maker, yearly",
-              "On sale",
-              "15",
-              "30",
-              "6"
-            ],
-            "status": "working",
-            "recordKey": "maker-yearly"
-          },
-          {
-            "cells": [
-              "Studio, monthly",
-              "On sale",
-              "60",
-              "120",
-              "20"
-            ],
-            "status": "working",
-            "recordKey": "studio-monthly"
-          },
-          {
-            "cells": [
-              "Studio, yearly",
-              "On sale",
-              "60",
-              "120",
-              "20"
-            ],
-            "status": "working",
-            "recordKey": "studio-yearly"
-          }
-        ]
-      }
+      "id": "how-checkout-works",
+      "title": "How checkout works",
+      "body": "You arrive here with a plan selected. The page shows that plan's price, its billing period or one-time nature, and any first-month offer that applies, before you enter payment details. Payment is processed securely, and cancellation terms are on the refunds page."
     },
     {
-      "id": "before-you-pay",
-      "title": "Before you pay",
-      "body": "Cancel anytime from your account. That stops the next charge.",
-      "items": [
-        {
-          "title": "Cancel path",
-          "body": "A charge already made is not returned by cancel alone. The [refunds page](/refunds/) says how to ask."
-        },
-        {
-          "title": "Receipt",
-          "body": "The payment provider emails the receipt. Keep it if you later ask about that charge."
-        },
-        {
-          "title": "A mix problem is not a charge",
-          "body": "Paying does not repair a mix. Start again on the [home page](/)."
-        }
-      ]
-    }
-  ],
-  "faq": [
-    {
-      "question": "What if the charge fails?",
-      "answer": "The provider shows the failure on its own screen. Nothing is marked paid until that provider confirms the charge."
-    },
-    {
-      "question": "Is today's charge repeated today?",
-      "answer": "No. The next charge is at the renewal date the provider confirms. It is not a second charge today."
-    },
-    {
-      "question": "Where do I ask about a charge after I pay?",
-      "answer": "Use the [contact form](/contact/). Include the plan name, the date, and the account email. Do not send the card number."
+      "id": "after-purchase",
+      "title": "After your purchase",
+      "body": "Your cloud allowance is available as soon as the payment completes, and this account page shows the balance. Monthly plans renew until you cancel; one-time packs are charged once and their credits never expire."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Checkout — Song Mashup Maker",
-    "url": "https://song-mashup-maker.com/checkout/",
-    "description": "Song Mashup Maker checkout for the Maker and Studio plans, paid through the payment provider's secure checkout.",
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": "Song Mashup Maker",
-      "url": "https://song-mashup-maker.com/"
-    },
+    "name": "Checkout",
     "publisher": {
       "@type": "Organization",
       "name": "Song Mashup Maker",

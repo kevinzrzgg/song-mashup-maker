@@ -1,0 +1,35 @@
+{
+  "title": "Your Mashups – Song Mashup Maker",
+  "description": "Sign in to see your cloud mashup allowance and past cloud mixes. The free browser mixer needs no account at all.",
+  "h1": "Your Mashups",
+  "heroText": "Your account shows the cloud mashups you have made and how much of this month's cloud allowance is left. The free browser mixer never asks you to sign in, so an account is only here for the paid side.",
+  "ctas": [
+    {
+      "label": "See the plans",
+      "href": "/pricing/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-you-see-here",
+      "title": "What you see here",
+      "body": "After signing in, this page lists your cloud mashups and the remaining part of your monthly cloud allowance: 30 cloud mashups a month on Creator, 100 on Studio."
+    },
+    {
+      "id": "no-account-needed",
+      "title": "The free tool needs no account",
+      "body": "Free mixing runs on your device with no login at all. If you came here to mix two songs, you can go straight to the tool instead of creating anything."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Your Mashups",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker",
+      "url": "https://song-mashup-maker.com/"
+    }
+  }
+}

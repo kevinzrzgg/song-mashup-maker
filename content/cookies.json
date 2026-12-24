@@ -1,74 +1,25 @@
 {
-  "title": "Cookies — Song Mashup Maker",
-  "description": "Song Mashup Maker uses one essential session cookie for sign-in. No ad cookies, no tracking cookies. Audio is mixed in the browser and never uploaded.",
-  "h1": "Cookies",
-  "heroText": "One essential cookie keeps you signed in. Nothing on this site follows you around for ads or analytics.",
-  "ctas": [
-    {
-      "label": "Back to the maker",
-      "href": "/",
-      "primary": true
-    }
-  ],
+  "title": "Cookie Policy — Song Mashup Maker",
+  "description": "Cookie Policy for Song Mashup Maker: data practices, commitments, and how to reach the operator.",
+  "h1": "Cookie Policy",
+  "heroText": "This page states the cookie policy for Song Mashup Maker. Practices change only after this page is updated.",
+  "ctas": [],
   "sections": [
     {
-      "id": "cookies-used",
-      "title": "Cookies this site sets",
-      "body": "The site sets a single essential cookie so a signed-in account stays signed in between pages.",
-      "items": [
-        {
-          "title": "Sign-in session",
-          "body": "One essential cookie holds your signed-in state after you sign in with Google. Without it the account cannot stay open. It is not used for advertising."
-        },
-        {
-          "title": "No ad or tracking cookies",
-          "body": "No advertising networks, no analytics cookies and no cross-site trackers run on this site. Nothing follows you to other websites."
-        }
-      ]
+      "id": "cookies",
+      "title": "Cookies",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
     },
     {
-      "id": "third-parties",
-      "title": "Third parties that can set their own cookies",
-      "body": "These services set their own cookies on the pages they serve, under their own policies.",
-      "items": [
-        {
-          "title": "Google sign-in",
-          "body": "The sign-in step is served by Google, which sets its own cookies during that step."
-        },
-        {
-          "title": "Stripe checkout",
-          "body": "Paying for a plan happens on Stripe's checkout, which uses cookies to keep the payment session safe and detect fraud."
-        },
-        {
-          "title": "YouTube embeds",
-          "body": "Guide pages embed video through YouTube's privacy-enhanced mode (youtube-nocookie.com), which can still set cookies when a video plays."
-        }
-      ]
-    },
-    {
-      "id": "control",
-      "title": "Controlling cookies",
-      "body": "You control cookies in your browser, and the site works without them for the free mix.",
-      "items": [
-        {
-          "title": "Browser settings",
-          "body": "Every browser lets you block or delete cookies in its settings. Deleting the sign-in cookie signs you out; nothing else breaks."
-        },
-        {
-          "title": "Mixing without cookies",
-          "body": "Your two audio files are decoded and mixed in the browser. A free visitor who never signs in can make and hear a preview mix with no cookie at all."
-        }
-      ]
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
-  "faq": [
-    {
-      "question": "Do you sell cookie data or build ad profiles?",
-      "answer": "No. The site sets one essential sign-in cookie and nothing else. See [privacy](/privacy/) for what a paid plan stores."
-    },
-    {
-      "question": "What happens if I block cookies?",
-      "answer": "You can still use the maker and hear a preview mix. Sign-in and checkout need their cookies, so those steps will not hold state."
-    }
-  ]
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Cookie Policy",
+    "dateModified": "2026-12-24"
+  }
 }

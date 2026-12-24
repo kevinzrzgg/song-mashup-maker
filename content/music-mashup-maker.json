@@ -1,96 +1,103 @@
 {
-  "title": "Music Mashup Maker: Layer Two Songs in Your Browser",
-  "description": "How a music mashup maker layers two tracks, what makes a pair fit, and a browser tool you can try on the page — no sign-up, nothing uploaded.",
-  "h1": "Music Mashup Maker: Layer Two Songs in Your Browser",
-  "updatedAt": "2026-12-19",
-  "heroText": "A music mashup maker layers one track over another — one song's vocal riding on the other's instrumental — and the good ones make that a decision you can hear rather than a gamble. This page shows the two fit rules that decide whether a pair works, the three steps to layer them in your browser, and the overlay tool embedded below that you can try the moment you finish reading. Load your two files, nudge tempo, pitch and level until the tracks sit together, and hear the mix straight away.",
+  "title": "Online Music Mashup Maker – Free in Your Browser | Song Mashup Maker",
+  "description": "A free online music mashup maker that works in your browser. Match tempo and key, balance the two tracks and download the mix. No sign-up, files stay on your device.",
+  "h1": "Music Mashup Maker",
+  "heroText": "This online music mashup maker is free and runs in your browser: add two songs, match them, and download the mix without an account. It gives you the honest minimum a mashup needs, and it never uploads your files.",
   "ctas": [
     {
-      "label": "Try the overlay on this page",
-      "href": "/music-mashup-maker/#mix-tool",
+      "label": "Open the mashup maker",
+      "href": "/#tool",
       "primary": true
     },
     {
-      "label": "Read the full step-by-step guide",
-      "href": "/how-to-make-a-song-mashup/"
+      "label": "What is a mashup?",
+      "href": "/what-is-a-song-mashup/",
+      "primary": false
     }
   ],
   "sections": [
     {
-      "id": "what-makes-a-pair-fit",
-      "title": "What makes two tracks layerable",
-      "body": "Two songs can be layered when they agree on two things before you touch a single control: tempo and key. Tempo match means the beats move at a similar pace; key match means the notes sit in keys that are compatible. You will nudge both later in the tool, but the closer the pair already is, the fewer nudges it takes — and the more natural the result sounds.",
+      "id": "what-a-good-mashup-needs",
+      "title": "What a good mashup needs",
+      "body": "A mashup is two songs made to sound like one. Three things decide whether it works, in this order.",
       "items": [
         {
-          "title": "Hearing a tempo clash",
-          "body": "Play both tracks and listen to the beat, not the melody. If one song's beat keeps arriving slightly ahead of the other's, the mix pulls apart a little more every bar — that drift is the tempo clash. A matched pair locks: one count fits both songs."
+          "title": "Tempo match",
+          "body": "Both songs must move at the same speed or the blend falls apart within seconds."
         },
         {
-          "title": "Hearing a key clash",
-          "body": "A key clash is a sourness, not a rhythm problem. Even with the beats locked, chords and melodies fight — the mix sounds like two songs arguing instead of one song with two parts. If the pair sounds wrong at the right tempo, the keys are the likely cause."
+          "title": "Key match",
+          "body": "Two songs a step apart clash. Move one until the chords agree."
         },
         {
-          "title": "Beat alignment ties it together",
-          "body": "Tempo match and key match decide whether a pair can fit; beat alignment decides whether it does. Aligning the beats is what turns two fitting tracks into one steady mix — the downbeats land together, and the layer reads as a single piece of music rather than two songs happening at once."
+          "title": "Beat alignment",
+          "body": "With speed and key matched, line the beats up so the drums of one song carry the other."
         }
       ]
     },
     {
-      "id": "three-steps",
-      "title": "Three steps to layer two songs in the browser",
-      "body": "The overlay tool on this page does the job in three moves, in this order. Each one is an action the tool actually performs — nothing here asks you to imagine a feature.",
+      "id": "credits-and-rights",
+      "title": "Credit the songs you use",
+      "body": "A mashup borrows someone else's recording, so say so. Keep a simple sample credit with the original song titles and artists wherever you share the mix, and build from tracks you are allowed to use. Rights-cleared audio is the safest starting point; our page on what a mashup is covers the etiquette in more detail."
+    },
+    {
+      "id": "browser-or-cloud",
+      "title": "On your device, or in the cloud",
+      "body": "This site mixes in two places, and the difference is worth knowing before you choose.",
       "items": [
         {
-          "title": "Load your two rights-cleared files",
-          "body": "Drop your lead into the first well and your underlay into the second. Both files decode in your browser on the same screen, and the overlay is ready to work the moment they are in."
+          "title": "Browser separation",
+          "body": "The free tool decodes and mixes both files inside your browser. Nothing is uploaded, there is no sign-up and no limit on how often you use it."
         },
         {
-          "title": "Nudge tempo, pitch and level by hand",
-          "body": "Move one track's tempo toward the other until the beats stop drifting, set the pitch so the notes agree, then raise the lead and lower the underlay until the front track sits clearly on top. Small moves beat large ones: listen a few bars after each change, and stop nudging when the tracks sit together."
+          "title": "Cloud separation",
+          "body": "The paid plans add server-side processing: heavier work is done on our machines, and each cloud mashup is a paid use. There is no free cloud trial."
         },
         {
-          "title": "Preview the mix",
-          "body": "Press play and hear the two tracks layered as one. Every judgment — tighter, wider, louder, softer — is yours to make by ear, and each nudge takes you closer to the mix you intended rather than one an algorithm guessed at."
+          "title": "Which to pick",
+          "body": "Most mixes need nothing more than the free tool on this page. Compare the plans on the pricing page only when you want server-side work."
         }
       ]
-    },
-    {
-      "id": "try-it-now",
-      "title": "Try it now, on this page",
-      "body": "The overlay tool is embedded below, and it runs entirely in your browser: your files are processed locally on your device, nothing is uploaded, and no account is needed. Load your two files, make the nudges from the steps above, and you will hear a preview mix — or a clear reason the pair does not fit — not a broken song."
-    },
-    {
-      "id": "why-no-auto-alignment",
-      "title": "Why this maker does no automatic alignment",
-      "body": "When a pair does not fit, this tool stops with a stated mismatch reason before rendering, instead of handing you a mix that sounds wrong and leaving you to work out why. That honesty is deliberate: automatic alignment would paper over the problem by forcing two incompatible tracks into place, and the seams would show in the result anyway. Manual tempo, pitch and level keep you in control — the mix you get is the mix you tuned, and every placement in it is a call you made."
-    },
-    {
-      "id": "how-it-differs",
-      "title": "How that differs from automatic-alignment tools",
-      "body": "Stem-splitting, auto-aligning tools separate the vocal from the instrumental for you, which sounds convenient — but they hand over less control, and the separation can rewrite or mis-align the original performances before you ever hear them. Here, the original vocal and instrumental are preserved untouched: the tool plays your recordings whole, and the difference is verifiable on this page — what plays back is exactly what you loaded, layered and balanced. If you would rather hear your two tracks side by side than stacked, the same tool plays them [one after the other as a mix of two songs](/mix-two-songs-together/), and as a [free song mixer](/free-song-mixer/) it opens with the controls set up for mixing."
-    },
-    {
-      "id": "files-and-rights",
-      "title": "Files and rights",
-      "body": "Use audio you own or that is rights-cleared for adaptation. This maker does no catalog picking of YouTube or Spotify songs — you bring your own files, and the tool never pulls from a streaming service. US copyright applies to uploaded recordings, and no fixed note-count safe harbor exists: there is no number of changed notes that makes an adaptation automatically lawful, so judge your rights per track. Credit any CC-licensed samples you adapt, keeping the license's terms intact."
     }
   ],
   "faq": [
     {
-      "question": "Do both tracks have to match in tempo and key exactly?",
-      "answer": "Close matters more than exact. The tempo and pitch nudges exist to close small gaps between the tracks; a pair that starts far apart will sound stretched or sour long before any nudge saves it."
+      "question": "Is this music mashup maker really free?",
+      "answer": "Yes. The mixing tool runs in your browser with no account and no usage count. The only paid part is cloud processing, which is sold on the plans and never given away as a free trial."
     },
     {
-      "question": "What does a mismatch reason mean?",
-      "answer": "It is the tool's stated explanation for why your pair stopped before any render was made — read it as guidance to swap a file or adjust the pair, rather than a dead end."
+      "question": "Do my files get uploaded?",
+      "answer": "Not when you use the free tool. Both songs are decoded and mixed on your own device, so nothing leaves your computer until you choose a paid cloud mashup."
     },
     {
-      "question": "Can I replay the mix and redo it with new settings?",
-      "answer": "Yes. The preview is not final: change the tempo, pitch or level and hear the same pair again under the new settings."
+      "question": "What makes two songs work together?",
+      "answer": "A tempo match, a key match and steady beat alignment. Get those three right and even songs from different decades can sit together convincingly."
     },
     {
-      "question": "Why does the tool work without uploading files?",
-      "answer": "Decoding and mixing run in your browser, so the audio is handled on your own device and never travels to a server."
+      "question": "Should I credit the original songs?",
+      "answer": "Yes. Add a short sample credit naming the original titles and artists wherever you post the mix. It is fair to the people whose recordings you built on, and it protects you when someone asks what the source songs were."
+    },
+    {
+      "question": "Can I mash up songs from streaming services?",
+      "answer": "The tool works on audio files you add yourself, not on links to streaming platforms. Use files you have the right to remix, such as your own recordings or licensed, rights-cleared audio."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Song Mashup Maker",
+    "url": "https://song-mashup-maker.com/music-mashup-maker/",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Mashup Maker",
+      "url": "https://song-mashup-maker.com/"
+    }
+  }
 }
