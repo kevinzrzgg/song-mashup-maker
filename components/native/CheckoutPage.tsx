@@ -8,10 +8,12 @@ import { PageSections } from "./page-blocks";
 import { RichText } from "./rich-text";
 
 const PLANS: Record<string, { name: string; price: string; period: string; cta: string }> = {
-  maker: { name: "Maker", price: "$1", period: "first month, then $9/month", cta: "Get Maker — first month $1" },
-  "maker-annual": { name: "Maker", price: "$90", period: "a year", cta: "Get Maker — $90/year" },
-  studio: { name: "Studio", price: "$19", period: "a month", cta: "Get Studio — $19/month" },
-  "studio-annual": { name: "Studio", price: "$190", period: "a year", cta: "Get Studio — $190/year" },
+  maker: { name: "Creator", price: "$1.49", period: "first month, then $9/month", cta: "Get Creator — first month $1.49" },
+  "maker-annual": { name: "Creator", price: "$90", period: "a year, billed yearly", cta: "Get Creator — $90/year" },
+  studio: { name: "Studio", price: "$24", period: "a month", cta: "Get Studio — $24/month" },
+  "studio-annual": { name: "Studio", price: "$240", period: "a year, billed yearly", cta: "Get Studio — $240/year" },
+  pack10: { name: "10 Cloud Mashups", price: "$12", period: "once, never expire", cta: "Buy 10 Cloud Mashups — $12" },
+  pack40: { name: "40 Cloud Mashups", price: "$40", period: "once, never expire", cta: "Buy 40 Cloud Mashups — $40" },
 };
 
 export function CheckoutPage({ route, content, config }: NativeRouteProps) {

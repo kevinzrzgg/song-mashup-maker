@@ -21,19 +21,19 @@
           "body": "Mixing on your own device, with no sign-in and no count. If a plan runs out, the free tool on the [homepage](/) still works the same day."
         },
         {
-          "title": "Creator – $1.49 for your first month, then $9/mo",
-          "body": "30 cloud mashups a month. First month for new customers, then $9/mo, cancel anytime. The simplest way to make cloud mashups regularly without a studio budget."
+          "title": "Creator – $9/month, first month $1.49",
+          "body": "30 cloud mashups a month. First month $1.49 for new customers, then $9/month, cancel anytime. The simplest way to make cloud mashups regularly without a studio budget."
         },
         {
-          "title": "Creator yearly – $7.50/mo",
+          "title": "Creator yearly – $90/year",
           "body": "Same 30 cloud mashups a month, save 17%: billed $90 yearly instead of $108. For anyone staying past the first month."
         },
         {
-          "title": "Studio – $24/mo",
+          "title": "Studio – $24/month",
           "body": "100 cloud mashups a month for daily use: a new mix for every set, video or edit without watching a counter."
         },
         {
-          "title": "Studio yearly – $20/mo",
+          "title": "Studio yearly – $240/year",
           "body": "Same 100 cloud mashups a month, save 17%: billed $240 yearly instead of $288."
         },
         {
@@ -59,7 +59,7 @@
               "Creator",
               "30 a month",
               "Monthly",
-              "$1.49 first month, then $9/mo"
+              "$1.49 first month, then $9/month"
             ]
           },
           {
@@ -75,7 +75,7 @@
               "Studio",
               "100 a month",
               "Monthly",
-              "$24/mo"
+              "$24/month"
             ]
           },
           {
@@ -113,6 +113,7 @@
       "table": {
         "caption": "What separates the plans",
         "columns": [
+          "Difference",
           "Creator",
           "Studio",
           "Credit packs"
@@ -122,20 +123,23 @@
             "cells": [
               "Cloud mashups per month",
               "30",
-              "100"
+              "100",
+              "One-time: 10 or 40, never expire"
             ]
           },
           {
             "cells": [
               "Billing",
               "$9/mo or $90 a year",
-              "$24/mo or $240 a year"
+              "$24/mo or $240 a year",
+              "Pay once"
             ]
           },
           {
             "cells": [
               "First-month offer",
               "$1.49 for your first month",
+              "None",
               "None"
             ]
           },
@@ -143,14 +147,16 @@
             "cells": [
               "Expiry",
               "Unused mashups reset each month",
-              "Unused mashups reset each month"
+              "Unused mashups reset each month",
+              "Credits never expire"
             ]
           },
           {
             "cells": [
               "Suits",
               "A few mixes a month",
-              "Daily mixing"
+              "Daily mixing",
+              "One project or a top-up"
             ]
           }
         ],

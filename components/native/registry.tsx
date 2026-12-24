@@ -6,16 +6,19 @@ import type { PageContent } from "../../lib/content";
 
 import { HomePage } from "./HomePage";
 import { AboutPage } from "./AboutPage";
+import { AccountPage } from "./AccountPage";
 import { CheckoutPage } from "./CheckoutPage";
 import { ContactPage } from "./ContactPage";
-import { PricingPage } from "./PricingPage";
-import { PrivacyPage } from "./PrivacyPage";
-import { RefundsPage } from "./RefundsPage";
-import { TermsPage } from "./TermsPage";
+import { CookiesPage } from "./CookiesPage";
+import { FreeSongMixerPage } from "./FreeSongMixerPage";
 import { GuidePage } from "./GuidePage";
 import { MixTwoSongsPage } from "./MixTwoSongsPage";
 import { MusicMashupMakerPage } from "./MusicMashupMakerPage";
-import { FreeSongMixerPage } from "./FreeSongMixerPage";
+import { PricingPage } from "./PricingPage";
+import { PrivacyPage } from "./PrivacyPage";
+import { RefundPage } from "./RefundPage";
+import { RefundsPage } from "./RefundsPage";
+import { TermsPage } from "./TermsPage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
 // merged per route from each accepted patch; hand edits are overwritten.
@@ -30,18 +33,20 @@ export type NativeRouteProps = {
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
   "/about/": AboutPage,
+  "/account/": AccountPage,
   "/checkout/": CheckoutPage,
   "/contact/": ContactPage,
-  "/pricing/": PricingPage,
-  "/privacy/": PrivacyPage,
-  "/refunds/": RefundsPage,
-  "/cookies/": PrivacyPage,
-  "/terms/": TermsPage,
+  "/cookies/": CookiesPage,
+  "/free-song-mixer/": FreeSongMixerPage,
   "/how-to-make-a-song-mashup/": GuidePage,
-  "/what-is-a-song-mashup/": GuidePage,
-  "/song-mashup-maker-vs-lacuna/": GuidePage,
   "/mix-two-songs-together/": MixTwoSongsPage,
   "/music-mashup-maker/": MusicMashupMakerPage,
-  "/free-song-mixer/": FreeSongMixerPage,
+  "/pricing/": PricingPage,
+  "/privacy/": PrivacyPage,
+  "/refund/": RefundPage,
+  "/refunds/": RefundsPage,
+  "/song-mashup-maker-vs-lacuna/": GuidePage,
+  "/terms/": TermsPage,
+  "/what-is-a-song-mashup/": GuidePage,
 };
 

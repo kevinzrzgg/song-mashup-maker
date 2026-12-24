@@ -16,6 +16,8 @@ export type MixSettings = {
   lead: LeadId;
   /** 0-100. The lead sits at this share of the pair's level. */
   level: number;
+  /** 0-100. Overall output level applied on top of the balance. */
+  master: number;
   /** Playback rate. 1 is the file's own speed. Pitch moves with it. */
   speed: number;
   /** Extra detune in cents, independent of speed. Not a key match. */
@@ -149,6 +151,7 @@ export async function renderMix(
   const safeLength = Math.max(1, Math.min(length, rate * MAX_SECONDS * 2));
   const context = new OfflineAudioContext(2, safeLength, rate);
   const gains = gainsFor(settings.level, settings.lead);
+  const master = Math.min(100, Math.max(0, settings.master)) / 100;
 
   const place = (song: AudioBuffer, gainValue: number, when: number, offsetFrames: number) => {
     const source = context.createBufferSource();
@@ -164,11 +167,11 @@ export async function renderMix(
   };
 
   if (settings.mode === "sequence") {
-    place(a, 0.9, 0, off1);
-    place(b, 0.9, playA / rate, off2);
+    place(a, 0.9 * master, 0, off1);
+    place(b, 0.9 * master, playA / rate, off2);
   } else {
-    place(a, gains.f1, 0, off1);
-    place(b, gains.f2, 0, off2);
+    place(a, gains.f1 * master, 0, off1);
+    place(b, gains.f2 * master, 0, off2);
   }
 
   onProgress?.(0.15);
@@ -178,8 +181,8 @@ export async function renderMix(
     buffer: rendered,
     peaks: peaksOf(rendered, 48),
     duration: rendered.duration,
-    leadGain: settings.lead === "f1" ? gains.f1 : gains.f2,
-    bedGain: settings.lead === "f1" ? gains.f2 : gains.f1,
+    leadGain: (settings.lead === "f1" ? gains.f1 : gains.f2) * master,
+    bedGain: (settings.lead === "f1" ? gains.f2 : gains.f1) * master,
   };
 }
 

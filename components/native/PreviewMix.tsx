@@ -27,7 +27,7 @@ type SongSlot = {
   song: DecodedSong | null;
 };
 
-const DEFAULTS = { mode: "overlay" as MixMode, lead: "f1" as LeadId, level: 80, speed: 1, pitch: 0, offset1: 0, offset2: 0 };
+const DEFAULTS = { mode: "overlay" as MixMode, level: 80, speed: 1, pitch: 0, offset1: 0, offset2: 0 };
 const PITCH_MIN = -1200;
 const PITCH_MAX = 1200;
 import { track, trackPaidUse } from "@/lib/track";
@@ -104,12 +104,14 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     return () => window.removeEventListener("pagehide", leave);
   }, []);
   const modeRef = useRef<HTMLSelectElement>(null);
-  const fwdRef = useRef<HTMLSelectElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<MixMode>(DEFAULTS.mode);
-  const [lead, setLead] = useState<LeadId>(DEFAULTS.lead);
-  const [level, setLevel] = useState(DEFAULTS.level);
+  const [balance, setBalance] = useState(50);
+  const [master, setMaster] = useState(DEFAULTS.level);
   const [speed, setSpeed] = useState(DEFAULTS.speed);
+  // Which song is louder: 0 puts Song A forward, 100 Song B, 50 both level.
+  const lead: LeadId = balance <= 50 ? "f1" : "f2";
+  const level = balance <= 50 ? 100 - balance : balance;
   const [pitch, setPitch] = useState(DEFAULTS.pitch);
   const [offset1, setOffset1] = useState(0);
   const [offset2, setOffset2] = useState(0);
@@ -148,7 +150,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     const j = jobMeta.current;
     if (!j || j.reported) return;
     j.reported = true;
-    track("tool_job", { next, outcome: j.outcome, reason: j.reason, ms: j.ms, lane: "device", dur_s: j.dur, fmt: "mp3", kbps: 160, speed_pct: speed, pitch_cents: pitch, level_pct: level });
+    track("tool_job", { next, outcome: j.outcome, reason: j.reason, ms: j.ms, lane: "device", dur_s: j.dur, fmt: "mp3", kbps: 160, speed_pct: Math.round(speed * 100), pitch_cents: pitch, level_pct: master });
   };
   const seekRef = useRef<HTMLInputElement>(null);
 
@@ -160,6 +162,11 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   function context(): AudioContext {
     if (!ctxRef.current) ctxRef.current = new AudioContext();
     return ctxRef.current;
+  }
+
+  function wellMessage(err: unknown, problem: FileProblem): string {
+    const well = (err as { well?: string }).well;
+    return well ? `${well} ${t.decodeFail} ${problemText(problem)}` : problemText(problem);
   }
 
   function problemText(problem: FileProblem): string {
@@ -302,7 +309,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   }
 
   const ready = Boolean(slot1 && slot2);
-  const primaryLabel = phase === "working" ? t.workingLabel : ready ? t.hearMix : t.addBoth;
+  const primaryLabel = phase === "working" ? t.workingLabel : ready && result ? t.blendAgain : ready ? t.hearMix : t.addBoth;
 
   const [missing, setMissing] = useState<0 | 1 | 2 | 3>(0);
 
@@ -356,8 +363,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     jobRef.current = job;
     const started = Date.now();
     const modeNow = (modeRef.current?.value as MixMode) || mode;
-    const leadNow = (fwdRef.current?.value as LeadId) || lead;
+    const leadNow = lead;
     const levelNow = level;
+    const masterNow = master;
     const speedRaw = Number(speed);
     // The field stores a playback rate. A hand-typed percent over 3 is still a percent.
     const speedNow = speedRaw > 3 ? speedRaw / 100 : speedRaw > 0 ? speedRaw : 1;
@@ -365,8 +373,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     const offset1Now = offset1;
     const offset2Now = offset2;
     setMode(modeNow);
-    setLead(leadNow);
-    setLevel(levelNow);
     setSpeed(speedNow);
     setPitch(pitchNow);
     setOffset1(offset1Now);
@@ -386,8 +392,22 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       audioRef.current.removeAttribute("src");
     }
     try {
-      if (!songA) songA = await decodeSong(fileA, context());
-      if (!songB) songB = await decodeSong(fileB, context());
+      if (!songA) {
+        try {
+          songA = await decodeSong(fileA, context());
+        } catch (fail) {
+          (fail as { well?: string }).well = t.well1Title;
+          throw fail;
+        }
+      }
+      if (!songB) {
+        try {
+          songB = await decodeSong(fileB, context());
+        } catch (fail) {
+          (fail as { well?: string }).well = t.well2Title;
+          throw fail;
+        }
+      }
       setSlot1({ file: fileA, song: songA });
       setSlot2({ file: fileB, song: songB });
       setProgress(28);
@@ -404,7 +424,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setStopReason(caution);
       setStage(t.stageMix);
       const rendered = await renderMix(songA, songB, {
-        mode: modeNow, lead: leadNow, level: levelNow, speed: speedNow, pitch: pitchNow, offset1: offset1Now, offset2: offset2Now,
+        mode: modeNow, lead: leadNow, level: levelNow, master: masterNow, speed: speedNow, pitch: pitchNow, offset1: offset1Now, offset2: offset2Now,
       }, (ratio) => {
         if (jobRef.current === job) setProgress(Math.round(28 + ratio * 70));
       });
@@ -433,7 +453,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       track("task_error", { reason: "mix_failed" });
       const jq = jobMeta.current as { started: number; ms: number; outcome: string; reason: string } | null;
       if (jq) { jq.ms = Date.now() - jq.started; jq.outcome = "error"; jq.reason = "mix_failed"; }
-      setError(problem ? problemText(problem) : t.errGeneric);
+      setError(problem ? wellMessage(err, problem) : t.errGeneric);
       setResult(null);
     }
   }
@@ -598,8 +618,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     setPosition(0);
     setCredit("");
     setMode(DEFAULTS.mode);
-    setLead(DEFAULTS.lead);
-    setLevel(DEFAULTS.level);
+    setBalance(50);
+    setMaster(DEFAULTS.level);
     setSpeed(DEFAULTS.speed);
     setPitch(DEFAULTS.pitch);
     setOffset1(0);
@@ -640,9 +660,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     link.click();
   }
 
-  const leadName = lead === "f1" ? t.louderFirst : t.louderSecond;
-  const shownLevel = Math.round(level);
-  const tempoShown = `${speed.toFixed(2)}×`;
+  const leadName = balance < 50 ? t.louderFirst : balance > 50 ? t.louderSecond : t.balanceEqual;
+  const shownLevel = Math.round(master);
+  const tempoShown = `${Math.round(speed * 100)}%`;
   const tempoLine = `${t.tempo} ${tempoShown}. ${t.pitch} ${Math.round(pitch)} ${t.cents}.`;
   const duration = result?.duration ?? 0;
 
@@ -650,11 +670,12 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     <>
     <section
       className="mix-card"
-      aria-label={t.hearMix}
-      data-tool="preview-mix" onInputCapture={() => jobNext("adjust")} onChangeCapture={() => jobNext("adjust")}
-      data-capability="preview-mix"
-      data-operation="preview-mix"
-      data-state={phase === "ready" ? "ready" : phase === "error" ? "error" : phase === "working" ? "working" : phase === "stopped" ? "stopped" : "idle"}
+      aria-label={t.mixToolLabel}
+      data-tool="browser-mashup" onInputCapture={() => jobNext("adjust")} onChangeCapture={() => jobNext("adjust")}
+      data-capability="browser-mashup"
+      data-operation="tool-spec"
+      data-state={phase === "ready" ? "success" : phase === "error" ? "error" : phase === "working" ? "working" : phase === "stopped" ? "result" : "idle"}
+      data-task-reason={phase === "stopped" ? "stopped" : undefined}
     >
       <div className="wells">
         <Well
@@ -689,6 +710,14 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         />
       </div>
 
+      <div className="balance-row">
+        <Slider inputId="balance" label={t.louderSong} min={0} max={100} step={1} value={balance} display={`${balance}`} numeric={false} onChange={setBalance} invalid={badField?.id === "balance"} message={badField?.message} />
+        <div className="balance-marks" aria-hidden="true">
+          <span>{t.louderFirst}</span>
+          <span>{t.balanceEqual}</span>
+          <span>{t.louderSecond}</span>
+        </div>
+      </div>
       <div className="quiet-actions">
         <button type="button" className="more" data-more-toggle aria-expanded={more} onClick={() => setMore((open) => !open)}>
           {more ? t.hideOptions : t.moreOptions}
@@ -699,9 +728,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       </div>
       <div className={more ? "options open" : "options"} data-options>
         <div className="knobs" ref={knobRef} role="group" aria-label={t.knobsLabel} hidden={!more}>
-          <Slider inputId="speed" label={t.tempo} min={0.5} max={2} step={0.01} value={speed} display={`${tempoShown}`} onChange={onSpeed} invalid={badField?.id === "speed"} message={badField?.message} />
+          <Slider inputId="tempo" label={t.tempo} min={50} max={200} step={1} value={Math.round(speed * 100)} display={`${Math.round(speed * 100)}`} unit="%" onChange={(percent) => onSpeed(percent / 100)} invalid={badField?.id === "tempo"} message={badField?.message} />
           <Slider inputId="pitch" label={t.pitch} min={PITCH_MIN} max={PITCH_MAX} step={1} value={pitch} display={`${pitch}`} unit={t.cents} onChange={onPitch} invalid={badField?.id === "pitch"} message={badField?.message} />
-          <Slider inputId="level" label={t.level} min={0} max={100} value={shownLevel} display={`${shownLevel}`} onChange={setLevel} invalid={badField?.id === "level"} message={badField?.message} />
+          <Slider inputId="master" label={t.level} min={0} max={100} value={master} display={`${master}`} onChange={setMaster} invalid={badField?.id === "master"} message={badField?.message} />
         </div>
         <label className="field" htmlFor={`${reactId}-mode`} hidden={!more}>
           {t.howTheyPlay}
@@ -717,22 +746,6 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           </select>
         </label>
         <p className="hint" hidden={!more}>{t.tempoNote}</p>
-        <label className="field" htmlFor={`${reactId}-fwd`} hidden={!more}>
-          {t.louderSong}
-          <select
-            id={`${reactId}-fwd`}
-            ref={fwdRef}
-            value={lead}
-            data-tool-input="fwd"
-            onChange={(event) => setLead(event.target.value as LeadId)}
-          >
-            <option value="f1">{t.louderFirst}</option>
-            <option value="f2">{t.louderSecond}</option>
-          </select>
-        </label>
-        <button type="button" data-swap onClick={() => setLead((current) => (current === "f1" ? "f2" : "f1"))}>
-          {t.swap}
-        </button>
       </div>
 
       <div className="row capability-actions">
@@ -741,13 +754,14 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           className="btn btn-primary primary"
           id="go"
           data-tool-primary=""
-          aria-disabled={phase === "working" ? "true" : undefined}
+          aria-disabled={!ready || phase === "working" ? "true" : undefined}
           aria-busy={phase === "working" ? "true" : undefined}
           onClick={() => void mix()}
         >
           {primaryLabel}
         </button>
       </div>
+      <p className="tool-note">{t.freeTryNote}</p>
 
       {phase === "error" && error ? (
         <p className="err" role="alert" data-tool-output data-state="error">
@@ -757,7 +771,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       ) : null}
 
       {phase === "stopped" && stopReason ? (
-        <div className="result capability-output" data-tool-output data-state="stopped" role="alert">
+        <div className="result capability-output" data-tool-output data-state="result" data-task-reason="stopped" role="alert">
           <p className="err">
             <span className="err-mark" aria-hidden="true">!</span>
             <span>{stopReason}</span>
@@ -774,7 +788,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
 
       {phase === "ready" && result ? (
         <div className="result capability-output" data-tool-output data-state="ready" data-jtbd-output="">
-          <p>{t.resultLead} {leadName} {t.resultInFront} {t.levelWord} {shownLevel}. {tempoLine}</p>
+          <p>{t.resultLead} {mode === "overlay" ? t.modeOverlay : t.modeSequence}. {leadName} {t.levelWord} {shownLevel}. {tempoLine}</p>
           {stopReason ? <p className="err" role="status">{stopReason}</p> : null}
           <StackedWave peaks={result.peaks} label={t.resultLead} />
           <audio
@@ -993,7 +1007,7 @@ function Well({
         className="file-input"
         type="file"
         accept="audio/mpeg,audio/wav,audio/wave,.mp3,.wav"
-        data-tool-input={inputId.endsWith("-f1") ? "f1" : "f2"}
+        data-tool-input={inputId.endsWith("-f1") ? "track-a" : "track-b"}
         onChange={(event) => onPick(event.target.files?.[0])}
       />
       <button type="button" className="btn btn-secondary choose" aria-label={choose} onClick={(event) => { event.stopPropagation(); inputRef.current?.click(); }}>{choose}</button>
@@ -1002,7 +1016,7 @@ function Well({
 }
 
 const Slider = memo(function Slider({
-  inputId, label, min, max, step, value, display, unit, invalid, message, onChange,
+  inputId, label, min, max, step, value, display, unit, invalid, message, onChange, numeric,
 }: {
   inputId?: string;
   label: string;
@@ -1012,6 +1026,7 @@ const Slider = memo(function Slider({
   value: number;
   display: string;
   unit?: string;
+  numeric?: boolean;
   invalid?: boolean;
   message?: string;
   onChange: (value: number) => void;
@@ -1032,7 +1047,7 @@ const Slider = memo(function Slider({
         onChange={(event) => onChange(Number(event.target.value))}
       />
       <output>{display}{unit ? ` ${unit}` : ""}</output>
-      {inputId ? (
+      {inputId && numeric !== false ? (
         <RateBox
           min={min}
           max={max}

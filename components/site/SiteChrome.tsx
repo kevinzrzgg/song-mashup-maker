@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
 import { ContactEmail } from "./ContactEmail";
@@ -53,7 +53,7 @@ function IdentityChip({ me, menuOnly }: { me: Me; menuOnly?: boolean }) {
         <span className="who-name">{name}</span>
       </a>
       {paid ? null : (
-        <a className="who-upgrade" href="/pricing/">First month $1, then $9/mo</a>
+        <a className="who-upgrade" href="/pricing/">First month $1.49, then $9/mo</a>
       )}
     </span>
   );
@@ -113,22 +113,83 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   const t = uiStringsFor(config.language);
   const me = useMe();
   const [open, setOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement | null>(null);
   const path = usePathname() || currentPath || "/";
-  const links = config.nav ?? [];
+
+  // The header keeps the two paths a first-time visitor needs (the tool and the
+  // price) and folds the reading pages into one second-level menu; every inner
+  // page also sits in the footer. The account entry is the sign-in control /
+  // identity chip, not a third nav link.
+  const navItems = (value: { label: string; href: string }[] | undefined) =>
+    (value ?? []).filter((item) => item && typeof item.href === "string" && typeof item.label === "string");
+  const groupItems = (value: { label: string; items: { label: string; href: string }[] }[] | undefined) =>
+    (value ?? []).flatMap((group) => navItems(group.items));
+  const all: { label: string; href: string }[] = config.nav;
+  const top = all.filter((item) => item.href !== "/account/");
+  const more: { label: string; href: string }[] = [
+    ...groupItems(config.navGroups),
+    ...navItems(config.navMore),
+    { label: t.navAbout, href: "/about/" },
+    { label: t.navContact, href: "/contact/" },
+  ];
+  const menuLinks = [...top, ...more];
+
   useEffect(() => {
     trackPageView();
   }, [path]);
+  useEffect(() => {
+    if (!moreOpen) return;
+    const close = (event: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(event.target as Node)) setMoreOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMoreOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [moreOpen]);
+
   return (
     <>
     <header className="site-header">
       <div className="wrap bar-row">
         <Brand config={config} />
         <nav className="links" aria-label={config.brandName}>
-          {links.map((item) => (
+          {top.map((item) => (
             <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined}>
               {item.label}
             </a>
           ))}
+          <div className="nav-more" ref={moreRef}>
+            <button
+              type="button"
+              className="more-btn"
+              aria-haspopup="true"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen((value) => !value)}
+            >
+              {t.moreNav}
+            </button>
+            {moreOpen ? (
+              <div className="more-menu">
+                {more.map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    aria-current={item.href === path ? "page" : undefined}
+                    onClick={() => setMoreOpen(false)}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+            ) : null}
+          </div>
         </nav>
         <SignInControl me={me} />
         <button
@@ -142,12 +203,11 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
         </button>
       </div>
       <nav id="site-menu" aria-label={config.brandName} className={open ? "menu-panel is-open" : "menu-panel"} hidden={!open}>
-          {links.map((item) => (
+          {menuLinks.map((item) => (
             <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined} onClick={() => setOpen(false)}>
               {item.label}
             </a>
           ))}
-          <a href="/pricing/" onClick={() => setOpen(false)}>{t.saveExport}</a>
           <SignInControl menuOnly me={me} />
       </nav>
     </header>
@@ -155,6 +215,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
     </>
   );
 }
+
 /**
  * One recovery of a checkout the visitor opened and left. Consent is asked
  * once; accepting restores the plan they left, declining is recorded and
@@ -169,7 +230,7 @@ function CheckoutRecovery() {
         const res = await fetch("/api/pay/recovery");
         const data = res.ok ? await res.json() : {};
         if (alive && data && data.pending && data.href) {
-          setOffer({ plan: String(data.plan || "maker"), label: String(data.label || "Maker"), href: String(data.href) });
+          setOffer({ plan: String(data.plan || "maker"), label: String(data.label || "Pro"), href: String(data.href) });
         }
       } catch { /* a missing recovery is not an error the visitor needs */ }
     })();
@@ -188,7 +249,7 @@ function CheckoutRecovery() {
   return (
     <div className="recovery-banner" role="region" aria-label="Continue the plan you left">
       <p>
-        You left checkout for {offer.plan === "maker" ? "Maker" : offer.label}. {offer.plan === "maker" ? "First month $1, then $9/month. Cancel anytime." : "The price you left is still the one on the button."}
+        You left checkout for {offer.plan === "maker" ? "Pro" : offer.label}. {offer.plan === "maker" ? "First month $1.49, then $9/month. Cancel anytime." : "The price you left is still the one on the button."}
         Continue that plan?
       </p>
       <a

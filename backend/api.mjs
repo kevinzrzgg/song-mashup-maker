@@ -45,7 +45,7 @@ const PLANS = {
   },
   maker: {
     id: "maker",
-    name: "Maker",
+    name: "Pro",
     amount_usd: 9,
     interval: "month",
     yearly_amount_usd: 90,
@@ -56,7 +56,7 @@ const PLANS = {
   },
   "maker-annual": {
     id: "maker-annual",
-    name: "Maker",
+    name: "Pro",
     amount_usd: 90,
     interval: "year",
     saves_limit: 15,
@@ -67,23 +67,45 @@ const PLANS = {
   studio: {
     id: "studio",
     name: "Studio",
-    amount_usd: 19,
+    amount_usd: 24,
     interval: "month",
-    yearly_amount_usd: 190,
+    yearly_amount_usd: 240,
     saves_limit: 60,
-    exports_limit: 120,
+    exports_limit: 100,
     batch_files: 20,
-    features: ["60 saved mixes a month", "120 WAV exports a month", "20 files in a batch"],
+    features: ["60 saved mixes a month", "100 WAV exports a month", "20 files in a batch"],
   },
   "studio-annual": {
     id: "studio-annual",
     name: "Studio",
-    amount_usd: 190,
+    amount_usd: 240,
     interval: "year",
     saves_limit: 60,
-    exports_limit: 120,
+    exports_limit: 100,
     batch_files: 20,
-    features: ["60 saved mixes a month", "120 WAV exports a month", "20 files in a batch"],
+    features: ["60 saved mixes a month", "100 WAV exports a month", "20 files in a batch"],
+  },
+  pack10: {
+    id: "pack10",
+    name: "Credit Pack 10",
+    amount_usd: 12,
+    interval: null,
+    credits: 10,
+    saves_limit: 0,
+    exports_limit: 0,
+    batch_files: 2,
+    features: ["10 cloud mashups, never expire", "WAV download", "2 files in a batch"],
+  },
+  pack40: {
+    id: "pack40",
+    name: "Credit Pack 40",
+    amount_usd: 40,
+    interval: null,
+    credits: 40,
+    saves_limit: 0,
+    exports_limit: 0,
+    batch_files: 2,
+    features: ["40 cloud mashups, never expire", "WAV download", "2 files in a batch"],
   },
 };
 
@@ -213,10 +235,10 @@ async function insertSession(env, hash, sub, email, expires, profile) {
 }
 
 const RECOVERY_PLANS = {
-  maker: { label: "Get Maker — first month $1", href: "/api/pay/checkout?plan=maker" },
-  "maker-annual": { label: "Get Maker — $90/year", href: "/api/pay/checkout?plan=maker-annual" },
-  studio: { label: "Get Studio — $19/month", href: "/api/pay/checkout?plan=studio" },
-  "studio-annual": { label: "Get Studio — $190/year", href: "/api/pay/checkout?plan=studio-annual" },
+  maker: { label: "Get Pro — first month $2, then $9/month", href: "/api/pay/checkout?plan=maker&offer=maker-first-month" },
+  "maker-annual": { label: "Get Pro yearly — $90/year", href: "/api/pay/checkout?plan=maker-annual" },
+  studio: { label: "Get Studio — $24/month", href: "/api/pay/checkout?plan=studio" },
+  "studio-annual": { label: "Get Studio yearly — $240/year", href: "/api/pay/checkout?plan=studio-annual" },
 };
 
 async function ensureRecoveryTable(env) {
@@ -305,6 +327,40 @@ async function grantSubscription(env, userSub, tier, periodEnd, providerId, sess
   return true;
 }
 
+// Credit packs: a one-time purchase grants credits that never expire. The
+// unique source_id (provider:store:mode:orderId) makes the same order grant
+// exactly once, whether it arrives through the checkout return, the signed
+// webhook, or Waffo's duplicate copy of the same event.
+async function grantCredits(env, userSub, credits, sourceId = null) {
+  if (!userSub || !Number(credits)) return;
+  const now = Date.now();
+  if (sourceId) {
+    const first = await env.DB.prepare(
+      "INSERT OR IGNORE INTO shipsite_credit_grants (id, user_id, source_id, credits, created_at) VALUES (?, ?, ?, ?, ?)",
+    ).bind(`cr_${randomHex(8)}`, userSub, sourceId, Number(credits), now).run();
+    if (first.meta?.changes !== 1) return;
+  }
+  await env.DB.prepare(
+    "INSERT INTO shipsite_user_credits (user_id, credits, updated_at) VALUES (?, ?, ?) " +
+      "ON CONFLICT(user_id) DO UPDATE SET credits = credits + excluded.credits, updated_at = excluded.updated_at",
+  ).bind(userSub, Number(credits), now).run();
+}
+
+async function readCredits(env, userSub) {
+  const row = await env.DB.prepare("SELECT credits FROM shipsite_user_credits WHERE user_id = ?").bind(userSub).first();
+  return Number(row?.credits || 0);
+}
+
+// Spends one credit; returns the credits left, or null when none were held.
+async function spendCredit(env, userSub) {
+  const left = await readCredits(env, userSub);
+  if (left <= 0) return null;
+  await env.DB.prepare(
+    "UPDATE shipsite_user_credits SET credits = credits - 1, updated_at = ? WHERE user_id = ? AND credits > 0",
+  ).bind(Date.now(), userSub).run();
+  return left - 1;
+}
+
 // Resolves the account a paid Waffo order belongs to, the same chain the Stripe
 // return route uses: the user ref the checkout metadata carried, then the
 // visitor's site session, then the buyer email the order holds — signing that
@@ -343,6 +399,17 @@ async function applyWaffoEvent(env, event, wf, request) {
   const currency = order?.currency || data?.currency || "usd";
   const isOnetime = type.includes("onetime") || type.includes("credit") || type.includes("payment");
   if (isOnetime) {
+    const orderId = String(order?.id || order?.orderId || event?.id || "");
+    if (PLANS[tier]?.interval === null && orderId) {
+      // A credit pack: grant its credits plus a pack tier row (no billing
+      // period), the same grant the return route performs for its order.
+      const { userSub } = await resolveWaffoBuyer(env, request, meta, order?.buyerEmail || data?.buyerEmail || "");
+      if (userSub) {
+        await grantCredits(env, userSub, PLANS[tier].credits, waffoProviderId(wf.storeId, wf.mode, orderId));
+        await grantSubscription(env, userSub, tier, null, waffoProviderId(wf.storeId, wf.mode, orderId), String(order?.orderMerchantExternalId || orderId), null);
+        await clearRecovery(env, sid);
+      }
+    }
     await recordEvent(env, "checkout_completed", { plan: tier || "credits", amount_usd: amountUsd, currency, via: "webhook", ...testProps }, sid);
     return;
   }
@@ -528,10 +595,11 @@ function planPayload(tier, used, env) {
   const plan = PLANS[tier] || PLANS.free;
   const spent = used || { saves: 0, exports: 0 };
   const limits = limitsOf(plan);
-  const tierPrice = (item) => (item.id.endsWith("-annual") ? `${item.amount_usd} a year` : `${item.amount_usd} a month`);
+  const tierPrice = (item) =>
+    item.id.endsWith("-annual") ? `${item.amount_usd} a year` : item.interval === null ? `${item.amount_usd} once` : `${item.amount_usd} a month`;
   const intro = (item) =>
     item.id === "maker"
-      ? { first_period_amount_usd: 1, then_amount_usd: item.amount_usd, interval: "month", label: "$1 for the first month, then $9 a month" }
+      ? { first_period_amount_usd: 2, then_amount_usd: item.amount_usd, interval: "month", label: "$2 for the first month, then $9 a month" }
       : null;
   const plans = Object.values(PLANS).map((item) => ({
     id: item.id,
@@ -546,6 +614,7 @@ function planPayload(tier, used, env) {
     saves_limit: item.saves_limit,
     exports_limit: item.exports_limit,
     batch_files: item.batch_files,
+    credits: item.credits ?? null,
     features: item.features,
   }));
   return {
@@ -595,7 +664,7 @@ export async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
   const method = request.method;
-  if (!path.startsWith("/api/") && path !== "/account/" && path !== "/account") return null;
+  if (!path.startsWith("/api/")) return null;
   if (!env.DB && path !== "/api/pay/plan") return err(503, "store_unavailable", "The site store is not connected.");
 
   if (path === "/api/auth/config" && method === "GET") {
@@ -714,20 +783,6 @@ export async function handleApi(request, env) {
     return new Response(null, { status: 302, headers });
   }
 
-  if ((path === "/account/" || path === "/account") && method === "GET") {
-    const session = await sessionFrom(request, env);
-    if (!session) return new Response(null, { status: 302, headers: { location: "/", "cache-control": "no-store", "set-cookie": "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" } });
-    const ent = await entitlementFor(env, session);
-    const plan = { ...planPayload(ent.tier, ent.used), plan: ent.tier === "free" ? null : ent.tier };
-    const esc = (v) => String(v).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-    const name = plan.plan ? (PLANS[plan.plan] || {}).name || plan.plan : "Free";
-    const paid = plan.plan ? "<p>Renewals and cancellation run in the billing portal.</p>" : "<p>Free plan. <a href=\"/pricing/\">See the paid plans</a> to save mixes and export WAV.</p>";
-    const checkoutNote = new URL(request.url).searchParams.get("checkout") === "already"
-      ? "<p>This account already has an active paid plan, so a new checkout was not opened.</p>"
-      : "";
-    const body = `<main><h1>Your account</h1><p>Signed in as ${esc(session.email)}.</p>${checkoutNote}<p>Plan: <strong>${esc(name)}</strong>. Saved mixes used this month: ${plan.saves_used} of ${plan.saves_limit}. WAV exports used this month: ${plan.exports_used} of ${plan.exports_limit}.</p>${paid}<p><a href="/api/pay/portal">Manage billing</a> · <a href="/api/auth/logout">Sign out</a></p><p><a href="/">Back to the maker</a></p></main>`;
-    return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Your account — Song Mashup Maker</title><style>body{font-family:system-ui,sans-serif;margin:0;color:#1d1d1f;background:#fafaf8}main{max-width:560px;margin:10vh auto;padding:0 20px;line-height:1.5}a{color:#0b57d0}</style></head><body>${body}</body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
-  }
   if (path === "/api/auth/logout" && method === "GET" && isBrowserNavigation(request)) {
     const token = cookieValue(request, "shipsite_session");
     if (token && env.DB) await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(await sha256(token)).run();
@@ -877,7 +932,7 @@ export async function handleApi(request, env) {
   if (path === "/api/pay/plans" && method === "GET") {
     const intro = (item) =>
       item.id === "maker"
-        ? { first_period_amount_usd: 1, then_amount_usd: item.amount_usd, interval: "month", label: "$1 for the first month, then $9 a month" }
+        ? { first_period_amount_usd: 2, then_amount_usd: item.amount_usd, interval: "month", label: "$2 for the first month, then $9 a month" }
         : null;
     return json({
       plans: Object.values(PLANS).map((item) => ({
@@ -949,20 +1004,26 @@ export async function handleApi(request, env) {
     // the first-month promotion code again. The billing portal is the next step;
     // with no customer on file they land on their account instead.
     const activePaid = await env.DB.prepare(
-      "SELECT customer_id, tier FROM shipsite_subscriptions WHERE user_id = ? AND status = 'active' AND tier != 'free' ORDER BY updated_at DESC LIMIT 1",
+      "SELECT customer_id, tier, provider_id FROM shipsite_subscriptions WHERE user_id = ? AND status = 'active' AND tier != 'free' ORDER BY updated_at DESC LIMIT 1",
     ).bind(who.sub).first();
     if (activePaid) {
       // A Waffo plan is managed in Waffo's own portal, keyed to the buyer's
       // store identity; Stripe's billing portal only serves Stripe customers.
       if (wf) {
-        const waffoPortalUrl = await waffoPortal(env, who.email || "");
-        if (waffoPortalUrl) {
-          return new Response(null, { status: 303, headers: { location: waffoPortalUrl, "cache-control": "no-store" } });
+        // Only a Waffo-managed plan lives in the Waffo portal. A plan granted
+        // by the Stripe era has no Waffo subscription behind it, so that
+        // portal opens empty ("no subscriptions") — those buyers keep their
+        // plan and manage it from their account instead.
+        if (String(activePaid.provider_id || "").startsWith("waffo:")) {
+          const waffoPortalUrl = await waffoPortal(env, who.email || "");
+          if (waffoPortalUrl) {
+            return new Response(null, { status: 303, headers: { location: waffoPortalUrl, "cache-control": "no-store" } });
+          }
+          console.error("waffo_portal_failed");
         }
-        console.error("waffo_portal_failed");
         return htmlPage(
           "You already have a plan",
-          "This account already has an active paid plan. The billing portal did not open, so manage it from your account.",
+          "This account already has an active paid plan. Manage it from your account.",
           { href: "/account/?checkout=already", label: "Go to your account" },
         );
       }
@@ -1122,6 +1183,7 @@ export async function handleApi(request, env) {
       const periodEnd = order?.currentPeriodEnd || null;
       const { userSub, newSessionToken } = await resolveWaffoBuyer(env, request, meta, order?.buyerEmail || payment.buyerEmail || "");
       if (userSub && PLANS[tier] && tier !== "free") {
+        if (PLANS[tier].credits) await grantCredits(env, userSub, PLANS[tier].credits, waffoProviderId(wfReturn.storeId, wfReturn.mode, payment.orderId));
         await grantSubscription(env, userSub, tier, periodEnd, waffoProviderId(wfReturn.storeId, wfReturn.mode, payment.orderId), orderRef, null);
         await recordEvent(
           env,
@@ -1179,6 +1241,7 @@ export async function handleApi(request, env) {
       const periodEnd = out.subscription?.current_period_end || null;
       const amount = out.amount_total != null ? out.amount_total / 100 : null;
       if (userSub && PLANS[tier] && tier !== "free") {
+        if (PLANS[tier]?.credits) await grantCredits(env, userSub, PLANS[tier].credits, `stripe:${out.subscription?.id || out.id}`);
         await grantSubscription(env, userSub, tier, periodEnd, out.subscription?.id || out.id, out.id, out.customer || null);
         await recordEvent(env, "checkout_completed", { plan: tier, amount_usd: amount, currency: out.currency || "usd", via: "return", ...(!/^(sk|rk)_live_/.test(stripeKey(env)) ? { test: true } : {}) }, sidFromRequest(request) || out.metadata?.shipsite_sid || "");
         await clearRecovery(env, sidFromRequest(request) || out.metadata?.shipsite_sid || "");
@@ -1455,11 +1518,22 @@ export async function handleApi(request, env) {
     return { first: firstUse, plan: sub.tier };
   }
 
-  // A paid action is released only against an active paid plan with room left this month.
+  // A paid action is released only against an active paid plan with room left
+  // this month; credit packs top the month up, one credit per action, when the
+  // monthly allowance has run out (pack-only accounts run entirely on credits,
+  // and their credits never expire).
   async function paidGate(env, who, kind, known) {
-    const { tier, plan, used } = known || (await entitlementFor(env, who));
+    const ent = known || (await entitlementFor(env, who));
+    const { tier, plan, used } = ent;
     if (tier === "free") return err(403, "plan_required", "A paid plan is required to save or export.");
-    if (used[kind] >= plan[`${kind}_limit`]) return err(403, "plan_limit", `This plan's ${kind} for the month are used. The count restarts next month.`);
+    if (used[kind] >= plan[`${kind}_limit`]) {
+      const left = ent.credits ?? (await readCredits(env, who.sub));
+      if (left > 0) {
+        const spent = await spendCredit(env, who.sub);
+        if (spent) return null;
+      }
+      return err(403, "plan_limit", plan.interval ? `This plan's ${kind} for the month are used. The count restarts next month.` : `Your pack is used up. Another pack, or a monthly plan, keeps your mixes going.`);
+    }
     return null;
   }
 }
@@ -1479,6 +1553,7 @@ async function applyStripeEvent(env, event) {
       periodEnd = sub.current_period_end || null;
       if (typeof sub.customer === "string") customerId = sub.customer;
     }
+    if (PLANS[tier]?.credits) await grantCredits(env, userSub, PLANS[tier].credits, `stripe:${subscriptionId || object.id}`);
     await grantSubscription(env, userSub, tier, periodEnd ? String(periodEnd) : null, subscriptionId || object.id, object.id, customerId);
     const amount = object.amount_total != null ? object.amount_total / 100 : (PLANS[tier].amount_usd || 0);
     // A test-mode payment's events carry test: true.

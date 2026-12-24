@@ -2,6 +2,10 @@ import type { ReactNode } from "react";
 import type { PageContent, PageSection } from "../../lib/content";
 import { RichText } from "./rich-text";
 
+// Re-exported for pages that render content copy directly (AccountPage,
+// RefundPage) without pulling in ./rich-text themselves.
+export { RichText };
+
 export function PageSections({ sections }: { sections: PageSection[] }) {
   return (
     <>

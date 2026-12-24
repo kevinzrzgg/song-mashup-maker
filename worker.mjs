@@ -193,16 +193,7 @@ export default {
     const originUrl = productionOriginRedirectFor(request.url, env);
     if (originUrl) return new Response(null, { status: 301, headers: { Location: originUrl, "Cache-Control": "public, max-age=3600" } });
     const url = new URL(request.url);
-    // "/refund" is an orphan address old links and search results still hold.
-    // The refund policy lives at "/refunds/"; move the singular form there so
-    // the URL resolves instead of answering the assets layer's 404.
-    if (url.pathname === "/refund" || url.pathname === "/refund/") {
-      return new Response(null, {
-        status: 308,
-        headers: { Location: new URL("/refunds/", url).href, "Cache-Control": "public, max-age=3600" },
-      });
-    }
-    if (url.pathname === "/api" || url.pathname.startsWith("/api/") || url.pathname === "/account/" || url.pathname === "/account") {
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
       const apiResponse = await handleApi(request, env, url);
       if (apiResponse) return apiResponse;
     }

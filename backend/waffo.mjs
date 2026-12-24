@@ -20,6 +20,8 @@ export const WAFFO_PRODUCT_VAR_OF_TIER = {
   "maker-annual": "WAFFO_PRODUCT_MAKER_ANNUAL",
   studio: "WAFFO_PRODUCT_STUDIO",
   "studio-annual": "WAFFO_PRODUCT_STUDIO_ANNUAL",
+  pack10: "WAFFO_PRODUCT_PACK10",
+  pack40: "WAFFO_PRODUCT_PACK40",
   credits: "WAFFO_PRODUCT_CREDITS",
 };
 
@@ -49,22 +51,25 @@ export function waffoCheckoutParams(env, { tier, interval, buyerEmail, project, 
   if (!WAFFO_PRODUCT_VAR_OF_TIER[tier] || tier === "free") {
     return { error: { code: tier === "free" ? "not_for_sale" : "unknown_plan" } };
   }
-  if (interval !== "month" && interval !== "year") return { error: { code: "wrong_interval" } };
-  const annual = tier.endsWith("-annual");
-  if (annual !== (interval === "year")) return { error: { code: "wrong_interval" } };
+  const oneTime = tier.startsWith("pack");
+  if (!oneTime) {
+    if (interval !== "month" && interval !== "year") return { error: { code: "wrong_interval" } };
+    const annual = tier.endsWith("-annual");
+    if (annual !== (interval === "year")) return { error: { code: "wrong_interval" } };
+  }
   const varName = WAFFO_PRODUCT_VAR_OF_TIER[tier];
   const productId = String(env[varName] || "").trim();
   if (!productId) return { error: { code: "missing_price", detail: varName } };
   return {
     params: {
       productId,
-      productType: "subscription",
+      productType: oneTime ? "onetime" : "subscription",
       currency: "USD",
       buyerEmail,
       metadata: { ...metadata, shipsite_project_id: project, shipsite_tier_id: tier },
-      // Maker monthly's approved first-period term: the first month is $1 via
-      // Waffo's trial cycle; the annual plans and Studio have no trial.
-      ...(tier === "maker" ? { withTrial: true } : {}),
+      // Pro monthly's approved first-period term: the first month is $2 via
+      // Waffo's trial cycle; the annual plans, Studio and the packs have none.
+      ...(!oneTime && tier === "maker" ? { withTrial: true } : {}),
     },
   };
 }
