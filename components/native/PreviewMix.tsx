@@ -886,7 +886,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         <UpgradeCard
           title={t.resultOfferTitle}
           cta={t.resultOfferCta}
-          ctaHref="/api/pay/checkout?plan=maker"
+          ctaHref="/api/pay/checkout?plan=creator"
           ctaVariant="result-card"
           plansLabel={t.resultOfferPlans}
           points={[
@@ -897,13 +897,13 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         />
       ) : null}
       {/* The WAV press is the export moment for a free visitor: the monthly
-          WAV allowance (Maker 30) is what stops the download, so the prompt
+          WAV allowance (Creator 30) is what stops the download, so the prompt
           answers it here, at the control the visitor just used. */}
       {exportGate && !isPaid && phase === "ready" && result ? (
         <UpgradeCard
           title={t.exportGateTitle}
           cta={t.exportGateCta}
-          ctaHref="/api/pay/checkout?plan=maker"
+          ctaHref="/api/pay/checkout?plan=creator"
           ctaVariant="export-gate"
           plansLabel={t.resultOfferPlans}
           moment="export"

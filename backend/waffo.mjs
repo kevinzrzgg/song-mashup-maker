@@ -16,12 +16,12 @@ import { createHash, createSign, createVerify, createPrivateKey, createPublicKey
 const WAFFO_API = "https://api.waffo.ai";
 
 export const WAFFO_PRODUCT_VAR_OF_TIER = {
-  maker: "WAFFO_PRODUCT_MAKER",
-  "maker-annual": "WAFFO_PRODUCT_MAKER_ANNUAL",
+  creator: "WAFFO_PRODUCT_CREATOR",
+  "creator-annual": "WAFFO_PRODUCT_CREATOR_ANNUAL",
   studio: "WAFFO_PRODUCT_STUDIO",
   "studio-annual": "WAFFO_PRODUCT_STUDIO_ANNUAL",
-  pack10: "WAFFO_PRODUCT_PACK10",
-  pack40: "WAFFO_PRODUCT_PACK40",
+  "pack-10": "WAFFO_PRODUCT_PACK_10",
+  "pack-40": "WAFFO_PRODUCT_PACK_40",
   credits: "WAFFO_PRODUCT_CREDITS",
 };
 
@@ -67,9 +67,9 @@ export function waffoCheckoutParams(env, { tier, interval, buyerEmail, project, 
       currency: "USD",
       buyerEmail,
       metadata: { ...metadata, shipsite_project_id: project, shipsite_tier_id: tier },
-      // Pro monthly's approved first-period term: the first month is $2 via
-      // Waffo's trial cycle; the annual plans, Studio and the packs have none.
-      ...(!oneTime && tier === "maker" ? { withTrial: true } : {}),
+      // Creator monthly's approved first-period term: the first month is $1.49
+      // via Waffo's trial cycle; the annual plans, Studio and the packs have none.
+      ...(!oneTime && tier === "creator" ? { withTrial: true } : {}),
     },
   };
 }

@@ -45,7 +45,7 @@ export function UpgradeCard(p: UpgradeCardProps) {
             key={point.reason}
             data-shipsite-paywall
             data-shipsite-moment={point.moment}
-            data-shipsite-offer="maker"
+            data-shipsite-offer="creator"
             data-shipsite-variant={p.ctaVariant}
             data-shipsite-reason={point.reason}
             data-shipsite-where={point.where}
@@ -62,9 +62,9 @@ export function UpgradeCard(p: UpgradeCardProps) {
         data-shipsite-checkout
         data-shipsite-cta
         data-shipsite-moment={moment}
-        data-shipsite-offer="maker"
+        data-shipsite-offer="creator"
         data-shipsite-variant={p.ctaVariant}
-        data-product="maker"
+        data-product="creator"
         onClick={() => {
           // A free visitor pressing for the WAV at the export moment has tried to
           // export; record it so the export count includes gated attempts.

@@ -11,7 +11,7 @@ import { track } from "../../lib/track";
 type Me = { signedIn?: boolean; tier?: string };
 
 type PlanRow = {
-  tier: "maker" | "studio";
+  tier: "creator" | "studio";
   id: string;
   name: string;
   figure: string;
@@ -24,35 +24,35 @@ type PlanRow = {
 // price sits beside it in smaller type. Numbers mirror /api/pay/plans.
 const PLAN_ROWS: Record<"month" | "year", PlanRow[]> = {
   month: [
-    { tier: "maker", id: "maker", name: "Creator", figure: "$1.49", was: "$9", per: "first month", terms: "then $9/month · cancel anytime" },
-    { tier: "studio", id: "studio", name: "Studio", figure: "$24", per: "per month", terms: "cancel anytime" },
+    { tier: "creator", id: "creator", name: "Creator", figure: "$1.49", was: "$9", per: "first month", terms: "then $9/month · cancel anytime" },
+    { tier: "studio", id: "studio", name: "Studio", figure: "$19", per: "per month", terms: "cancel anytime" },
   ],
   year: [
-    { tier: "maker", id: "maker-annual", name: "Creator", figure: "$90", per: "per year", terms: "billed yearly · beside the $9/month plan" },
-    { tier: "studio", id: "studio-annual", name: "Studio", figure: "$240", per: "per year", terms: "billed yearly · beside the $24/month plan" },
+    { tier: "creator", id: "creator-annual", name: "Creator", figure: "$90", per: "per year", terms: "billed yearly · beside the $9/month plan" },
+    { tier: "studio", id: "studio-annual", name: "Studio", figure: "$190", per: "per year", terms: "billed yearly · beside the $19/month plan" },
   ],
 };
 
 const PLAN_BULLETS: Record<PlanRow["tier"], string[]> = {
-  maker: ["30 cloud mashups a month", "Tempo and key checked before each run", "No-fit pairs cost nothing", "Personal and commercial use license"],
+  creator: ["30 cloud mashups a month", "Tempo and key checked before each run", "No-fit pairs cost nothing", "Personal and commercial use license"],
   studio: ["100 cloud mashups a month", "Tempo and key checked before each run", "No-fit pairs cost nothing"],
 };
 
 const PLAN_LINKS = [
-  { id: "maker", label: "Get Creator — first month $1.49, then $9/month", offer: "maker-first-month" },
-  { id: "maker-annual", label: "Get Creator — $90/year", offer: null },
-  { id: "studio", label: "Get Studio — $24/month", offer: null },
-  { id: "studio-annual", label: "Get Studio yearly — $240/year", offer: null },
+  { id: "creator", label: "Get Creator — first month $1.49, then $9/month", offer: "creator-first-month" },
+  { id: "creator-annual", label: "Get Creator — $90/year", offer: null },
+  { id: "studio", label: "Get Studio — $19/month", offer: null },
+  { id: "studio-annual", label: "Get Studio yearly — $190/year", offer: null },
 ];
 
 const PACK_ROWS = [
-  { id: "pack10", figure: "$12", per: "10 cloud mashups", terms: "$1.20 per mashup · billed once · never expire" },
-  { id: "pack40", figure: "$40", per: "40 cloud mashups", terms: "$1.00 per mashup · billed once · never expire" },
+  { id: "pack-10", figure: "$12", per: "10 cloud mashups", terms: "$1.20 per mashup · billed once · never expire" },
+  { id: "pack-40", figure: "$40", per: "40 cloud mashups", terms: "$1.00 per mashup · billed once · never expire" },
 ];
 
 const PACK_LINKS = [
-  { id: "pack10", label: "Buy 10 cloud mashups — $12" },
-  { id: "pack40", label: "Buy 40 cloud mashups — $40" },
+  { id: "pack-10", label: "Buy 10 cloud mashups — $12" },
+  { id: "pack-40", label: "Buy 40 cloud mashups — $40" },
 ];
 
 const FREE_POINTS = ["Hear the full mix in your browser", "No account required", "Your files stay on your device"];
@@ -64,8 +64,8 @@ function checkoutHref(id: string, offer?: string | null): string {
 export default function PricingPage({ content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
   const [period, setPeriod] = useState<"month" | "year">("month");
-  const [tier, setTier] = useState<"maker" | "studio">("maker");
-  const [pack, setPack] = useState<"pack10" | "pack40">("pack10");
+  const [tier, setTier] = useState<"creator" | "studio">("creator");
+  const [pack, setPack] = useState<"pack-10" | "pack-40">("pack-10");
   const [me, setMe] = useState<Me | null>(null);
   const [signinNote, setSigninNote] = useState("");
   const rows = PLAN_ROWS[period];
@@ -187,8 +187,8 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
             ))}
             {me?.signedIn && me.tier ? (
               <p className="ladder-note">
-                {t.onPlanLine.replace("{plan}", me.tier === "maker" ? "Pro" : me.tier === "studio" ? "Studio" : me.tier)}{" "}
-                <a href="/api/pay/billing">{t.manageBilling}</a>
+                {t.onPlanLine.replace("{plan}", me.tier === "creator" ? "Creator" : me.tier === "studio" ? "Studio" : me.tier)}{" "}
+                <a href="/api/pay/portal" data-shipsite-billing-portal="">{t.manageBilling}</a>
               </p>
             ) : null}
           </section>
@@ -208,7 +208,7 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
                   name="pack-choice"
                   value={row.id}
                   checked={pack === row.id}
-                  onChange={() => setPack(row.id as "pack10" | "pack40")}
+                  onChange={() => setPack(row.id as "pack-10" | "pack-40")}
                   aria-label={row.per}
                 />
                 <span className="plan-option-body">

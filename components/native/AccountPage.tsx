@@ -216,12 +216,12 @@ export function AccountPage({ route, content, config }: NativeRouteProps) {
                     </ul>
                     <a
                       className="btn"
-                      href="/api/pay/checkout?plan=maker&offer=maker-first-month"
+                      href="/api/pay/checkout?plan=creator&offer=creator-first-month"
                       data-shipsite-checkout
-                      data-product="maker"
+                      data-product="creator"
                       data-shipsite-cta
                       data-shipsite-moment="page"
-                      data-shipsite-offer="maker-first-month"
+                      data-shipsite-offer="creator-first-month"
                     >Get Creator — first month $1.49</a>
                     <p className="account-small">Then $9 a month. Cancel anytime.</p>
                   </div>

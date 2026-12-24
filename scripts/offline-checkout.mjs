@@ -50,10 +50,12 @@ function mockEnv(overrides = {}) {
     WAFFO_STORE_ID: "STO_MOCK_FIXTURE",
     PAYMENT_TEST_MERCHANT_ID: "MCH_MOCK_FIXTURE",
     PAYMENT_TEST_PRIVATE_KEY: mockPemText,
-    WAFFO_PRODUCT_MAKER: "PROD_MAKER_MOCK",
-    WAFFO_PRODUCT_MAKER_ANNUAL: "PROD_MAKER_ANNUAL_MOCK",
+    WAFFO_PRODUCT_CREATOR: "PROD_CREATOR_MOCK",
+    WAFFO_PRODUCT_CREATOR_ANNUAL: "PROD_CREATOR_ANNUAL_MOCK",
     WAFFO_PRODUCT_STUDIO: "PROD_STUDIO_MOCK",
     WAFFO_PRODUCT_STUDIO_ANNUAL: "PROD_STUDIO_ANNUAL_MOCK",
+    WAFFO_PRODUCT_PACK_10: "PROD_PACK_10_MOCK",
+    WAFFO_PRODUCT_PACK_40: "PROD_PACK_40_MOCK",
     WAFFO_PRODUCT_CREDITS: "",
   };
   for (const [k, v] of Object.entries(overrides)) {
@@ -76,12 +78,12 @@ function installMockProvider() {
   };
 }
 
-// --- 1. Exact catalog mapping per approved tier (maker, maker-annual,
+// --- 1. Exact catalog mapping per approved tier (creator, creator-annual,
 // studio, studio-annual): the built checkout body must carry the tier's own
 // product id, the subscription type, USD and this site's project + tier tags.
 const TIERS = [
-  { tier: "maker", interval: "month", expectTrial: true },
-  { tier: "maker-annual", interval: "year", expectTrial: false },
+  { tier: "creator", interval: "month", expectTrial: true },
+  { tier: "creator-annual", interval: "year", expectTrial: false },
   { tier: "studio", interval: "month", expectTrial: false },
   { tier: "studio-annual", interval: "year", expectTrial: false },
 ];
@@ -95,7 +97,7 @@ for (const { tier, interval, expectTrial } of TIERS) {
     ok(`${tier}: productType subscription`, built.params.productType === "subscription");
     ok(`${tier}: currency USD`, built.params.currency === "USD");
     ok(`${tier}: metadata tags project + tier`, built.params.metadata.shipsite_project_id === env.SHIPSITE_PROJECT_ID && built.params.metadata.shipsite_tier_id === tier);
-    ok(`${tier}: trial ${expectTrial ? "on (maker first-month-$1)" : "off"}`, Boolean(built.params.withTrial) === expectTrial);
+    ok(`${tier}: trial ${expectTrial ? "on (creator first-month-$1.49)" : "off"}`, Boolean(built.params.withTrial) === expectTrial);
     // Through the mock provider: the request is signed and captured, not sent.
     installMockProvider();
     const ref = `wf_${tier.replace(/-/g, "_")}`;
@@ -116,9 +118,9 @@ if (contract.reject.includes("missing_price")) {
   ok("reject missing_price for credits (no onetime product registered)", rejects(() => waffoCheckoutParams(mockEnv(), { tier: "credits", interval: "month" }), "missing_price"));
 }
 if (contract.reject.includes("wrong_interval")) {
-  ok("reject wrong_interval (monthly tier asked yearly)", rejects(() => waffoCheckoutParams(mockEnv(), { tier: "maker", interval: "year" }), "wrong_interval"));
+  ok("reject wrong_interval (monthly tier asked yearly)", rejects(() => waffoCheckoutParams(mockEnv(), { tier: "creator", interval: "year" }), "wrong_interval"));
   ok("reject wrong_interval (annual tier asked monthly)", rejects(() => waffoCheckoutParams(mockEnv(), { tier: "studio-annual", interval: "month" }), "wrong_interval"));
-  ok("reject wrong_interval (no period at all)", rejects(() => waffoCheckoutParams(mockEnv(), { tier: "maker", interval: null }), "wrong_interval"));
+  ok("reject wrong_interval (no period at all)", rejects(() => waffoCheckoutParams(mockEnv(), { tier: "creator", interval: null }), "wrong_interval"));
 }
 ok("reject not_for_sale (free tier)", rejects(() => waffoCheckoutParams(mockEnv(), { tier: "free", interval: "month" }), "not_for_sale"));
 

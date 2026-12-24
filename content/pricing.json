@@ -29,12 +29,12 @@
           "body": "Same 30 cloud mashups a month, save 17%: billed $90 yearly instead of $108. For anyone staying past the first month."
         },
         {
-          "title": "Studio – $24/month",
+          "title": "Studio – $19/month",
           "body": "100 cloud mashups a month for daily use: a new mix for every set, video or edit without watching a counter."
         },
         {
-          "title": "Studio yearly – $240/year",
-          "body": "Same 100 cloud mashups a month, save 17%: billed $240 yearly instead of $288."
+          "title": "Studio yearly – $190/year",
+          "body": "Same 100 cloud mashups a month, billed $190 yearly — about $15.83 a month."
         },
         {
           "title": "10 Cloud Mashups – $12 once",
@@ -75,7 +75,7 @@
               "Studio",
               "100 a month",
               "Monthly",
-              "$24/month"
+              "$19/month"
             ]
           },
           {
@@ -83,7 +83,7 @@
               "Studio yearly",
               "100 a month",
               "Yearly",
-              "$240 a year ($20/mo)"
+              "$190 a year (about $15.83/mo)"
             ]
           },
           {
@@ -131,7 +131,7 @@
             "cells": [
               "Billing",
               "$9/mo or $90 a year",
-              "$24/mo or $240 a year",
+              "$19/mo or $190 a year",
               "Pay once"
             ]
           },

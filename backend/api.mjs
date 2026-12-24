@@ -43,9 +43,9 @@ const PLANS = {
     batch_files: 2,
     features: ["Hear the overlay in the browser", "No account required"],
   },
-  maker: {
-    id: "maker",
-    name: "Pro",
+  creator: {
+    id: "creator",
+    name: "Creator",
     amount_usd: 9,
     interval: "month",
     yearly_amount_usd: 90,
@@ -54,9 +54,9 @@ const PLANS = {
     batch_files: 6,
     features: ["15 saved mixes a month", "30 WAV exports a month", "6 files in a batch"],
   },
-  "maker-annual": {
-    id: "maker-annual",
-    name: "Pro",
+  "creator-annual": {
+    id: "creator-annual",
+    name: "Creator",
     amount_usd: 90,
     interval: "year",
     saves_limit: 15,
@@ -67,9 +67,9 @@ const PLANS = {
   studio: {
     id: "studio",
     name: "Studio",
-    amount_usd: 24,
+    amount_usd: 19,
     interval: "month",
-    yearly_amount_usd: 240,
+    yearly_amount_usd: 190,
     saves_limit: 60,
     exports_limit: 100,
     batch_files: 20,
@@ -78,15 +78,15 @@ const PLANS = {
   "studio-annual": {
     id: "studio-annual",
     name: "Studio",
-    amount_usd: 240,
+    amount_usd: 190,
     interval: "year",
     saves_limit: 60,
     exports_limit: 100,
     batch_files: 20,
     features: ["60 saved mixes a month", "100 WAV exports a month", "20 files in a batch"],
   },
-  pack10: {
-    id: "pack10",
+  "pack-10": {
+    id: "pack-10",
     name: "Credit Pack 10",
     amount_usd: 12,
     interval: null,
@@ -96,8 +96,8 @@ const PLANS = {
     batch_files: 2,
     features: ["10 cloud mashups, never expire", "WAV download", "2 files in a batch"],
   },
-  pack40: {
-    id: "pack40",
+  "pack-40": {
+    id: "pack-40",
     name: "Credit Pack 40",
     amount_usd: 40,
     interval: null,
@@ -111,8 +111,8 @@ const PLANS = {
 
 // The tier a yearly price renews (same allowances as its monthly tier).
 const TIER_OF_PRICE_VAR = {
-  STRIPE_PRICE_MAKER: "maker",
-  STRIPE_PRICE_MAKER_ANNUAL: "maker-annual",
+  STRIPE_PRICE_CREATOR: "creator",
+  STRIPE_PRICE_CREATOR_ANNUAL: "creator-annual",
   STRIPE_PRICE_STUDIO: "studio",
   STRIPE_PRICE_STUDIO_ANNUAL: "studio-annual",
 };
@@ -235,10 +235,10 @@ async function insertSession(env, hash, sub, email, expires, profile) {
 }
 
 const RECOVERY_PLANS = {
-  maker: { label: "Get Pro — first month $2, then $9/month", href: "/api/pay/checkout?plan=maker&offer=maker-first-month" },
-  "maker-annual": { label: "Get Pro yearly — $90/year", href: "/api/pay/checkout?plan=maker-annual" },
-  studio: { label: "Get Studio — $24/month", href: "/api/pay/checkout?plan=studio" },
-  "studio-annual": { label: "Get Studio yearly — $240/year", href: "/api/pay/checkout?plan=studio-annual" },
+  creator: { label: "Get Creator — first month $1.49, then $9/month", href: "/api/pay/checkout?plan=creator&offer=creator-first-month" },
+  "creator-annual": { label: "Get Creator — $90/year", href: "/api/pay/checkout?plan=creator-annual" },
+  studio: { label: "Get Studio — $19/month", href: "/api/pay/checkout?plan=studio" },
+  "studio-annual": { label: "Get Studio yearly — $190/year", href: "/api/pay/checkout?plan=studio-annual" },
 };
 
 async function ensureRecoveryTable(env) {
@@ -598,8 +598,8 @@ function planPayload(tier, used, env) {
   const tierPrice = (item) =>
     item.id.endsWith("-annual") ? `${item.amount_usd} a year` : item.interval === null ? `${item.amount_usd} once` : `${item.amount_usd} a month`;
   const intro = (item) =>
-    item.id === "maker"
-      ? { first_period_amount_usd: 2, then_amount_usd: item.amount_usd, interval: "month", label: "$2 for the first month, then $9 a month" }
+    item.id === "creator"
+      ? { first_period_amount_usd: 1.49, then_amount_usd: item.amount_usd, interval: "month", label: "$1.49 for the first month, then $9 a month" }
       : null;
   const plans = Object.values(PLANS).map((item) => ({
     id: item.id,
@@ -931,8 +931,8 @@ export async function handleApi(request, env) {
 
   if (path === "/api/pay/plans" && method === "GET") {
     const intro = (item) =>
-      item.id === "maker"
-        ? { first_period_amount_usd: 2, then_amount_usd: item.amount_usd, interval: "month", label: "$2 for the first month, then $9 a month" }
+      item.id === "creator"
+        ? { first_period_amount_usd: 1.49, then_amount_usd: item.amount_usd, interval: "month", label: "$1.49 for the first month, then $9 a month" }
         : null;
     return json({
       plans: Object.values(PLANS).map((item) => ({
@@ -1096,11 +1096,11 @@ export async function handleApi(request, env) {
     // Stripe takes metadata as key-value fields, not one JSON string (the 502 on preview).
     const metaFields = (prefix) => Object.fromEntries(Object.entries(meta).map(([k, v]) => [`${prefix}${k}`, v]));
     const customer = await env.DB.prepare("SELECT customer_id FROM shipsite_subscriptions WHERE user_id = ? AND customer_id IS NOT NULL ORDER BY updated_at DESC LIMIT 1").bind(who.sub).first();
-    const promo = plan === "maker" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
+    const promo = plan === "creator" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
       ? { "discounts[0][promotion_code]": env.STRIPE_PROMO_MAKER_FIRST_MONTH }
       : {};
-    // The owner's intro price on the Maker monthly plan: the first period is $1,
-    // then $9 a month. The coupon sits behind a first-time-customer promotion code
+    // The owner's intro price on the Creator monthly plan: the first period is
+    // $1.49, then $9 a month. The coupon sits behind a first-time-customer promotion code
     // (STRIPE_PROMO_MAKER_FIRST_MONTH, bound in both environments), so a returning
     // buyer pays full price. The visitor never types a code.
     const sessionFields = {
