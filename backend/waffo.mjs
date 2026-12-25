@@ -67,7 +67,7 @@ export function waffoCheckoutParams(env, { tier, interval, buyerEmail, project, 
       currency: "USD",
       buyerEmail,
       metadata: { ...metadata, shipsite_project_id: project, shipsite_tier_id: tier },
-      // Maker monthly's approved first-period term: the first month is $1 via
+      // Maker monthly's approved first-period term: the first month is $2 via
       // Waffo's trial cycle; the annual plans and Studio have no trial.
       ...(tier === "maker" ? { withTrial: true } : {}),
     },
@@ -136,7 +136,7 @@ async function waffo(env, path, body) {
 // contract: productId, productType ("subscription"|"onetime"), currency,
 // buyerEmail, orderMerchantExternalId (this site's own order id, echoed on the
 // webhook and queryable server-side), metadata, successUrl (used as-is, so the
-// site's own order id rides in it), withTrial (maker's first-month-$1 trial).
+// site's own order id rides in it), withTrial (maker's first-month-$2 trial).
 export function waffoCheckout(env, params) {
   return waffo(env, "/v1/actions/checkout/create-session", params);
 }

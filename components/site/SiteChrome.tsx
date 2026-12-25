@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
 import { ContactEmail } from "./ContactEmail";
@@ -115,6 +115,25 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   const [open, setOpen] = useState(false);
   const path = usePathname() || currentPath || "/";
   const links = config.nav ?? [];
+  const moreLinks = config.navMore ?? [];
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!moreOpen) return;
+    const close = (event: MouseEvent | KeyboardEvent) => {
+      if (event.type === "keydown") {
+        if ((event as KeyboardEvent).key === "Escape") setMoreOpen(false);
+        return;
+      }
+      if (moreRef.current && !moreRef.current.contains(event.target as Node)) setMoreOpen(false);
+    };
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("click", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [moreOpen]);
   useEffect(() => {
     trackPageView();
   }, [path]);
@@ -129,6 +148,28 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
               {item.label}
             </a>
           ))}
+          {moreLinks.length > 0 && (
+            <div className="nav-more" ref={moreRef}>
+              <button
+                type="button"
+                className="nav-more-btn"
+                aria-haspopup="true"
+                aria-expanded={moreOpen}
+                onClick={() => setMoreOpen((value) => !value)}
+              >
+                More
+              </button>
+              {moreOpen && (
+                <div className="nav-more-panel">
+                  {moreLinks.map((item) => (
+                    <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined} onClick={() => setMoreOpen(false)}>
+                      {item.label}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </nav>
         <SignInControl me={me} />
         <button
@@ -143,6 +184,11 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
       </div>
       <nav id="site-menu" aria-label={config.brandName} className={open ? "menu-panel is-open" : "menu-panel"} hidden={!open}>
           {links.map((item) => (
+            <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined} onClick={() => setOpen(false)}>
+              {item.label}
+            </a>
+          ))}
+          {moreLinks.map((item) => (
             <a key={item.href} href={item.href} aria-current={item.href === path ? "page" : undefined} onClick={() => setOpen(false)}>
               {item.label}
             </a>
@@ -169,7 +215,7 @@ function CheckoutRecovery() {
         const res = await fetch("/api/pay/recovery");
         const data = res.ok ? await res.json() : {};
         if (alive && data && data.pending && data.href) {
-          setOffer({ plan: String(data.plan || "maker"), label: String(data.label || "Maker"), href: String(data.href) });
+          setOffer({ plan: String(data.plan || "maker"), label: String(data.label || "Pro"), href: String(data.href) });
         }
       } catch { /* a missing recovery is not an error the visitor needs */ }
     })();

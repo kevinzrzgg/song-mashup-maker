@@ -355,7 +355,10 @@
     {
       "label": "Pricing",
       "href": "/pricing/"
-    },
+    }
+  ],
+  "navGroups": [],
+  "navMore": [
     {
       "label": "How to make a mashup",
       "href": "/how-to-make-a-song-mashup/"
@@ -373,8 +376,6 @@
       "href": "/mix-two-songs-together/"
     }
   ],
-  "navGroups": [],
-  "navMore": [],
   "design": {
     "background": "#102033",
     "surface": "#1a3148",
@@ -1091,6 +1092,10 @@
         {
           "label": "Song mixer",
           "href": "/free-song-mixer/"
+        },
+        {
+          "label": "Mix two songs",
+          "href": "/mix-two-songs-together/"
         }
       ]
     },

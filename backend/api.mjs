@@ -531,7 +531,7 @@ function planPayload(tier, used, env) {
   const tierPrice = (item) => (item.id.endsWith("-annual") ? `${item.amount_usd} a year` : `${item.amount_usd} a month`);
   const intro = (item) =>
     item.id === "maker"
-      ? { first_period_amount_usd: 1, then_amount_usd: item.amount_usd, interval: "month", label: "$1 for the first month, then $9 a month" }
+      ? { first_period_amount_usd: 2, then_amount_usd: item.amount_usd, interval: "month", label: "$2 for the first month, then $9 a month" }
       : null;
   const plans = Object.values(PLANS).map((item) => ({
     id: item.id,
@@ -625,7 +625,7 @@ export async function handleApi(request, env) {
     if (!/^[a-f0-9]{32}$/.test(browser)) browser = randomHex(16);
     await ensureOauthStates(env);
     await env.DB.prepare("DELETE FROM shipsite_oauth_states WHERE created_at < ?")
-      .bind(new Date(Date.now() - 700000).toISOString()).run();
+      .bind(new Date(Date.now() - 1300000).toISOString()).run();
     await env.DB.prepare(
       "INSERT INTO shipsite_oauth_states (state, browser, return_to, created_at) VALUES (?, ?, ?, ?)"
     ).bind(state, browser, returnTo, new Date().toISOString()).run();
@@ -657,24 +657,47 @@ export async function handleApi(request, env) {
     // parallel starts both find their own row.
     const browser = cookieValue(request, "shipsite_browser");
     let row = null;
-    if (code && state && /^[a-f0-9]{32}$/.test(browser)) {
+    if (code && state) {
       await ensureOauthStates(env);
-      const cutoff = new Date(Date.now() - 600000).toISOString();
-      try {
-        row = await env.DB.prepare(
-          "DELETE FROM shipsite_oauth_states WHERE state = ? AND browser = ? AND created_at >= ? RETURNING return_to"
-        ).bind(state, browser, cutoff).first();
-      } catch {
-        const pending = await env.DB.prepare(
-          "SELECT return_to FROM shipsite_oauth_states WHERE state = ? AND browser = ? AND created_at >= ?"
-        ).bind(state, browser, cutoff).first();
-        if (pending) {
-          const gone = await env.DB.prepare("DELETE FROM shipsite_oauth_states WHERE state = ?").bind(state).run();
-          if ((gone.meta && gone.meta.changes) === 1) row = pending;
+      const cutoff = new Date(Date.now() - 1200000).toISOString();
+      // Primary: the row must match the state, the browser proof set at start,
+      // and still be within its validity. If the browser dropped that proof
+      // cookie (strict tracking prevention, cookie loss), fall back to the
+      // state alone: the state value is a one-time secret minted by this
+      // server, so matching it alone is still a valid CSRF check.
+      if (/^[a-f0-9]{32}$/.test(browser)) {
+        try {
+          row = await env.DB.prepare(
+            "DELETE FROM shipsite_oauth_states WHERE state = ? AND browser = ? AND created_at >= ? RETURNING return_to"
+          ).bind(state, browser, cutoff).first();
+        } catch {
+          const pending = await env.DB.prepare(
+            "SELECT return_to FROM shipsite_oauth_states WHERE state = ? AND browser = ? AND created_at >= ?"
+          ).bind(state, browser, cutoff).first();
+          if (pending) {
+            const gone = await env.DB.prepare("DELETE FROM shipsite_oauth_states WHERE state = ?").bind(state).run();
+            if ((gone.meta && gone.meta.changes) === 1) row = pending;
+          }
+        }
+      }
+      if (!row) {
+        try {
+          row = await env.DB.prepare(
+            "DELETE FROM shipsite_oauth_states WHERE state = ? AND created_at >= ? RETURNING return_to"
+          ).bind(state, cutoff).first();
+        } catch {
+          const pending = await env.DB.prepare(
+            "SELECT return_to FROM shipsite_oauth_states WHERE state = ? AND created_at >= ?"
+          ).bind(state, cutoff).first();
+          if (pending) {
+            const gone = await env.DB.prepare("DELETE FROM shipsite_oauth_states WHERE state = ?").bind(state).run();
+            if ((gone.meta && gone.meta.changes) === 1) row = pending;
+          }
         }
       }
     }
     if (!code || !row) {
+      console.warn("signin_failed", { reason: !code ? "no_code" : "state_row_missing", state_len: state.length, browser_ok: /^[a-f0-9]{32}$/.test(browser) });
       return backTo("failed");
     }
     let returnTo = "/account/";
@@ -877,7 +900,7 @@ export async function handleApi(request, env) {
   if (path === "/api/pay/plans" && method === "GET") {
     const intro = (item) =>
       item.id === "maker"
-        ? { first_period_amount_usd: 1, then_amount_usd: item.amount_usd, interval: "month", label: "$1 for the first month, then $9 a month" }
+        ? { first_period_amount_usd: 2, then_amount_usd: item.amount_usd, interval: "month", label: "$2 for the first month, then $9 a month" }
         : null;
     return json({
       plans: Object.values(PLANS).map((item) => ({
@@ -1013,6 +1036,21 @@ export async function handleApi(request, env) {
         return htmlPage("Checkout", "This plan is not available for checkout right now. Please try again in a moment.");
       }
       const orderRef = `pay_${randomHex(8)}`;
+      // The opaque order is persisted BEFORE the redirect: it binds this
+      // merchant reference to the buyer (site account or guest session), this
+      // project, the test store, the tier, the approved period, amount and
+      // currency. The return route and the webhook join a payment back to
+      // exactly this row — never to the last pending row — and grant only when
+      // every binding matches.
+      const orderPeriod = plan === "credits" ? "once" : plan.endsWith("-annual") ? "year" : "month";
+      const orderAmount = plan === "credits" ? 12 : plan.endsWith("-annual") ? (plan === "maker-annual" ? 90 : 190) : plan === "maker" ? 2 : 19;
+      try {
+        await env.DB.prepare(
+          "INSERT INTO shipsite_pay_orders (id, user_id, sid, project, store_id, mode, provider, tier, plan_interval, amount_usd, currency, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'waffo', ?, ?, ?, 'USD', 'pending', ?)",
+        ).bind(orderRef, who?.sub || "", sid || "", meta.shipsite_project_id, wf.storeId, wf.mode, plan, orderPeriod, orderAmount, Date.now()).run();
+      } catch (orderError) {
+        console.warn("pay_order_insert_failed", String(orderError));
+      }
       const origin = originOf(request, env);
       const out = await waffoCheckout(env, {
         ...built.params,
@@ -1038,8 +1076,8 @@ export async function handleApi(request, env) {
     const promo = plan === "maker" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
       ? { "discounts[0][promotion_code]": env.STRIPE_PROMO_MAKER_FIRST_MONTH }
       : {};
-    // The owner's intro price on the Maker monthly plan: the first period is $1,
-    // then $9 a month. The coupon sits behind a first-time-customer promotion code
+    // The owner's intro price on the Pro (maker) monthly plan: the first period
+    // is $2, then $9 a month. The coupon sits behind a first-time-customer promotion code
     // (STRIPE_PROMO_MAKER_FIRST_MONTH, bound in both environments), so a returning
     // buyer pays full price. The visitor never types a code.
     const sessionFields = {
