@@ -1,8 +1,8 @@
 {
-  "title": "Music Mashup Maker: Layer Two Songs in Your Browser",
-  "description": "How a music mashup maker layers two tracks, what makes a pair fit, and a browser tool you can try on the page — no sign-up, nothing uploaded.",
+  "title": "Free Music Mashup Maker: Make Music Mashups Online in Your Browser",
+  "description": "A free online music mashup creator: layer two songs in your browser, nudge tempo, pitch and level by ear, and make music mashups online free — no sign-up, nothing uploaded.",
   "h1": "Music Mashup Maker: Layer Two Songs in Your Browser",
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-25",
   "heroText": "A music mashup maker layers one track over another — one song's vocal riding on the other's instrumental — and the good ones make that a decision you can hear rather than a gamble. This page shows the two fit rules that decide whether a pair works, the three steps to layer them in your browser, and the overlay tool embedded below that you can try the moment you finish reading. Load your two files, nudge tempo, pitch and level until the tracks sit together, and hear the mix straight away.",
   "ctas": [
     {
@@ -38,7 +38,7 @@
     {
       "id": "three-steps",
       "title": "Three steps to layer two songs in the browser",
-      "body": "The overlay tool on this page does the job in three moves, in this order. Each one is an action the tool actually performs — nothing here asks you to imagine a feature.",
+      "body": "This music mashup generator does the job in three moves, in this order. Each one is an action the tool actually performs — nothing here asks you to imagine a feature.",
       "items": [
         {
           "title": "Load your two rights-cleared files",
@@ -56,8 +56,8 @@
     },
     {
       "id": "try-it-now",
-      "title": "Try it now, on this page",
-      "body": "The overlay tool is embedded below, and it runs entirely in your browser: your files are processed locally on your device, nothing is uploaded, and no account is needed. Load your two files, make the nudges from the steps above, and you will hear a preview mix — or a clear reason the pair does not fit — not a broken song."
+      "title": "Try the free music mashup maker on this page",
+      "body": "The online music mashup creator embedded below runs entirely in your browser: your files are processed locally on your device, nothing is uploaded, and no account is needed. Load your two files, make the nudges from the steps above, and you will hear a preview mix — or a clear reason the pair does not fit — not a broken song."
     },
     {
       "id": "why-no-auto-alignment",
@@ -66,7 +66,7 @@
     },
     {
       "id": "how-it-differs",
-      "title": "How that differs from automatic-alignment tools",
+      "title": "How that differs from AI music mashup generators",
       "body": "Stem-splitting, auto-aligning tools separate the vocal from the instrumental for you, which sounds convenient — but they hand over less control, and the separation can rewrite or mis-align the original performances before you ever hear them. Here, the original vocal and instrumental are preserved untouched: the tool plays your recordings whole, and the difference is verifiable on this page — what plays back is exactly what you loaded, layered and balanced. If you would rather hear your two tracks side by side than stacked, the same tool plays them [one after the other as a mix of two songs](/mix-two-songs-together/), and as a [free song mixer](/free-song-mixer/) it opens with the controls set up for mixing."
     },
     {
@@ -91,6 +91,14 @@
     {
       "question": "Why does the tool work without uploading files?",
       "answer": "Decoding and mixing run in your browser, so the audio is handled on your own device and never travels to a server."
+    },
+    {
+      "question": "Is this music mashup maker free to use?",
+      "answer": "Yes. The maker is embedded right here and runs in your browser, so you can load two rights-cleared files and make music mashups online free, as often as you like."
+    },
+    {
+      "question": "Is this an AI music mashup generator?",
+      "answer": "No, and that is deliberate. An AI music mashup generator splits and re-aligns stems for you; this maker keeps your recordings whole and leaves tempo, pitch and level to your ears — [why this maker does no automatic alignment](#why-no-auto-alignment) explains the trade."
     }
   ]
 }
