@@ -95,7 +95,7 @@ for (const { tier, interval, expectTrial } of TIERS) {
     ok(`${tier}: productType subscription`, built.params.productType === "subscription");
     ok(`${tier}: currency USD`, built.params.currency === "USD");
     ok(`${tier}: metadata tags project + tier`, built.params.metadata.shipsite_project_id === env.SHIPSITE_PROJECT_ID && built.params.metadata.shipsite_tier_id === tier);
-    ok(`${tier}: trial ${expectTrial ? "on (maker first-month-$1)" : "off"}`, Boolean(built.params.withTrial) === expectTrial);
+    ok(`${tier}: trial ${expectTrial ? "on (maker first-month-$2)" : "off"}`, Boolean(built.params.withTrial) === expectTrial);
     // Through the mock provider: the request is signed and captured, not sent.
     installMockProvider();
     const ref = `wf_${tier.replace(/-/g, "_")}`;
@@ -113,7 +113,8 @@ if (contract.reject.includes("unknown_plan")) {
 }
 if (contract.reject.includes("missing_price")) {
   ok("reject missing_price (product var absent)", rejects(() => waffoCheckoutParams(mockEnv({ WAFFO_PRODUCT_STUDIO: null }), { tier: "studio", interval: "month" }), "missing_price"));
-  ok("reject missing_price for credits (no onetime product registered)", rejects(() => waffoCheckoutParams(mockEnv(), { tier: "credits", interval: "month" }), "missing_price"));
+  ok("reject missing_price for credits (no onetime product registered)", rejects(() => waffoCheckoutParams(mockEnv(), { tier: "credits", interval: "once" }), "missing_price"));
+  ok("reject wrong_interval for credits (a month interval is not a one-off)", rejects(() => waffoCheckoutParams(mockEnv(), { tier: "credits", interval: "month" }), "wrong_interval"));
 }
 if (contract.reject.includes("wrong_interval")) {
   ok("reject wrong_interval (monthly tier asked yearly)", rejects(() => waffoCheckoutParams(mockEnv(), { tier: "maker", interval: "year" }), "wrong_interval"));
