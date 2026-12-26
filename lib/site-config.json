@@ -10,7 +10,7 @@
       "path": "/",
       "contentKey": "home",
       "title": "Song Mashup Maker: mix two songs together right now",
-      "description": "Mix two songs together right now in your browser. Drop both files and the overlay starts at once. Tempo, pitch, and loudness stay beside the wells. No account.",
+      "description": "Use this browser-based mashup maker to layer two songs or play them back to back. Preview your MP3 or WAV files locally and adjust tempo and level by ear.",
       "index": true,
       "canonical": "/",
       "navLabel": "Maker",
