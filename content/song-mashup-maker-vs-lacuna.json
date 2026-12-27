@@ -87,15 +87,15 @@
       "items": [
         {
           "title": "Hands on, or hands off",
-          "body": "Lacuna states that its alignment is automatic and that none of it is exposed as knobs: you choose which track sings, then adjust level and a timing nudge. Song Mashup Maker leaves tempo, pitch and level to you, so a mix takes longer and is yours to tune."
+          "body": "Lacuna keeps its line-up automatic; Song Mashup Maker leaves the mix to you.\n\n- Lacuna: its alignment is automatic and none of it is exposed as knobs — you choose which track sings, then adjust level and a timing nudge.\n\n- Song Mashup Maker: you set tempo, pitch and level by ear, so a mix takes longer and is yours to tune."
         },
         {
           "title": "Whole songs, or separated parts",
-          "body": "Lacuna separates the vocal from one track and the backing from the other before blending. Song Mashup Maker overlays both recordings whole, with no separation step, so both run from first bar to last."
+          "body": "Lacuna blends separated parts; Song Mashup Maker plays whole recordings.\n\n- Lacuna: separates the vocal from one track and the backing from the other before blending.\n\n- Song Mashup Maker: overlays both recordings whole, with no separation step, so both run from first bar to last."
         },
         {
           "title": "Credits, or a plan",
-          "body": "Lacuna charges 60 credits per mashup, and its pricing page says audio downloads require a subscription. Song Mashup Maker's overlay is free with no sign-in; a plan is for keeping and exporting a mix."
+          "body": "Lacuna charges per mashup and gates downloads; Song Mashup Maker's overlay is free.\n\n- Lacuna: 60 credits per mashup, and its pricing page says audio downloads require a subscription.\n\n- Song Mashup Maker: the overlay is free with no sign-in; a plan is for keeping and exporting a mix."
         }
       ]
     },

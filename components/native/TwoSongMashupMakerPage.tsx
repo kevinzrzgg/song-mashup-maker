@@ -20,6 +20,14 @@ export function TwoSongMashupMakerPage({ route, content, config }: NativeRoutePr
       <main id="content" className="wrap hero">
         <h1>{content.h1}</h1>
         <RichText className="lede" text={content.heroText} />
+        {content.updatedAt ? (
+          <p className="fresh">
+            Updated{" "}
+            <time dateTime={content.updatedAt}>
+              {new Date(`${content.updatedAt}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
+            </time>.
+          </p>
+        ) : null}
         {cta ? (
           <p className="hero-cta">
             <a className="btn btn-primary" href={cta.href}>{cta.label}</a>

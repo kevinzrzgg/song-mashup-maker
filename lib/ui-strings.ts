@@ -37,6 +37,8 @@ const primary = {
 
   addBoth: "Add both songs",
   loadExample: "Load the example pair",
+  sampleLabel: "Sample",
+  sampleHint: "Hear the tool with two rights-cleared tracks before you bring your own.",
   loadExampleNamed: "Load {title}",
   moreExamples: "More example pairs",
   badNumber: "Enter a number between {min} and {max}. \"{value}\" is not a valid number.",

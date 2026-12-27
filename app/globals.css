@@ -411,6 +411,13 @@ select:active { background-color: #0c1826; }
    reading as a wall of text. */
 @media (min-width: 1001px) {
   .steps, .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* A lone last item spans the row instead of sitting half-wide alone under a
+     full pair. */
+  .steps li:last-child:nth-child(odd),
+  .facts li:last-child:nth-child(odd),
+  .item-grid article:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* The guide's three-column fact rows already fill their row. */
+  .guide .facts li:last-child:nth-child(odd) { grid-column: auto; }
 }
 .steps li strong, .facts li strong { display: block; margin-bottom: 4px; }
 .steps li ul, .facts li ul, .prose ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 8px; }
@@ -740,6 +747,29 @@ main p a.btn, main li a.btn, .prose a.btn { text-decoration: none; }
   background-size: 6px 6px, 6px 6px;
   background-repeat: no-repeat;
 }
+
+/* The example pair is a sample, not a customer action: it sits in its own
+   labelled strip, apart from the visitor's own controls. */
+.sample-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border: 1px dashed var(--wave);
+  border-radius: 10px;
+}
+.sample-strip .sample-label {
+  flex: none;
+  font-size: var(--small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-quiet);
+}
+.sample-strip .sample-hint { margin: 0; font-size: var(--small); color: var(--ink-quiet); }
+.sample-strip .example-link { min-height: 32px; }
 
 /* one corner radius for every button on the site */
 .options [data-swap] { border-radius: var(--radius-btn); }
