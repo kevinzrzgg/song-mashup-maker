@@ -689,12 +689,16 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
         />
       </div>
 
+      <div className="sample-strip" data-product-demo="public-sample">
+        <span className="sample-label">{t.sampleLabel}</span>
+        <button type="button" className="example-link" data-shipsite-example={EXAMPLE_PAIRS[0].id} data-demo-sample onClick={() => void loadExample(0)}>
+          {t.loadExample}
+        </button>
+        <span className="sample-hint">{t.sampleHint}</span>
+      </div>
       <div className="quiet-actions">
         <button type="button" className="more" data-more-toggle aria-expanded={more} onClick={() => setMore((open) => !open)}>
           {more ? t.hideOptions : t.moreOptions}
-        </button>
-        <button type="button" className="more" data-shipsite-example={EXAMPLE_PAIRS[0].id} onClick={() => void loadExample(0)}>
-          {t.loadExample}
         </button>
       </div>
       <div className={more ? "options open" : "options"} data-options>

@@ -1,6 +1,7 @@
 {
   "title": "2 Song Mashup Maker: Overlay Two Songs in Your Browser",
-  "description": "A 2 song mashup maker overlays the two recordings you already have. Load two MP3 or WAV files in your browser — nothing is uploaded and no account is needed to listen.",
+  "description": "A 2 song mashup maker overlays the two recordings you already have. Load two MP3 or WAV files in your browser — nothing is uploaded, no account to listen.",
+  "updatedAt": "2026-12-25",
   "h1": "2 Song Mashup Maker: Overlay Your Two Songs in the Browser",
   "heroText": "A 2 song mashup maker takes the two recordings you already have and plays them together at the same time. It does not write or generate a third song. You load your two files on this page, and the mixer below overlays them right in your browser — nothing is uploaded and no account is needed to listen.",
   "ctas": [
