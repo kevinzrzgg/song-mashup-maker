@@ -769,7 +769,7 @@ main p a.btn, main li a.btn, .prose a.btn { text-decoration: none; }
   color: var(--ink-quiet);
 }
 .sample-strip .sample-hint { margin: 0; font-size: var(--small); color: var(--ink-quiet); }
-.sample-strip .example-link { min-height: 32px; }
+.sample-strip .example-link { min-height: 44px; }
 
 /* one corner radius for every button on the site */
 .options [data-swap] { border-radius: var(--radius-btn); }
@@ -777,7 +777,7 @@ main p a.btn, main li a.btn, .prose a.btn { text-decoration: none; }
 .examples { display: grid; gap: 8px; }
 .example-credits { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.45; display: grid; gap: 2px; }
 .example-credits a { text-decoration: underline; }
-.example-link { width: fit-content; max-width: 100%; text-align: left; align-self: start; min-height: 32px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+.example-link { width: fit-content; max-width: 100%; text-align: left; align-self: start; min-height: 44px; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
 .example-link:hover { color: var(--accent, currentColor); }
 .coming-soon { font-weight: 600; }
 @media (max-width: 640px) {
