@@ -85,6 +85,19 @@ const PLANS = {
     batch_files: 20,
     features: ["60 saved mixes a month", "120 WAV exports a month", "20 files in a batch"],
   },
+  // The credit pack is a one-off purchase, never a subscription: it is sold
+  // through Waffo as an onetime product and recorded as a sale without a
+  // subscription grant, so a credits checkout can never route to the portal.
+  credits: {
+    id: "credits",
+    name: "Credit Pack",
+    amount_usd: 12,
+    interval: "once",
+    saves_limit: 10,
+    exports_limit: 10,
+    batch_files: 2,
+    features: ["Ten cloud mashups", "Bought once, with no plan attached"],
+  },
 };
 
 // The tier a yearly price renews (same allowances as its monthly tier).
@@ -295,7 +308,10 @@ async function entitlementFor(env, session) {
 }
 
 async function grantSubscription(env, userSub, tier, periodEnd, providerId, sessionId, customerId) {
-  if (!userSub || !PLANS[tier] || tier === "free") return false;
+  // The credit pack is not a subscription: a credits order is recorded as a
+  // sale only, so it can never become an active plan row (which would route
+  // later checkouts to the portal instead of a fresh checkout session).
+  if (!userSub || !PLANS[tier] || tier === "free" || tier === "credits") return false;
   await env.DB.prepare(
     `INSERT INTO shipsite_subscriptions (id, user_id, tier, status, current_period_end, provider_id, checkout_session_id, customer_id, updated_at)
      VALUES (?, ?, ?, 'active', ?, ?, ?, ?, ?)
@@ -350,7 +366,7 @@ async function applyWaffoEvent(env, event, wf, request) {
   if (!orderId) return;
   const periodEnd = order?.currentPeriodEnd || data?.currentPeriodEnd || null;
   const { userSub } = await resolveWaffoBuyer(env, request, meta, order?.buyerEmail || data?.buyerEmail || "");
-  if (!userSub || !PLANS[tier] || tier === "free") return;
+  if (!userSub || !PLANS[tier] || tier === "free" || tier === "credits") return;
   await grantSubscription(env, userSub, tier, periodEnd, waffoProviderId(wf.storeId, wf.mode, orderId), String(order?.orderMerchantExternalId || orderId), null);
   await recordEvent(env, "checkout_completed", { plan: tier, amount_usd: amountUsd, currency, via: "webhook", ...testProps }, sid);
   await clearRecovery(env, sid);
@@ -972,12 +988,18 @@ export async function handleApi(request, env) {
     // the first-month promotion code again. The billing portal is the next step;
     // with no customer on file they land on their account instead.
     const activePaid = await env.DB.prepare(
-      "SELECT customer_id, tier FROM shipsite_subscriptions WHERE user_id = ? AND status = 'active' AND tier != 'free' ORDER BY updated_at DESC LIMIT 1",
+      "SELECT customer_id, tier, provider_id FROM shipsite_subscriptions WHERE user_id = ? AND status = 'active' AND tier != 'free' ORDER BY updated_at DESC LIMIT 1",
     ).bind(who.sub).first();
-    if (activePaid) {
-      // A Waffo plan is managed in Waffo's own portal, keyed to the buyer's
-      // store identity; Stripe's billing portal only serves Stripe customers.
-      if (wf) {
+    if (activePaid && plan !== "credits") {
+      // The one-off credit pack is bought alongside any plan, so it never
+      // routes through a billing portal: buying it always opens fresh checkout.
+      // provider_id decides whose portal manages the row: a Waffo row is keyed
+      // to the buyer's store identity, a Stripe row to the Stripe customer.
+      // A row from neither provider (a stale test row or a local grant) is not
+      // a live subscription and never blocks a fresh checkout.
+      const provider = String(activePaid.provider_id || "");
+      const waffoRow = provider.startsWith("waffo:") && activePaid.tier !== "credits";
+      if (wf && waffoRow) {
         const waffoPortalUrl = await waffoPortal(env, who.email || "");
         if (waffoPortalUrl) {
           return new Response(null, { status: 303, headers: { location: waffoPortalUrl, "cache-control": "no-store" } });
@@ -989,7 +1011,7 @@ export async function handleApi(request, env) {
           { href: "/account/?checkout=already", label: "Go to your account" },
         );
       }
-      if (activePaid.customer_id) {
+      if (!waffoRow && activePaid.customer_id) {
         const portal = await stripe(env, "POST", "/billing_portal/sessions", {
           customer: activePaid.customer_id,
           return_url: `${originOf(request, env)}/account/`,
@@ -1004,7 +1026,7 @@ export async function handleApi(request, env) {
           { href: "/account/?checkout=already", label: "Go to your account" },
         );
       }
-      return new Response(null, { status: 302, headers: { location: "/account/?checkout=already", "cache-control": "no-store" } });
+      // A row with no usable portal falls through to fresh checkout below.
     }
     const sfr = url.searchParams.get("sfr") || "";
     const funnel = [
@@ -1159,7 +1181,25 @@ export async function handleApi(request, env) {
       const order = orderOut?.data?.subscriptionOrder || orderOut?.subscriptionOrder || null;
       const periodEnd = order?.currentPeriodEnd || null;
       const { userSub, newSessionToken } = await resolveWaffoBuyer(env, request, meta, order?.buyerEmail || payment.buyerEmail || "");
-      if (userSub && PLANS[tier] && tier !== "free") {
+      if (userSub && tier === "credits") {
+        // A credit pack is a one-off sale: record it, never grant a subscription.
+        await recordEvent(
+          env,
+          "checkout_completed",
+          {
+            plan: "credits",
+            amount_usd: Number.isFinite(Number(payment.total)) ? Number(payment.total) : null,
+            currency: payment.currency || "usd",
+            via: "return",
+            ...(wfReturn.mode !== "live" ? { test: true } : {}),
+          },
+          sidFromRequest(request) || meta.shipsite_sid || "",
+        );
+        const headers = new Headers({ location: "/account/?checkout=success", "cache-control": "no-store" });
+        if (newSessionToken) headers.append("set-cookie", `shipsite_session=${newSessionToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`);
+        return new Response(null, { status: 302, headers });
+      }
+      if (userSub && PLANS[tier] && tier !== "free" && tier !== "credits") {
         await grantSubscription(env, userSub, tier, periodEnd, waffoProviderId(wfReturn.storeId, wfReturn.mode, payment.orderId), orderRef, null);
         await recordEvent(
           env,

@@ -12,6 +12,7 @@ const PLANS: Record<string, { name: string; price: string; period: string; cta: 
   "maker-annual": { name: "Pro", price: "$90", period: "a year", cta: "Get Pro — $90/year" },
   studio: { name: "Studio", price: "$19", period: "a month", cta: "Get Studio — $19/month" },
   "studio-annual": { name: "Studio", price: "$190", period: "a year", cta: "Get Studio — $190/year" },
+  credits: { name: "Credit Pack", price: "$12", period: "ten cloud mashups, bought once, no plan attached", cta: "Buy 10 mashups — $12" },
 };
 
 export function CheckoutPage({ route, content, config }: NativeRouteProps) {

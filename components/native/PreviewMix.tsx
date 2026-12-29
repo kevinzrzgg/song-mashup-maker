@@ -141,6 +141,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   const autoPlayRef = useRef(false);
   const detuneRef = useRef<AudioBufferSourceNode | null>(null);
   const jobRef = useRef(0);
+  const workingRef = useRef(false);
   // Files loadExample() put in the inputs itself: decoded there once, the change watcher must not decode them again.
   const ownFiles = useRef(new Set<string>());
   const jobMeta = useRef<{ started: number; ms: number; reported: boolean; outcome: string; reason: string; dur: number } | null>(null);
@@ -182,6 +183,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   }
 
   async function loadExample(which = 0) {
+    if (workingRef.current) return;
+    workingRef.current = true;
+    let pendingMix = false;
     const pair = EXAMPLE_PAIRS[which] ?? EXAMPLE_PAIRS[0];
     setError("");
     setBadField(null);
@@ -214,14 +218,17 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       setPhase("idle");
       setProgress(100);
       setPhase((current) => (current === "error" ? current : "idle"));
-      void mix();
+      pendingMix = true;
     } catch {
       setPhase("error");
       track("task_error", { reason: "mix_failed" });
       const jm = jobMeta.current as { started: number; ms: number; outcome: string; reason: string } | null;
       if (jm) { jm.ms = Date.now() - jm.started; jm.outcome = "error"; jm.reason = "mix_failed"; }
       setError(t.errGeneric);
+    } finally {
+      workingRef.current = false;
     }
+    if (pendingMix) void mix();
   }
 
   useEffect(() => {
@@ -312,6 +319,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
   }
 
   async function mix() {
+    // One mix at a time: a press while a job is already running is ignored,
+    // so two concurrent renders can never both fail and leave no result.
+    if (workingRef.current) return;
     const fileA = file1.current?.files?.[0] ?? slot1Ref.current?.file;
     const fileB = file2.current?.files?.[0] ?? slot2Ref.current?.file;
     setMissing(0);
@@ -373,9 +383,9 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     setOffset2(offset2Now);
     setPhase("working");
     setStage(t.stageDecode);
-      track("task_start", { source: "upload" });
-      jobMeta.current = { started: Date.now(), ms: 0, reported: false, outcome: "error", reason: "unknown", dur: 0 };
-    jobMeta.current = { started: Date.now(), ms: 0, reported: false } as never;
+    track("task_start", { source: "upload" });
+    jobMeta.current = { started: Date.now(), ms: 0, reported: false, outcome: "error", reason: "unknown", dur: 0 };
+    workingRef.current = true;
 
     setProgress(8);
     setError("");
@@ -435,6 +445,8 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
       if (jq) { jq.ms = Date.now() - jq.started; jq.outcome = "error"; jq.reason = "mix_failed"; }
       setError(problem ? problemText(problem) : t.errGeneric);
       setResult(null);
+    } finally {
+      workingRef.current = false;
     }
   }
 
@@ -745,6 +757,7 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
           className="btn btn-primary primary"
           id="go"
           data-tool-primary=""
+          disabled={phase === "working"}
           aria-disabled={phase === "working" ? "true" : undefined}
           aria-busy={phase === "working" ? "true" : undefined}
           onClick={() => void mix()}
