@@ -1,11 +1,16 @@
 {
-  "title": "Free Song Mixer: Mix Two Songs Together Online",
-  "description": "Mix two songs together free in your browser. Drop two files you have the rights to use, set tempo, pitch, and level by ear, and hear the mix right away.",
+  "title": "Song Mixer: Mix Two Songs Free in Your Browser",
+  "description": "A song mixer plays two recordings you already have, together, in your browser. Drop two files you can use, set tempo, pitch and level by ear, and hear them at once.",
   "updatedAt": "2026-12-21",
   "h1": "Free Song Mixer: Mix Two Songs Together Online",
-  "heroText": "Drop two songs you have the rights to use into the two wells and the mix starts at once, on the first screen. This is the same overlay tool as the home page, arranged as a mixer: tempo, pitch and level sit beside the wells so you can tune the pair by ear while it plays. It runs entirely in your browser, and when a pair will not play, it tells you why instead of pretending.",
+  "heroText": "A song mixer, in one line: two recordings you already have, played together in your browser, with tempo, pitch and level set by ear. Drop one file in each well and the mix starts on the first screen. Nothing is uploaded for that preview, and the page does not split a vocal out of a full track or pull audio from YouTube or Spotify.",
   "ctas": [],
   "sections": [
+    {
+      "id": "what-a-song-mixer-is",
+      "title": "What a song mixer is",
+      "body": "A song mixer on this page is the two-well overlay itself, not a studio timeline and not a generator. You bring two finished recordings you have the rights to use. Each stays whole. Tempo is a playback rate (1.00× is the original speed, and pitch moves with speed). Pitch is set in cents. Level is how loud one side is against the other. The public example pair is Kevin MacLeod’s “Somewhere Sunny” and “Basic Implosion”, both CC BY 3.0, so you can hear the idea before you use your own files. When a file will not open, the page names that file and the reason instead of pretending the pair played."
+    },
     {
       "id": "the-mixer-on-this-page",
       "title": "The mixer on this page",
