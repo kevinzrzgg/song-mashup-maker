@@ -16,6 +16,8 @@ import {
   waffoPortal,
   waffoPaymentsByRef,
   verifyWaffoWebhook,
+  waffoCheckoutHost,
+  waffoCheckoutHostMatches,
 } from "./waffo.mjs";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -886,7 +888,36 @@ export async function handleApi(request, env) {
     // Stripe answers only when Waffo's keys are not bound in this environment.
     const wf = waffoConfig(env);
     if (wf) {
-      return json({ keysBound: true, mode: wf.mode, project: env.SHIPSITE_PROJECT_ID || "", products: productsOf(env) });
+      // Read-only provider status: QA/preview confirms the connected provider,
+      // project, store and mode without submitting payment details. The host
+      // fields let a caller check that the hosted checkout is on the host
+      // Waffo runs for this mode: checkoutHost is the host this mode must use,
+      // and checkoutHostMatched compares it with the last recorded
+      // checkout_started's confirmed host (true when none is recorded yet).
+      const expectedHost = waffoCheckoutHost(wf.mode);
+      let lastCheckoutHost = "";
+      try {
+        const row = await env.DB.prepare(
+          "SELECT props FROM shipsite_events WHERE name = 'checkout_started' ORDER BY occurred_at DESC LIMIT 1",
+        ).first();
+        if (row?.props) {
+          const props = JSON.parse(row.props);
+          if (typeof props.checkoutHost === "string") lastCheckoutHost = props.checkoutHost;
+        }
+      } catch {
+        // Events table may not exist yet: nothing recorded, nothing to mismatch.
+      }
+      return json({
+        keysBound: true,
+        provider: "waffo",
+        mode: wf.mode,
+        storeId: wf.storeId,
+        storeIdPresent: Boolean(wf.storeId),
+        project: env.SHIPSITE_PROJECT_ID || "",
+        checkoutHost: expectedHost,
+        checkoutHostMatched: lastCheckoutHost === "" ? true : Boolean(expectedHost) && lastCheckoutHost === expectedHost,
+        products: productsOf(env),
+      });
     }
     const key = stripeKey(env);
     return json({
@@ -1061,7 +1092,7 @@ export async function handleApi(request, env) {
         ...built.params,
         orderMerchantExternalId: orderRef,
         successUrl: `${origin}/api/pay/return?ref=${orderRef}`,
-        cancelUrl: `${origin}/pricing/`,
+        cancelUrl: `${origin}/pricing/?checkout=cancelled`,
       });
       const checkoutUrl = out?.data?.checkoutUrl || out?.checkoutUrl;
       if (!checkoutUrl) {
@@ -1070,8 +1101,21 @@ export async function handleApi(request, env) {
         await noteAbandonedCheckout(env, sid, plan);
         return htmlPage("Checkout", "The payment platform did not open a checkout. Please try again in a moment.");
       }
-      await recordEvent(env, "checkout", { plan, moment: meta.shipsite_moment || "page", stage: "started" }, sid);
-      await recordEvent(env, "checkout_started", { plan, moment: meta.shipsite_moment || "page" }, sid);
+      // The hosted checkout must sit on the host Waffo runs for this mode
+      // (sandbox in test, production in live). Anything else is not this
+      // store's checkout for this environment and is refused instead of
+      // redirecting the buyer.
+      const hostCheck = waffoCheckoutHostMatches(wf.mode, checkoutUrl);
+      if (!hostCheck.ok) {
+        console.error("waffo_checkout_host_mismatch", JSON.stringify({ mode: wf.mode, host: hostCheck.host, expected: hostCheck.expected }));
+        await recordEvent(env, "checkout_error", { plan, stage: "waffo", error: `checkout_host_mismatch:${hostCheck.host}` }, sid);
+        await noteAbandonedCheckout(env, sid, plan);
+        return htmlPage("Checkout", "The payment platform did not open a checkout. Please try again in a moment.");
+      }
+      // provider, store, mode and the confirmed checkout host ride on the
+      // recordEvent so the payment chain stays auditable end to end.
+      await recordEvent(env, "checkout", { plan, moment: meta.shipsite_moment || "page", stage: "started", provider: "waffo", storeId: wf.storeId, mode: wf.mode, checkoutHost: hostCheck.host }, sid);
+      await recordEvent(env, "checkout_started", { plan, moment: meta.shipsite_moment || "page", provider: "waffo", storeId: wf.storeId, mode: wf.mode, checkoutHost: hostCheck.host }, sid);
       await noteAbandonedCheckout(env, sid, plan);
       return new Response(null, { status: 303, headers: { location: checkoutUrl, "cache-control": "no-store" } });
     }
@@ -1098,7 +1142,7 @@ export async function handleApi(request, env) {
       // paid confirmation (which carries no cookie) joins the same funnel.
       ...(sidFromRequest(request) ? { "metadata[shipsite_sid]": sidFromRequest(request) } : {}),
       success_url: `${originOf(request, env)}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${originOf(request, env)}/pricing/`,
+      cancel_url: `${originOf(request, env)}/pricing/?checkout=cancelled`,
       // Abandoned checkout is recovered once, through Stripe: the session expires in
       // two hours and its expired event carries a recovery URL. consent_collection
       // [promotions] is not sent: this account's country rejects that field and the

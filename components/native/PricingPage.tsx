@@ -52,6 +52,19 @@ const TIERS = [
     paid: true,
     popular: false,
   },
+  {
+    id: "credits",
+    name: "Credit Pack",
+    monthly: 12,
+    yearly: 0,
+    once: true,
+    blurb: "Ten cloud mashups, bought once. Nothing renews.",
+    points: ["10 cloud mashups, use them anytime", "No subscription and no renewal", "Same saved mixes and WAV export as Pro"],
+    cta: "Buy 10 mashups — $12",
+    href: "/api/pay/checkout?plan=credits",
+    paid: true,
+    popular: false,
+  },
 ] as const;
 
 function money(value: number) {

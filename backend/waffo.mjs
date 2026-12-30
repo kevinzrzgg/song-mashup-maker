@@ -157,6 +157,29 @@ export async function waffoPortal(env, buyerIdentity) {
 // Read a payment or order back server-side (bounded, by this site's own order
 // reference or a Waffo order id) so return-route fulfillment never trusts the
 // redirect URL alone.
+// Waffo's hosted checkout lives on a dedicated host per mode: the sandbox
+// host in test mode, the production host in live mode. A session URL returned
+// for one mode but hosted on the other's host is not this store's checkout
+// (wrong store, wrong environment or a spoofed response) and is refused before
+// the buyer is redirected anywhere.
+export const WAFFO_CHECKOUT_HOSTS = { test: "checkout-sandbox.waffo.ai", live: "checkout.waffo.ai" };
+
+export function waffoCheckoutHost(mode) {
+  return WAFFO_CHECKOUT_HOSTS[mode] || null;
+}
+
+export function waffoCheckoutHostMatches(mode, checkoutUrl) {
+  const expected = WAFFO_CHECKOUT_HOSTS[mode] || null;
+  if (!expected) return { ok: false, host: "", expected: null };
+  let host = "";
+  try {
+    host = new URL(String(checkoutUrl || "")).host || "";
+  } catch {
+    return { ok: false, host: String(checkoutUrl || "").slice(0, 100), expected };
+  }
+  return { ok: host === expected, host, expected };
+}
+
 export function waffoPaymentsByRef(env, merchantRef) {
   return waffo(env, "/v1/graphql", {
     query: `query ($storeId: String!, $ref: String!) { payments(storeId: $storeId, filter: { orderMerchantExternalId: { eq: $ref } }) { id orderId status currency total orderMerchantExternalId orderMetadata } }`,

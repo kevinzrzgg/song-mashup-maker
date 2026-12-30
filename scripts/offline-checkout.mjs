@@ -12,6 +12,8 @@ import {
   waffoCheckoutParams,
   waffoProviderId,
   waffoCheckout,
+  waffoCheckoutHost,
+  waffoCheckoutHostMatches,
   verifyWaffoWebhook,
 } from "../backend/waffo.mjs";
 
@@ -71,7 +73,9 @@ function installMockProvider() {
     captured.push({ url: String(url), headers: init?.headers || {}, body: init?.body || "" });
     return {
       ok: true,
-      json: async () => ({ data: { checkoutUrl: "https://checkout.waffo.test/session/mock" } }),
+      // The mock answers in test mode with the sandbox host the real provider
+      // must use in this environment (asserted in section 5 below).
+      json: async () => ({ data: { checkoutUrl: "https://checkout-sandbox.waffo.ai/session/mock" } }),
     };
   };
 }
@@ -146,6 +150,25 @@ try {
 }
 ok("webhook: malformed signature header rejected", threwMalformed);
 ok("webhook: signature from the wrong key rejected (invalid_signature)", threwWrongKey);
+
+// --- 5. Hosted-checkout host vs mode: the checkout route refuses a hosted URL
+// that does not sit on the host Waffo runs for the store's configured mode
+// (sandbox in test, production in live) instead of redirecting the buyer.
+ok("expected host for test mode is the sandbox checkout host", waffoCheckoutHost("test") === "checkout-sandbox.waffo.ai");
+ok("expected host for live mode is the production checkout host", waffoCheckoutHost("live") === "checkout.waffo.ai");
+ok("unknown mode has no expected host", waffoCheckoutHost("unknown") === null);
+const hOk = waffoCheckoutHostMatches("test", "https://checkout-sandbox.waffo.ai/session/abc?ref=o1");
+ok("test-mode sandbox checkout URL accepted", hOk.ok === true && hOk.host === "checkout-sandbox.waffo.ai" && hOk.expected === "checkout-sandbox.waffo.ai");
+const hLiveOnSandbox = waffoCheckoutHostMatches("test", "https://checkout.waffo.ai/session/abc");
+ok("live host URL refused in test mode", hLiveOnSandbox.ok === false && hLiveOnSandbox.host === "checkout.waffo.ai");
+const hForeign = waffoCheckoutHostMatches("test", "https://checkout.evil.example/session/abc");
+ok("foreign host URL refused", hForeign.ok === false && hForeign.host === "checkout.evil.example");
+ok("unparsable checkout URL refused", waffoCheckoutHostMatches("test", "not a url at all").ok === false);
+ok("empty checkout URL refused", waffoCheckoutHostMatches("test", "").ok === false);
+const hLive = waffoCheckoutHostMatches("live", "https://checkout.waffo.ai/session/abc");
+ok("live-mode production checkout URL accepted", hLive.ok === true && hLive.host === "checkout.waffo.ai");
+ok("sandbox host URL refused in live mode", waffoCheckoutHostMatches("live", "https://checkout-sandbox.waffo.ai/session/abc").ok === false);
+ok("unknown mode refuses any host", waffoCheckoutHostMatches("unknown", "https://checkout-sandbox.waffo.ai/session/abc").ok === false);
 
 installMockProvider();
 console.log(failures === 0 ? "OFFLINE CHECKOUT HARNESS: ALL PASS" : `OFFLINE CHECKOUT HARNESS: ${failures} FAILURE(S)`);
