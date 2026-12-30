@@ -942,7 +942,12 @@ export async function handleApi(request, env) {
     // preview, live ids in [env.production.vars]); production never falls back to the
     // preview's price id — a tier with no recorded id is found by its tag below.
     let priceId = env[PRICE_VAR_OF_TIER[plan]] || "";
-    if (!key && !wf) return htmlPage("Checkout", "Checkout is not connected yet. Please try again later.");
+    if (!key && !wf) {
+      // No provider is bound in this environment: the visitor cannot pay, so the
+      // funnel records why checkout stopped at the keys stage before the page says so.
+      await recordEvent(env, "checkout_error", { plan, stage: "keys", error: "keys_missing" }, sidFromRequest(request));
+      return htmlPage("Checkout", "Checkout is not connected yet. Please try again later.");
+    }
     const sameProject = (id) => { const norm = (x) => String(x || "").replace(/-/g, "_"); return !env.SHIPSITE_PROJECT_ID || norm(id) === norm(env.SHIPSITE_PROJECT_ID); };
     if (!priceId && !wf) {
       // No id recorded for this environment: the tier's own tagged price on the account.
@@ -1152,7 +1157,7 @@ export async function handleApi(request, env) {
       const out = await waffoPaymentsByRef(env, orderRef);
       const payment = (out?.data?.payments || out?.payments || [])[0] || null;
       const paid = Boolean(payment) && /^(paid|succeeded|success|completed|settled)$/.test(String(payment.status || "").toLowerCase());
-      if (!paid) return new Response(null, { status: 302, headers: { location: "/account/?checkout=pending", "cache-control": "no-store" } });
+      if (!paid) return new Response(null, { status: 302, headers: { location: "/pricing/?checkout=failed", "cache-control": "no-store" } });
       const meta = payment.orderMetadata || {};
       const tier = String(meta.shipsite_tier_id || "").trim();
       const orderOut = await waffoSubscriptionOrder(env, payment.orderId);
@@ -1181,7 +1186,7 @@ export async function handleApi(request, env) {
       return htmlPage("Purchase complete", "Your payment went through. Sign in with the email you used at checkout to see your plan on this account.");
     }
     const checkoutSession = url.searchParams.get("session_id") || "";
-    if (!checkoutSession) return new Response(null, { status: 302, headers: { location: "/account/?checkout=cancelled", "cache-control": "no-store" } });
+    if (!checkoutSession) return new Response(null, { status: 302, headers: { location: "/pricing/?checkout=cancelled", "cache-control": "no-store" } });
     const out = await stripe(env, "GET", `/checkout/sessions/${encodeURIComponent(checkoutSession)}?expand[]=subscription&expand[]=customer_details`);
     if (out && !out.error && out.payment_status === "paid") {
       const tier = out.metadata?.shipsite_tier_id || TIER_OF_PRICE_VAR[Object.entries(envPriceIds(env)).find(([, id]) => id === out.price?.id)?.[0]];
@@ -1229,7 +1234,7 @@ export async function handleApi(request, env) {
       }
       return htmlPage("Purchase complete", "Your payment went through. Sign in with the email you used at checkout to see your plan on this account.");
     }
-    return new Response(null, { status: 302, headers: { location: "/account/?checkout=pending", "cache-control": "no-store" } });
+    return new Response(null, { status: 302, headers: { location: "/pricing/?checkout=failed", "cache-control": "no-store" } });
   }
 
   if (path === "/api/pay/webhook" && method === "POST") {

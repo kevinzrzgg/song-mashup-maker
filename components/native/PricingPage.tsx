@@ -84,6 +84,18 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
         : "Sign-in did not complete, so checkout did not start. Press the plan's button again."
     );
   }, []);
+  // A checkout that was cancelled or failed lands back here with ?checkout=… :
+  // say so at the top of the cards, with the confirmation that nothing was charged.
+  const [checkoutNotice, setCheckoutNotice] = useState("");
+  useEffect(() => {
+    const why = new URLSearchParams(window.location.search).get("checkout") || "";
+    if (why !== "cancelled" && why !== "failed") return;
+    setCheckoutNotice(
+      why === "cancelled"
+        ? "Checkout wasn't finished. Nothing was charged. You can try again anytime."
+        : "Checkout didn't go through. Nothing was charged. If this keeps happening, contact us and we'll help."
+    );
+  }, []);
   useEffect(() => { // The pricing page is the "page" moment of the selling funnel: the price card
 // the visitor reads is the paywall, so the view carries that moment.
     track("price_view", { page: "pricing", period: yearly ? "yearly" : "monthly", moment: "page" }); }, [yearly]);
@@ -108,6 +120,9 @@ export function PricingPage({ route, content, config }: NativeRouteProps) {
           </div>
           {signinNote ? (
             <p className="signin-note" role="status">{signinNote} <a href="/pricing/">Dismiss</a></p>
+          ) : null}
+          {checkoutNotice ? (
+            <p className="signin-note" role="status">{checkoutNotice} <a href="/pricing/">Dismiss</a></p>
           ) : null}
           <div className="tier-row" data-shipsite-paywall data-shipsite-moment="page">
             {TIERS.map((tier) => {
