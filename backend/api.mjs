@@ -85,6 +85,19 @@ const PLANS = {
     batch_files: 20,
     features: ["60 saved mixes a month", "120 WAV exports a month", "20 files in a batch"],
   },
+  // One-off credit pack: 10 mashups for $12, bought once through Waffo's
+  // onetime product (WAFFO_PRODUCT_CREDITS). It is never a subscription, so
+  // the Stripe webhook never grants it as one.
+  credits: {
+    id: "credits",
+    name: "Credit Pack",
+    amount_usd: 12,
+    interval: "once",
+    saves_limit: 0,
+    exports_limit: 0,
+    batch_files: 2,
+    features: ["10 mashups, bought once"],
+  },
 };
 
 // The tier a yearly price renews (same allowances as its monthly tier).
@@ -282,7 +295,13 @@ async function usageFor(env, userSub) {
 }
 
 function limitsOf(plan) {
-  return { saved_mashups: plan.saves_limit, wav_exports_per_month: plan.exports_limit, batch_files: plan.batch_files };
+  return {
+    saved_mashups: plan.saves_limit,
+    replay_saved_mashup: plan.saves_limit,
+    wav_exports_per_month: plan.exports_limit,
+    export_wav: plan.exports_limit,
+    batch_files: plan.batch_files,
+  };
 }
 
 // What a paid action is released against: the caller's plan and what is left of it.
@@ -401,6 +420,31 @@ function randomHex(count) {
 
 function salesPaused() {
   return false;
+}
+
+// Shared fulfillment for an ALREADY VERIFIED Stripe event: /api/pay/webhook
+// verifies STRIPE_WEBHOOK_SECRET before calling it; /api/pay/relay is verified
+// by handleShipsiteRelay. This function never checks a signature itself.
+// Unpaid checkout sessions stay pending (applyStripeEvent grants nothing for
+// them); dedupe is by Stripe event id across both delivery paths, so a Stripe
+// retry and a relay delivery of the same event never double-grant. Returns
+// { received: true } only after the DB writes commit; returns false or throws
+// on failure.
+export async function fulfillStripeEvent(event, env) {
+  if (!env || !env.DB) return false;
+  if (!event || typeof event !== "object" || !event.id || !event.type) return false;
+  const inserted = await env.DB.prepare(
+    "INSERT OR IGNORE INTO shipsite_webhook_events (id, created_at) VALUES (?, ?)",
+  ).bind(String(event.id), Date.now()).run();
+  if (!inserted.meta.changes) return { received: true, duplicate: true };
+  // The relay records its own receipts in shipsite_relay_events; an event
+  // already applied there must not apply again through the direct webhook.
+  const relaySeen = await env.DB.prepare(
+    "SELECT event_id FROM shipsite_relay_events WHERE event_id = ?",
+  ).bind(String(event.id)).first().catch(() => null);
+  if (relaySeen) return { received: true, duplicate: true };
+  await applyStripeEvent(env, event);
+  return { received: true };
 }
 
 async function sessionFrom(request, env) {
@@ -754,18 +798,20 @@ export async function handleApi(request, env) {
   if (path === "/api/auth/logout" && method === "GET" && isBrowserNavigation(request)) {
     const token = cookieValue(request, "shipsite_session");
     if (token && env.DB) await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(await sha256(token)).run();
-    return new Response(null, { status: 302, headers: { location: "/", "cache-control": "no-store", "set-cookie": "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" } });
+    const headers = new Headers({ location: "/", "cache-control": "no-store" });
+    headers.append("set-cookie", "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+    headers.append("set-cookie", "shipsite_session_hint=; Path=/; Secure; SameSite=Lax; Max-Age=0");
+    return new Response(null, { status: 303, headers });
   }
   if (path === "/api/auth/me" && method === "GET") {
     const session = await sessionFrom(request, env);
-    if (!session) return json({ signedIn: false });
+    if (!session) return json({ signedIn: false }, 401);
     const sub = await subscriptionFor(env, session.sub);
     return json({
       signedIn: true,
-      email: session.email,
-      name: session.name || "",
-      picture: session.picture || "",
-      tier: sub?.tier || "free",
+      user: { email: session.email, name: session.name || "", picture: session.picture || "" },
+      plan: sub?.tier || "free",
+      subscription: Boolean(sub),
     });
   }
 
@@ -788,9 +834,10 @@ export async function handleApi(request, env) {
     if (token && env.DB) {
       await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(await sha256(token)).run();
     }
-    return json({ signedIn: false }, 200, {
-      "set-cookie": "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
-    });
+    const headers = new Headers({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+    headers.append("set-cookie", "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+    headers.append("set-cookie", "shipsite_session_hint=; Path=/; Secure; SameSite=Lax; Max-Age=0");
+    return new Response(JSON.stringify({ signedIn: false }), { status: 200, headers });
   }
 
   if (path === "/api/_site/contact" && method === "POST") {
@@ -1258,10 +1305,9 @@ export async function handleApi(request, env) {
     }
     let event;
     try { event = JSON.parse(payloadText); } catch { return err(400, "invalid_payload", "The webhook body is not JSON."); }
-    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO shipsite_webhook_events (id, created_at) VALUES (?, ?)").bind(String(event.id || randomHex(8)), Date.now()).run();
-    if (!inserted.meta.changes) return json({ received: true, applied: false, reason: "duplicate" });
-    await applyStripeEvent(env, event);
-    return json({ received: true, applied: true });
+    const applied = await fulfillStripeEvent(event, env);
+    if (!applied) return err(400, "invalid_payload", "The webhook body is not a Stripe event.");
+    return json(applied);
   }
 
   if (path === "/api/pay/portal" && method === "GET") {
@@ -1508,7 +1554,9 @@ async function applyStripeEvent(env, event) {
   if (type === "checkout.session.completed" && object.payment_status === "paid") {
     const userSub = object.client_reference_id;
     const tier = object.metadata?.shipsite_tier_id || TIER_OF_PRICE_VAR[object.metadata?.shipsite_price_var];
-    if (!userSub || !PLANS[tier] || tier === "free") return;
+    // The credit pack is a one-time purchase, never a subscription: a credits
+    // checkout session on this shared fulfillment records its sale but grants no plan.
+    if (!userSub || !PLANS[tier] || tier === "free" || tier === "credits") return;
     const subscriptionId = typeof object.subscription === "string" ? object.subscription : object.subscription?.id;
     let periodEnd = null;
     let customerId = object.customer || null;

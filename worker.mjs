@@ -20,6 +20,9 @@
 // script-src is sent for that response, with a console note so the gap is
 // observable.
 import { handleApi } from "./backend/api.mjs";
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
+import { fulfillStripeEvent } from "./backend/api.mjs";
 
 const cspManifestCache = new WeakMap();
 
@@ -202,6 +205,18 @@ export default {
         headers: { Location: new URL("/refunds/", url).href, "Cache-Control": "public, max-age=3600" },
       });
     }
+    // The platform's sign-in bridge and payment relay answer before the site's
+    // own handlers; both return null when unbound, so every /api route below
+    // keeps working exactly as it did (owner-accounts.md).
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse) return authResponse;
+
+    const relayResponse = await handleShipsiteRelay(request, env, {
+      projectId: env.SHIPSITE_PROJECT_ID,
+      fulfill: (event, e) => fulfillStripeEvent(event, e),
+    });
+    if (relayResponse) return relayResponse;
+
     if (url.pathname === "/api" || url.pathname.startsWith("/api/") || url.pathname === "/account/" || url.pathname === "/account") {
       const apiResponse = await handleApi(request, env, url);
       if (apiResponse) return apiResponse;

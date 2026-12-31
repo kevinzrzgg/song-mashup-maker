@@ -86,7 +86,10 @@ export function PreviewMix({ t, paid }: { t: UiStrings; paid: boolean }) {
     const ctrl = new AbortController();
     fetch("/api/auth/me", { signal: ctrl.signal, cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { tier?: string } | null) => setTier(d?.tier && d.tier !== "free" ? "paid" : "free"))
+      .then((d: { plan?: string; tier?: string } | null) => {
+        const tier = d?.plan ?? d?.tier;
+        setTier(tier && tier !== "free" ? "paid" : "free");
+      })
       .catch(() => undefined);
     return () => ctrl.abort();
   }, []);

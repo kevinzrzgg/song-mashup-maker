@@ -16,7 +16,7 @@ function Brand({ config }: { config: SiteConfig }) {
   );
 }
 
-type Me = { signedIn?: boolean; email?: string; name?: string; picture?: string; tier?: string };
+type Me = { signedIn?: boolean; email?: string; name?: string; picture?: string; tier?: string; subscription?: boolean };
 
 const AVATAR_PALETTE = ["#d4572a", "#1f6f8b", "#2f6b4f", "#8a4b2f", "#3d4f8a", "#7a3e6d"];
 
@@ -69,8 +69,20 @@ function useMe(): Me | null {
         const [cfg, res] = await Promise.all([fetch("/api/auth/config"), fetch("/api/auth/me")]);
         const c = cfg.ok ? await cfg.json() : {};
         const m = res.ok ? await res.json() : {};
-        if (m && m.signedIn) next = m;
-        else if (c.sign_in_ready) next = null;
+        const u = m?.user as Partial<Me> | undefined;
+        if (m?.signedIn && u?.email) {
+          next = {
+            signedIn: true,
+            email: u.email,
+            name: u.name || "",
+            picture: u.picture || "",
+            tier: m.plan || m.tier || "free",
+            subscription: Boolean(m.subscription),
+          };
+        } else if (m && m.signedIn) {
+          // Flat shape, kept for compatibility with auth variants that answer it.
+          next = m;
+        } else if (c.sign_in_ready) next = null;
       } catch { /* stay on the single Sign in control */ }
       if (alive) setMe(next);
     })();
