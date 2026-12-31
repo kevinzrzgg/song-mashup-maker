@@ -106,6 +106,12 @@ function stripeKey(env) {
   return String(env.SHIPSITE_ENVIRONMENT === "production" ? live : test).trim();
 }
 
+// The mode the Worker charges with, read from the key itself (sk_live_ is live):
+// persisted on the order row so a preview order and a production order never mix.
+function stripeMode(env) {
+  return /^(sk|rk)_live_/.test(stripeKey(env)) ? "live" : "test";
+}
+
 async function stripe(env, method, path, form) {
   const key = stripeKey(env);
   if (!key) return null;
@@ -751,21 +757,25 @@ export async function handleApi(request, env) {
     const body = `<main><h1>Your account</h1><p>Signed in as ${esc(session.email)}.</p>${checkoutNote}<p>Plan: <strong>${esc(name)}</strong>. Saved mixes used this month: ${plan.saves_used} of ${plan.saves_limit}. WAV exports used this month: ${plan.exports_used} of ${plan.exports_limit}.</p>${paid}<p><a href="/api/pay/portal">Manage billing</a> · <a href="/api/auth/logout">Sign out</a></p><p><a href="/">Back to the maker</a></p></main>`;
     return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Your account — Song Mashup Maker</title><style>body{font-family:system-ui,sans-serif;margin:0;color:#1d1d1f;background:#fafaf8}main{max-width:560px;margin:10vh auto;padding:0 20px;line-height:1.5}a{color:#0b57d0}</style></head><body>${body}</body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
   }
-  if (path === "/api/auth/logout" && method === "GET" && isBrowserNavigation(request)) {
+  if (path === "/api/auth/logout" && method === "GET") {
     const token = cookieValue(request, "shipsite_session");
     if (token && env.DB) await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(await sha256(token)).run();
-    return new Response(null, { status: 302, headers: { location: "/", "cache-control": "no-store", "set-cookie": "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" } });
+    // Browser navigation leaves by redirect; any GET is treated the same way.
+    const headers = new Headers({ location: "/", "cache-control": "no-store" });
+    headers.append("set-cookie", "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+    headers.append("set-cookie", "shipsite_session_hint=; Path=/; Secure; SameSite=Lax; Max-Age=0");
+    return new Response(null, { status: 303, headers });
   }
   if (path === "/api/auth/me" && method === "GET") {
     const session = await sessionFrom(request, env);
-    if (!session) return json({ signedIn: false });
+    if (!session) return json({ signedIn: false }, 401);
     const sub = await subscriptionFor(env, session.sub);
+    const tier = sub?.tier && sub.tier !== "free" ? sub.tier : "free";
     return json({
       signedIn: true,
-      email: session.email,
-      name: session.name || "",
-      picture: session.picture || "",
-      tier: sub?.tier || "free",
+      user: { email: session.email || "", name: session.name || "", picture: session.picture || "" },
+      plan: tier,
+      subscription: tier !== "free",
     });
   }
 
@@ -788,9 +798,10 @@ export async function handleApi(request, env) {
     if (token && env.DB) {
       await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(await sha256(token)).run();
     }
-    return json({ signedIn: false }, 200, {
-      "set-cookie": "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
-    });
+    const headers = new Headers({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+    headers.append("set-cookie", "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+    headers.append("set-cookie", "shipsite_session_hint=; Path=/; Secure; SameSite=Lax; Max-Age=0");
+    return new Response(JSON.stringify({ signedIn: false }), { status: 200, headers });
   }
 
   if (path === "/api/_site/contact" && method === "POST") {
@@ -1071,7 +1082,31 @@ export async function handleApi(request, env) {
       return new Response(null, { status: 303, headers: { location: checkoutUrl, "cache-control": "no-store" } });
     }
     // Stripe takes metadata as key-value fields, not one JSON string (the 502 on preview).
-    const metaFields = (prefix) => Object.fromEntries(Object.entries(meta).map(([k, v]) => [`${prefix}${k}`, v]));
+    // The opaque Stripe order is persisted BEFORE the redirect — buyer (site
+    // account or guest session), project, tier, period, amount and currency —
+    // and its reference rides as order_id metadata on the session and the
+    // subscription, beside the project and tier tags fulfillment matches on.
+    const orderRef = `pay_${randomHex(8)}`;
+    const stripeMeta = { ...meta, order_id: orderRef };
+    try {
+      await env.DB.prepare(
+        "INSERT INTO shipsite_pay_orders (id, user_id, sid, project, store_id, mode, provider, tier, plan_interval, amount_usd, currency, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'stripe', ?, ?, ?, 'USD', 'pending', ?)",
+      ).bind(
+        orderRef,
+        who?.sub || "",
+        sidFromRequest(request) || "",
+        meta.shipsite_project_id,
+        "",
+        stripeMode(env),
+        plan,
+        plan === "credits" ? "once" : plan.endsWith("-annual") ? "year" : "month",
+        plan === "maker" ? 2 : plan === "studio" ? 19 : plan === "maker-annual" ? 90 : plan === "studio-annual" ? 190 : 12,
+        Date.now(),
+      ).run();
+    } catch (orderError) {
+      console.warn("pay_order_insert_failed", String(orderError));
+    }
+    const metaFields = (prefix) => Object.fromEntries(Object.entries(stripeMeta).map(([k, v]) => [`${prefix}${k}`, v]));
     const customer = await env.DB.prepare("SELECT customer_id FROM shipsite_subscriptions WHERE user_id = ? AND customer_id IS NOT NULL ORDER BY updated_at DESC LIMIT 1").bind(who.sub).first();
     const promo = plan === "maker" && (env.STRIPE_PROMO_MAKER_FIRST_MONTH || "")
       ? { "discounts[0][promotion_code]": env.STRIPE_PROMO_MAKER_FIRST_MONTH }
@@ -1080,15 +1115,18 @@ export async function handleApi(request, env) {
     // is $2, then $9 a month. The coupon sits behind a first-time-customer promotion code
     // (STRIPE_PROMO_MAKER_FIRST_MONTH, bound in both environments), so a returning
     // buyer pays full price. The visitor never types a code.
+    const sessionMode = plan === "credits" ? "payment" : "subscription";
     const sessionFields = {
-      mode: "subscription",
+      mode: sessionMode,
       "line_items[0][price]": priceId,
       "line_items[0][quantity]": "1",
       ...(customer?.customer_id ? { customer: customer.customer_id } : who?.email ? { customer_email: who.email } : {}),
       ...(who?.sub ? { client_reference_id: who.sub } : {}),
       ...promo,
       ...metaFields("metadata["),
-      ...metaFields("subscription_data[metadata]["),
+      // Metadata rides both on the session and on the object the buyer actually
+      // pays with, so fulfillment matches the project, tier and order either way.
+      ...(sessionMode === "subscription" ? metaFields("subscription_data[metadata][") : metaFields("payment_intent_data[metadata][")),
       // The visitor's anonymous session rides on the checkout, so the webhook's
       // paid confirmation (which carries no cookie) joins the same funnel.
       ...(sidFromRequest(request) ? { "metadata[shipsite_sid]": sidFromRequest(request) } : {}),
@@ -1246,22 +1284,24 @@ export async function handleApi(request, env) {
       } catch {
         return err(400, "invalid_signature", "The webhook signature did not verify.");
       }
-      const inserted = await env.DB.prepare("INSERT OR IGNORE INTO shipsite_webhook_events (id, created_at) VALUES (?, ?)").bind(String(waffoEvent?.id || randomHex(8)), Date.now()).run();
+      const inserted = await env.DB.prepare("INSERT OR IGNORE INTO shipsite_webhook_events (id, received_at) VALUES (?, ?)").bind(String(waffoEvent?.id || randomHex(8)), Date.now()).run();
       if (!inserted.meta.changes) return json({ received: true, applied: false, reason: "duplicate" });
       await applyWaffoEvent(env, waffoEvent, wfHook, request);
       return json({ received: true, applied: true });
     }
     const key = stripeKey(env);
     const signature = request.headers.get("stripe-signature") || "";
-    if (!env.STRIPE_WEBHOOK_SECRET || !signature || !(await verifyStripeSignature(payloadText, signature, env.STRIPE_WEBHOOK_SECRET))) {
+    if (!env.STRIPE_WEBHOOK_SECRET || !signature || !(await verifyStripeSignature(request, env, payloadText))) {
       return err(400, "invalid_signature", "The webhook signature did not verify.");
     }
     let event;
     try { event = JSON.parse(payloadText); } catch { return err(400, "invalid_payload", "The webhook body is not JSON."); }
-    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO shipsite_webhook_events (id, created_at) VALUES (?, ?)").bind(String(event.id || randomHex(8)), Date.now()).run();
-    if (!inserted.meta.changes) return json({ received: true, applied: false, reason: "duplicate" });
-    await applyStripeEvent(env, event);
-    return json({ received: true, applied: true });
+    // The Stripe signature is verified above; fulfillment — event-id dedupe
+    // shared with the platform's signed relay, then the order-level grant —
+    // lives in fulfillStripeEvent so both routes behave identically.
+    const outcome = await fulfillStripeEvent(event, env);
+    if (!outcome) return err(502, "fulfillment_failed", "The payment event could not be recorded. It will be retried.");
+    return json(outcome);
   }
 
   if (path === "/api/pay/portal" && method === "GET") {
@@ -1505,7 +1545,7 @@ export async function handleApi(request, env) {
 async function applyStripeEvent(env, event) {
   const type = event.type;
   const object = event.data?.object || {};
-  if (type === "checkout.session.completed" && object.payment_status === "paid") {
+  if ((type === "checkout.session.completed" || type === "checkout.session.async_payment_succeeded") && object.payment_status === "paid") {
     const userSub = object.client_reference_id;
     const tier = object.metadata?.shipsite_tier_id || TIER_OF_PRICE_VAR[object.metadata?.shipsite_price_var];
     if (!userSub || !PLANS[tier] || tier === "free") return;
@@ -1534,6 +1574,27 @@ async function applyStripeEvent(env, event) {
     await recordEvent(env, "invoice_paid", { plan: tier || null, amount_usd: object.amount_paid ? object.amount_paid / 100 : 0 });
   } else if (type === "charge.refunded") {
     await recordEvent(env, "refund", { amount_usd: object.amount_refunded ? object.amount_refunded / 100 : 0 });
+  }
+}
+
+// Shared Stripe fulfillment: the site's own /api/pay/webhook (which has
+// already verified STRIPE_WEBHOOK_SECRET) and the platform's signed relay
+// (verified inside handleShipsiteRelay) both hand an ALREADY VERIFIED event
+// here — no signature or relay-secret check happens in this function. Dedupe
+// is by Stripe event id across both routes (the relay re-delivers the same
+// envelope) and by the order-level effect (grantSubscription upserts on
+// provider_id; refunds only re-apply to a granted row). Returns
+// {received:true} only after every write has committed; false on failure so
+// the caller answers non-2xx and the provider retries the delivery.
+export async function fulfillStripeEvent(event, env) {
+  try {
+    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO shipsite_webhook_events (id, received_at) VALUES (?, ?)").bind(String(event?.id || randomHex(8)), Date.now()).run();
+    if (!inserted.meta.changes) return { received: true, applied: false, reason: "duplicate" };
+    await applyStripeEvent(env, event);
+    return { received: true, applied: true };
+  } catch (error) {
+    console.warn("fulfill_stripe_event_failed", String(error));
+    return false;
   }
 }
 

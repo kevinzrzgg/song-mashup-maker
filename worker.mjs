@@ -19,7 +19,9 @@
 // and audio worklets). A missing manifest or an unmapped route fails open: no
 // script-src is sent for that response, with a console note so the gap is
 // observable.
-import { handleApi } from "./backend/api.mjs";
+import { handleApi, fulfillStripeEvent } from "./backend/api.mjs";
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 
 const cspManifestCache = new WeakMap();
 
@@ -202,6 +204,16 @@ export default {
         headers: { Location: new URL("/refunds/", url).href, "Cache-Control": "public, max-age=3600" },
       });
     }
+    // The platform bridge mounts first: its own sign-in routes and its signed
+    // payment relay answer here when the platform has bound them, and answer
+    // null otherwise, so every site route below keeps its existing handler.
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse) return authResponse;
+    const relayResponse = await handleShipsiteRelay(request, env, {
+      projectId: env.SHIPSITE_PROJECT_ID,
+      fulfill: (event, e) => fulfillStripeEvent(event, e),
+    });
+    if (relayResponse) return relayResponse;
     if (url.pathname === "/api" || url.pathname.startsWith("/api/") || url.pathname === "/account/" || url.pathname === "/account") {
       const apiResponse = await handleApi(request, env, url);
       if (apiResponse) return apiResponse;
