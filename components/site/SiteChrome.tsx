@@ -69,8 +69,17 @@ function useMe(): Me | null {
         const [cfg, res] = await Promise.all([fetch("/api/auth/config"), fetch("/api/auth/me")]);
         const c = cfg.ok ? await cfg.json() : {};
         const m = res.ok ? await res.json() : {};
-        if (m && m.signedIn) next = m;
-        else if (c.sign_in_ready) next = null;
+        // /api/auth/me returns {"signedIn":true,"user":{email,name,picture},"plan":...}
+        // for the shared session shape; IdentityChip reads a flat Me.
+        if (m && m.signedIn) {
+          next = {
+            signedIn: true,
+            email: m.user?.email ?? m.email ?? "",
+            name: m.user?.name ?? m.name ?? "",
+            picture: m.user?.picture ?? m.picture ?? "",
+            tier: m.plan ?? m.tier ?? "free",
+          };
+        } else if (c.sign_in_ready) next = null;
       } catch { /* stay on the single Sign in control */ }
       if (alive) setMe(next);
     })();

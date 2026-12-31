@@ -19,7 +19,9 @@
 // and audio worklets). A missing manifest or an unmapped route fails open: no
 // script-src is sent for that response, with a console note so the gap is
 // observable.
-import { handleApi } from "./backend/api.mjs";
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
+import { handleApi, fulfillStripeEvent } from "./backend/api.mjs";
 
 const cspManifestCache = new WeakMap();
 
@@ -202,6 +204,18 @@ export default {
         headers: { Location: new URL("/refunds/", url).href, "Cache-Control": "public, max-age=3600" },
       });
     }
+    // The platform's Shipsite sign-in bridge owns /api/auth/* when the broker
+    // pair is bound; when unbound it returns null and this site's own Google
+    // handlers in backend/api.mjs serve the same routes. The relay receives
+    // verified payment events and fulfils them with the same fulfillStripeEvent
+    // the site's own webhook uses. Both run before any static fallback, 404 or
+    // handleApi dispatch.
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse) return authResponse;
+
+    const relayResponse = await handleShipsiteRelay(request, env, { projectId: env.SHIPSITE_PROJECT_ID, fulfill: (event, e) => fulfillStripeEvent(event, e) });
+    if (relayResponse) return relayResponse;
+
     if (url.pathname === "/api" || url.pathname.startsWith("/api/") || url.pathname === "/account/" || url.pathname === "/account") {
       const apiResponse = await handleApi(request, env, url);
       if (apiResponse) return apiResponse;

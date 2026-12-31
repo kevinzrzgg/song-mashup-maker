@@ -363,6 +363,16 @@ function json(body, status = 200, extra = {}) {
   });
 }
 
+function signOutResponse(status) {
+  // 303 for browser navigation, JSON for fetch; both cookies cleared as
+  // separate Set-Cookie headers (never comma-joined).
+  const headers = new Headers({ "cache-control": "no-store" });
+  headers.append("set-cookie", "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+  headers.append("set-cookie", "shipsite_session_hint=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+  if (status === 303) headers.set("location", "/");
+  return new Response(status === 303 ? null : JSON.stringify({ signedIn: false }), { status, headers });
+}
+
 function htmlPage(title, body, extra) {
   const safe = (value) => String(value).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
   const links = extra
@@ -754,18 +764,17 @@ export async function handleApi(request, env) {
   if (path === "/api/auth/logout" && method === "GET" && isBrowserNavigation(request)) {
     const token = cookieValue(request, "shipsite_session");
     if (token && env.DB) await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(await sha256(token)).run();
-    return new Response(null, { status: 302, headers: { location: "/", "cache-control": "no-store", "set-cookie": "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" } });
+    return signOutResponse(303);
   }
   if (path === "/api/auth/me" && method === "GET") {
     const session = await sessionFrom(request, env);
-    if (!session) return json({ signedIn: false });
+    if (!session) return json({ signedIn: false }, 401);
     const sub = await subscriptionFor(env, session.sub);
     return json({
       signedIn: true,
-      email: session.email,
-      name: session.name || "",
-      picture: session.picture || "",
-      tier: sub?.tier || "free",
+      user: { email: session.email, name: session.name || "", picture: session.picture || "" },
+      plan: sub?.tier || "free",
+      subscription: Boolean(sub),
     });
   }
 
@@ -788,9 +797,7 @@ export async function handleApi(request, env) {
     if (token && env.DB) {
       await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(await sha256(token)).run();
     }
-    return json({ signedIn: false }, 200, {
-      "set-cookie": "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
-    });
+    return signOutResponse(200);
   }
 
   if (path === "/api/_site/contact" && method === "POST") {
@@ -1089,6 +1096,7 @@ export async function handleApi(request, env) {
       ...promo,
       ...metaFields("metadata["),
       ...metaFields("subscription_data[metadata]["),
+      ...metaFields("payment_intent_data[metadata]["),
       // The visitor's anonymous session rides on the checkout, so the webhook's
       // paid confirmation (which carries no cookie) joins the same funnel.
       ...(sidFromRequest(request) ? { "metadata[shipsite_sid]": sidFromRequest(request) } : {}),
@@ -1253,14 +1261,14 @@ export async function handleApi(request, env) {
     }
     const key = stripeKey(env);
     const signature = request.headers.get("stripe-signature") || "";
-    if (!env.STRIPE_WEBHOOK_SECRET || !signature || !(await verifyStripeSignature(payloadText, signature, env.STRIPE_WEBHOOK_SECRET))) {
+    if (!env.STRIPE_WEBHOOK_SECRET || !signature || !(await verifyStripeSignature(request, env, payloadText))) {
       return err(400, "invalid_signature", "The webhook signature did not verify.");
     }
     let event;
     try { event = JSON.parse(payloadText); } catch { return err(400, "invalid_payload", "The webhook body is not JSON."); }
-    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO shipsite_webhook_events (id, created_at) VALUES (?, ?)").bind(String(event.id || randomHex(8)), Date.now()).run();
-    if (!inserted.meta.changes) return json({ received: true, applied: false, reason: "duplicate" });
-    await applyStripeEvent(env, event);
+    const applied = await fulfillStripeEvent(event, env);
+    if (applied === "duplicate") return json({ received: true, applied: false, reason: "duplicate" });
+    if (applied === false) return json({ received: true, applied: false });
     return json({ received: true, applied: true });
   }
 
@@ -1502,10 +1510,30 @@ export async function handleApi(request, env) {
   }
 }
 
-async function applyStripeEvent(env, event) {
+// Shared Stripe fulfillment for both verified entry points: /api/pay/webhook
+// (Stripe-Signature verified there, then this runs) and /api/pay/relay
+// (signature, replay and project tag checked by lib/shipsite-relay.mjs, then
+// this runs). Takes an ALREADY VERIFIED event: no Stripe-Signature or
+// OWNER_RELAY_SECRET check happens inside. Returns true once the DB writes
+// commit, "duplicate" when this Stripe event id was already processed (one
+// dedupe across both paths), false when nothing here fulfils the event
+// (acknowledged without side effects).
+export async function fulfillStripeEvent(event, env) {
+  if (!env.DB) return false;
+  const eventId = String(event?.id || "");
+  if (eventId) {
+    try {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS shipsite_webhook_events (id TEXT PRIMARY KEY, created_at INTEGER)").run();
+      const seen = await env.DB.prepare("INSERT OR IGNORE INTO shipsite_webhook_events (id, created_at) VALUES (?, ?)")
+        .bind(eventId, Date.now()).run();
+      if (!seen.meta || seen.meta.changes === 0) return "duplicate";
+    } catch (error) {
+      console.warn("webhook_event_dedupe_failed", String(error));
+    }
+  }
   const type = event.type;
   const object = event.data?.object || {};
-  if (type === "checkout.session.completed" && object.payment_status === "paid") {
+  if ((type === "checkout.session.completed" || type === "checkout.session.async_payment_succeeded") && object.payment_status === "paid") {
     const userSub = object.client_reference_id;
     const tier = object.metadata?.shipsite_tier_id || TIER_OF_PRICE_VAR[object.metadata?.shipsite_price_var];
     if (!userSub || !PLANS[tier] || tier === "free") return;
