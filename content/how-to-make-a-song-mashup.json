@@ -209,6 +209,33 @@
       "body": "When the preview sounds right, press Download WAV under the result: the mix you tuned is written to a WAV file in your browser, from the files that never left your device. The button itself tells you what a press needs before it writes that file. Hearing the mix, tuning it and redoing it stay free."
     },
     {
+      "id": "laptop-workflow",
+      "title": "Planning a high-quality mashup workflow on a laptop",
+      "body": "A high-quality mashup on a laptop is planned in five moves: pick two songs that fit, check that tempo and key agree by ear, layer the vocal over the beat, arrange where the parts meet, and export the finished WAV. Each move uses a control already covered on this page, and because the maker runs in the browser, the only hardware the plan needs is the laptop holding your two files and a way to listen.",
+      "steps": [
+        {
+          "title": "Pick the two songs",
+          "body": "Choose the lead you want in front and the underlay to sit beneath it, from audio files saved on your laptop. Use audio you have the right to mix — your own recordings, or licensed material with its credit — as set out under picking two songs above."
+        },
+        {
+          "title": "Check the tempo and key",
+          "body": "Listen to each file once and judge the two fit rules by ear: do the beats move at a similar pace, and do the notes sit in compatible keys? Say your lead is an a cappella verse sitting around 92 BPM and your underlay is an instrumental around 96 BPM — close enough that a small tempo nudge, not a rewrite, can close the gap."
+        },
+        {
+          "title": "Layer the vocal over the beat",
+          "body": "Load the vocal into the first well and the instrumental into the second, keep How they play on Play both at once, and raise Level toward the lead until the voice sits clearly on top of the beat. For the 92-over-96 pair, nudge the vocal's tempo up about four percent so both run near 96 BPM, and move Pitch only if the notes clash."
+        },
+        {
+          "title": "Arrange the meeting points",
+          "body": "Move Start of first song and Start of second song so the verse lands where the beat's strongest section begins, and replay after each move. Small moves beat large ones: listen a few bars after every change before touching the next control."
+        },
+        {
+          "title": "Export the WAV",
+          "body": "When the preview sounds right, press Download WAV under the result: the mix you tuned is written in your browser, from files that never left the laptop. To run this plan now, open the [mashup maker on the home page](/) and work the five steps above on your own pair."
+        }
+      ]
+    },
+    {
       "id": "worked-example",
       "title": "A worked example: Somewhere Sunny over Basic Implosion",
       "body": "Run the advice above on one real pair: this site's own rights-cleared example files, both by Kevin MacLeod under CC BY 3.0. \"Somewhere Sunny\" runs 0:59 and \"Basic Implosion\" runs 2:30. Open the maker on the [home page](/#mix-tool) and press Load the example pair to load exactly these two files, with the credit shown beside the result.\n\nThe maker's own pair check passes this pair on all three gates: both files carry a steady beat, the tempos sit about 15% apart, and the keys sit a fifth apart. That is why this example needs almost no correction — you can hear the method work before you touch a control.",
